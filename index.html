@@ -44,6 +44,12 @@ h1:focus{outline:none}
 .same th,.same td{padding:7px 8px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
 .same thead th{color:var(--muted);font-size:.74rem}
 #mute{white-space:nowrap}
+.headright :is(#tune,#mute){width:44px;padding:0;font-size:1.25rem;line-height:1;display:grid;place-items:center;background:var(--btn,#33261e);border-color:var(--rule);color:var(--ink-on,#fff6e5);position:relative}
+.headright :is(#tune,#mute)[aria-pressed=false]{color:var(--muted)}
+#mute .cross,#mute[aria-pressed=false] .waves{display:none}
+#mute[aria-pressed=false] .cross{display:inline}
+#tune[aria-pressed=false]::after{content:'';position:absolute;left:12px;right:12px;top:50%;border-top:2px solid currentColor;transform:rotate(-40deg)}
+.hush{margin:10px 0 0;text-align:center;font-size:.82rem;color:var(--muted)}
 @media(max-width:400px){.wordmark{letter-spacing:.01em;font-size:.86rem;gap:7px}.wordmark small{letter-spacing:.02em;font-size:.56rem}}
 .center{text-align:center}
 .pitch{text-align:center;font-weight:900;color:var(--gold);line-height:1.25}
@@ -379,7 +385,7 @@ main[data-noon] #drawline{display:block}
 <body>
 <header><div class="wrap masthead">
   <div class="wordmark"><img src="data:image/jpeg;base64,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" width="36" height="36" alt=""><span>ONE BULLET. ONE MEME.<small>DEMO OF THE DUDEBOMB DRAW ENGINE</small></span></div>
-  <div class="headright"><span class="tag practice">Practice: numbers are simulated</span><span class="tag real">Real match from BNB testnet</span><button type="button" id="mute" aria-pressed="false">Sound on</button></div>
+  <div class="headright"><span class="tag practice">Practice: numbers are simulated</span><span class="tag real">Real match from BNB testnet</span><button type="button" id="tune" aria-pressed="true" aria-label="Music" title="Music">♪</button><button type="button" id="mute" aria-pressed="true" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path class="waves" d="M15.5 9.2a4 4 0 0 1 0 5.6M18 6.5a8 8 0 0 1 0 11"/><path class="cross" d="M15.5 9.5l5 5m0-5l-5 5"/></svg></button></div>
 </div></header>
 <noscript><p class="wrap">Please turn on JavaScript to play.</p></noscript>
 <main class="wrap" data-state="start">
@@ -409,6 +415,7 @@ main[data-noon] #drawline{display:block}
       <button type="button" id="watch">Watch a real duel<small>Real testnet draw, 1 min</small></button>
       <button type="button" id="join" hidden>Join high noon<small id="joinHint">A live match on BNB testnet</small></button>
     </div>
+    <p class="hush" id="hush" hidden>No sound? Turn off Silent Mode on your iPhone.</p>
     <p class="note" id="startNote" role="alert"></p>
     <label class="field">Your nickname <input id="nick" maxlength="16" value="Boss" autocomplete="off" spellcheck="false"></label>
     <ul class="rules">
@@ -2055,7 +2062,7 @@ const BoomSynth = (() => {
     return x;
   }
   // weak hit, strong hit, one pull early: peak and loudness of the finished shot, weight of body and tail
-  const SHOTS = [{ peak: .86, rms: .28, body: .75, tail: .7, sec: 2.2 }, { peak: .95, rms: .4, body: 1.05, tail: 1, sec: 2.6 }, { peak: .99, rms: .53, body: 1.4, tail: 1.4, sec: 3.1 }];
+  const SHOTS = [{ peak: .86, rms: .28, body: .75, tail: .8, sec: 3.4 }, { peak: .95, rms: .4, body: 1.05, tail: 1, sec: 4 }, { peak: .99, rms: .53, body: 1.4, tail: 1.25, sec: 4.6 }];
   // the loudest 200 ms
   function loudest(x, sr) {
     const k = Math.round(sr * .2);
@@ -2083,25 +2090,33 @@ const BoomSynth = (() => {
     }
     add(low, .003, z.body);
     add(filter(hiss(.42), sr, 'band', 240, 130, .8), .003, 1.9 * z.body);
-    // the canyon answers, the same for every gun
-    const near = x.slice(0, Math.round(sr * .4));
-    add(filter(near.slice(), sr, 'low', 1500, 700, .7), .21, .26 * z.tail);
-    add(filter(near.slice(), sr, 'low', 1100, 450, .7), .47, .17 * z.tail);
-    add(filter(near.slice(), sr, 'low', 800, 320, .7), .83, .1 * z.tail);
-    if (size) add(filter(near.slice(), sr, 'low', 600, 250, .7), 1.31, .06 * z.tail);
+    // Open country: rock walls answer one after another, unevenly, each farther, duller and more scattered than the
+    // last, and the whole valley rolls under them. Enough of the middle is kept for a phone to carry it.
+    const near = x.slice(0, Math.round(sr * .3));
+    for (const [at, gain, hz, spread] of [[.29, .3, 2300, .09], [.41, .17, 1900, .2], [.86, .2, 1600, .3], [1.09, .1, 1300, .45], [1.58, .075, 1100, .6], [2.2, .045, 900, .8]]) {
+      const wall = filter(filter(near.slice(), sr, 'low', hz, hz * .5, .7), sr, 'high', 120);
+      add(wall, at, gain * z.tail * (at < 1 ? 1 : .6));
+      for (let k = 1; k <= 14; k++) { const far = Math.pow(rnd(), 1.4); add(wall, at + .008 + far * spread, gain * z.tail * .42 * Math.exp(-2.2 * far) * (rnd() < .5 ? -1 : 1)); }
+    }
     const roll = new Float32Array(n);
-    for (let i = 0; i < n; i++) roll[i] = (rnd() * 2 - 1) * Math.min(1, i / (sr * .05)) * Math.exp(-4.2 * i / n);
-    add(filter(roll, sr, 'low', 700, 170, .8), .06, .34 * z.tail);
+    let swell = 1, to = 1;
+    for (let i = 0; i < n; i++) {
+      if (i % 2600 === 0) to = .55 + .9 * rnd();
+      swell += (to - swell) * .0006;
+      roll[i] = (rnd() * 2 - 1) * swell * Math.min(1, i / (sr * .09)) * Math.exp(-4.3 * i / n);
+    }
+    add(filter(filter(roll, sr, 'low', 1150, 230, .7), sr, 'high', 90), .05, 1.7 * z.tail);
     filter(x, sr, 'high', 38);
     // louder without going over: the peaks are rounded just as far as the loudness asked for needs
     let peak = 0;
     for (const v of x) peak = Math.max(peak, Math.abs(v));
     for (let i = 0; i < n; i++) x[i] /= peak || 1;
-    const want = z.rms / z.peak, y = new Float32Array(n), shape = k => { const d = Math.tanh(k); for (let i = 0; i < n; i++) y[i] = Math.tanh(k * x[i]) / d; return loudest(y, sr); };
+    const want = z.rms / z.peak, y = new Float32Array(n), shape = (k, m = n) => { const d = Math.tanh(k); for (let i = 0; i < m; i++) y[i] = Math.tanh(k * x[i]) / d; return m < n ? loudest(y.subarray(0, m), sr) : 0; };
+    const front = Math.round(sr * .7); // the loudest part is here; the rest need not be searched
     let lo = .05, hi = 8;
-    for (let i = 0; i < 9; i++) { const k = (lo + hi) / 2; if (shape(k) < want) lo = k; else hi = k; }
+    for (let i = 0; i < 9; i++) { const k = (lo + hi) / 2; if (shape(k, front) < want) lo = k; else hi = k; }
     shape(lo);
-    const fade = Math.round(sr * .2);
+    const fade = Math.round(sr * .5);
     for (let i = 0; i < n; i++) y[i] *= z.peak * Math.min(1, (n - i) / fade);
     return y;
   }
@@ -2158,7 +2173,7 @@ const BoomAudio = (() => {
 
   // master: compressor, then a limiter; a shared room on a send
   function build(c) {
-    const bed = c.createGain(), guns = c.createGain(), safe = c.createWaveShaper(), master = c.createGain(), comp = c.createDynamicsCompressor(), limit = c.createDynamicsCompressor(), send = c.createGain(), verb = c.createConvolver(), wet = c.createGain(), out = c.createGain();
+    const bed = c.createGain(), tune = c.createGain(), guns = c.createGain(), safe = c.createWaveShaper(), master = c.createGain(), comp = c.createDynamicsCompressor(), limit = c.createDynamicsCompressor(), send = c.createGain(), verb = c.createConvolver(), wet = c.createGain(), out = c.createGain();
     const set = (node, v) => { for (const [k, x] of Object.entries(v)) node[k].value = x; };
     set(comp, { threshold: -18, knee: 18, ratio: 3, attack: .004, release: .18 });
     set(limit, { threshold: -4, knee: 0, ratio: 20, attack: .001, release: .08 });
@@ -2167,13 +2182,14 @@ const BoomAudio = (() => {
     verb.normalize = false; verb.buffer = ir;
     wet.gain.value = .55; out.gain.value = .92;
     master.connect(comp); send.connect(verb); verb.connect(wet); wet.connect(comp); comp.connect(limit); limit.connect(out); out.connect(safe); safe.connect(c.destination);
-    bed.connect(master);
+    bed.connect(master); tune.connect(master);
+    const far = c.createGain(); far.gain.value = .3; tune.connect(far); far.connect(send); // the music has some of the street in it
     // a shot goes past the compressor, which would flatten it; a last soft ceiling keeps two at once under full scale
     const curve = new Float32Array(2049);
     for (let i = 0; i < curve.length; i++) { const v = i / 1024 - 1, a = Math.abs(v); curve[i] = Math.sign(v) * (a < .86 ? a : .86 + .12 * Math.tanh((a - .86) / .12)); }
     safe.curve = curve;
     guns.connect(out);
-    return { master, send, out, bed, guns };
+    return { master, send, out, bed, tune, guns };
   }
   function buffer(c, name, variant) {
     const rate = BoomSynth.HALF.has(name) ? c.sampleRate / 2 : c.sampleRate, key = `${name}|${variant}|${c.sampleRate}`;
@@ -2214,6 +2230,10 @@ const BoomAudio = (() => {
       node.setTargetAtTime(.04, Math.max(0, t - .08), .015);
       node.setTargetAtTime(1, t + .7, .35);
     }
+    // the music waits until the hills have finished
+    g.tune.gain.cancelScheduledValues(Math.max(0, t - .08));
+    g.tune.gain.setTargetAtTime(0, Math.max(0, t - .08), .02);
+    g.tune.gain.setTargetAtTime(1, t + 2.6, .8);
     src.start(t);
   }
   // One player for both live play and offline rendering. s is strength: it scales the level, never the pitch much.
@@ -2300,7 +2320,219 @@ const BoomAudio = (() => {
   }
   // one chosen cut or gun, for the listening page
   function sample(name, pick, s = 1, at = 0) { unlock(); if (ctx) { try { start(ctx, graph, name, ctx.currentTime + .03 + at, s, false, pick); } catch (err) { /* no sound */ } } }
-  return { unlock, play, sample, draw, render, log, setClock: f => { clock = f; }, toggle, get state() { return ctx ? ctx.state : 'none'; }, get recorded() { return Object.fromEntries(Object.entries(takes).map(([k, v]) => [k, v.length])); } };
+  return { unlock, play, sample, draw, render, log, setClock: f => { clock = f; }, toggle, get bus() { return ctx && graph ? { ctx, node: graph.tune } : null; }, get state() { return ctx ? ctx.state : 'none'; }, get recorded() { return Object.fromEntries(Object.entries(takes).map(([k, v]) => [k, v.length])); } };
+})();
+</script>
+<script id="music">
+/* Background music: four short pieces written for this game and played by the page itself. No recording, no
+   samples, nothing loaded. Each is worked out once, a few notes per quiet moment, into a buffer that loops. */
+const BoomTunes = (() => {
+  const SR = 22050, N = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+  const hz = n => { const m = /^([A-G])(#|b)?(\d)$/.exec(n); return 440 * 2 ** ((N[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 12 * (m[3] - 4) - 9) / 12); };
+  let seed = 7;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x3fffffff - 1; };
+
+  // every voice adds itself to x from sample i on; the end of the loop runs on into its start
+  const put = (x, i, n, f) => { const L = x.length; for (let k = 0, j = Math.round(i) % L; k < n; k++) { x[j] += f(k); if (++j === L) j = 0; } };
+  /** A plucked string (Karplus-Strong). damp: 1 rings, lower is a muted hand. bright: 0 to 1. hold: samples until a finger stops it. */
+  function pluck(x, i, f, g, damp = 1, bright = .5, hold = Infinity) {
+    const p = SR / f - .5, n = Math.floor(p), a = p - n, buf = new Float32Array(n + 1);
+    let lp = 0, dc = 0;
+    for (let k = 0; k <= n; k++) { lp += (rnd() - lp) * (.15 + .75 * bright); buf[k] = lp; dc += lp; }
+    for (let k = 0; k <= n; k++) buf[k] -= dc / (n + 1);
+    const pick = Math.max(1, Math.round(n * .18)), raw = buf.slice(); // plucked near the bridge
+    for (let k = 0; k <= n; k++) buf[k] = raw[k] - .8 * raw[(k + n + 1 - pick) % (n + 1)];
+    const loss = damp >= 1 ? Math.exp(-3.2 / (f * 1.9)) : Math.exp(-6.9 / (f * (.05 + .5 * damp)));
+    const len = Math.round(Math.min(SR * (damp >= 1 ? 2.4 : .1 + .8 * damp), hold + 1300));
+    let w = 0, prev = 0;
+    put(x, i, len, k => {
+      const r = w + 1 > n ? 0 : w + 1, y = buf[w] * a + buf[r] * (1 - a), out = (y + prev) * .5 * loss;
+      prev = y; buf[w] = out; w = r;
+      return y * g * Math.min(1, k / 20) * Math.min(1, (len - k) / 1300);
+    });
+  }
+  /** A whistle: a pure tone that slides in, wavers, and has some breath in it. */
+  function whistle(x, i, f, d, g, from) {
+    const n = Math.round(SR * d), rel = Math.round(SR * .09);
+    let ph = 0, b1 = 0, b2 = 0;
+    put(x, i, n + rel, k => {
+      const t = k / SR, slide = from ? (from / f) ** Math.exp(-t / .02) : 2 ** (-.9 / 12 * Math.exp(-t / .03));
+      const vib = 1 + .0085 * Math.min(1, Math.max(0, t - .22) / .3) * Math.sin(2 * Math.PI * 5.4 * t);
+      const w = 2 * Math.PI * f * slide * vib / SR; ph += w;
+      const env = Math.min(1, t / .045) * (k > n ? 1 - (k - n) / rel : 1) * (.86 + .14 * Math.sin(Math.min(1, t / d) * Math.PI));
+      b1 += w * b2; b2 += w * (rnd() * .5 - b1 - .35 * b2); // breath, tuned to the note
+      return env * g * (Math.sin(ph) + .05 * Math.sin(2 * ph) + .045 * b1);
+    });
+  }
+  /** An old saloon piano: three strings that disagree a little. */
+  function piano(x, i, f, d, g) {
+    const n = Math.round(SR * Math.min(2, d + .25)), hold = SR * d, H = Math.min(9, Math.floor(SR * .45 / f)), c = [];
+    for (let h = 1; h <= H; h++) for (const cents of [-7, 0, 9]) {
+      const w = 2 * Math.PI * f * h * Math.sqrt(1 + .0006 * h * h) * 2 ** (cents / 1200) / SR;
+      c.push([2 * Math.cos(w), 0, Math.sin(w), Math.exp(-(1.5 + h * .9 + f / 420) / SR), g * .4 / h ** 1.35 * (h % 7 ? 1 : .3)]);
+    }
+    const amp = c.map(o => o[4]);
+    put(x, i, n, k => {
+      let y = 0;
+      for (let q = 0; q < c.length; q++) { const o = c[q], s = o[0] * o[2] - o[1]; o[1] = o[2]; o[2] = s; amp[q] *= o[3]; y += o[1] * amp[q]; }
+      if (k < 260) y += rnd() * g * .16 * (1 - k / 260); // the hammer
+      return y * Math.min(1, k / 12) * (k > hold ? Math.max(0, 1 - (k - hold) / (SR * .22)) : 1) * Math.min(1, (n - k) / 300);
+    });
+  }
+  /** Percussion. low 0..1: a boot on a wooden floor down to a shaker. */
+  function thump(x, i, g, f = 62) { let ph = 0, lp = 0; put(x, i, SR * .32 | 0, k => { const t = k / SR; ph += 2 * Math.PI * (f + 70 * Math.exp(-t / .018)) / SR; lp += (rnd() - lp) * .12; return g * (Math.sin(ph) * Math.exp(-t / .085) + lp * .5 * Math.exp(-t / .02)); }); }
+  function shake(x, i, g, d = .035) { let p = 0; put(x, i, SR * d * 5 | 0, k => { const r = rnd(), y = r - p; p = r; const t = k / SR; return g * y * .5 * Math.min(1, t / .006) * Math.exp(-t / d); }); }
+  function clack(x, i, g, f = 1500) { put(x, i, SR * .06 | 0, k => { const t = k / SR; return g * (Math.sin(2 * Math.PI * f * t) + .6 * Math.sin(2 * Math.PI * f * 1.51 * t)) * Math.exp(-t / .009); }); }
+  /** A jaw harp: a buzzing low string and a mouth that opens and closes. */
+  function twang(x, i, f, d, g) {
+    const n = SR * d | 0; let ph = 0, a = 0, b = 0;
+    put(x, i, n, k => {
+      const t = k / SR; ph += f / SR; ph -= Math.floor(ph);
+      const src = (ph < .12 ? 1 - ph / .06 : -.12), w = 2 * Math.PI * (700 + 1100 * Math.abs(Math.sin(Math.PI * t / d * 1.5))) / SR;
+      a += w * b; b += w * (src - a - .16 * b);
+      return g * a * Math.exp(-t / (d * .45)) * Math.min(1, k / 30) * Math.min(1, (n - k) / 400);
+    });
+  }
+
+  // a tune is a list of "note:beats" words; "-" rests
+  const read = s => { let at = 0; return s.trim().split(/\s+/).map(w => { const [n, b] = w.split(':'), e = [at, n, +b]; at += +b; return e; }).filter(e => e[1] !== '-'); };
+  const chord = { Am: 'A2 E3 A3 C4 E4', F: 'F2 C3 A3 C4 F4', C: 'C3 G3 C4 E4 G4', Dm: 'D3 A3 D4 F4 A4', E: 'E2 B2 G#3 B3 E4', G: 'G2 D3 G3 B3 D4', Em: 'E2 B2 G3 B3 E4', D: 'D3 A3 D4 F#4 A4', B: 'B2 F#3 B3 D#4 F#4' };
+  const notes = c => chord[c].split(' ').map(hz);
+
+  /* 1. A lonesome whistle over a slow guitar. A minor, 84 to the minute. */
+  function whistler(todo) {
+    const beat = SR * 60 / 84, x = new Float32Array(Math.round(beat * 64)), bars = 'Am Am F C Dm Am E E Am G F C Dm Am E Am'.split(' ');
+    bars.forEach((c, b) => todo.push(() => {
+      const n = notes(c), at = b * 4 * beat;
+      pluck(x, at, n[0] / (n[0] > 120 ? 2 : 1), .34, 1, .25, 2 * beat);
+      pluck(x, at + 2 * beat, n[1] / 2, .22, 1, .2, 2 * beat);
+      (b % 2 ? [2, 3, 4, 3, 2] : [2, 3, 4, 3, 4, 3, 2]).forEach((k, q) => pluck(x, at + (q + 1) * beat / 2 + rnd() * 90, n[k], .15 + (q % 2 ? 0 : .03), 1, .45, (3.5 - q / 2) * beat));
+      shake(x, at + beat, .045); shake(x, at + 3 * beat, .055); shake(x, at + 3.5 * beat, .025);
+      if (b % 4 === 3) thump(x, at + 3.5 * beat, .12);
+      thump(x, at, .15);
+    }));
+    let last = 0;
+    read(`E5:1.5 D5:.5 C5:1 A4:1  B4:.5 C5:.5 B4:2 -:1  A4:.5 C5:.5 F5:2 E5:1  E5:.75 D5:.25 C5:1 G4:2
+      D5:1.5 E5:.5 F5:1 D5:1  C5:1.5 B4:.5 A4:2  G#4:1 B4:1 E5:1.5 D5:.5  B4:3 -:1
+      A5:1.5 G5:.5 E5:1 C5:1  D5:.5 E5:.5 D5:2 -:1  F5:1.5 E5:.5 C5:2  G5:1.5 E5:.5 D5:1 C5:1
+      F5:1 E5:.5 D5:.5 A4:2  C5:1.5 D5:.5 E5:2  D5:.5 C5:.5 B4:1 G#4:1 B4:1  A4:3 -:1`).forEach(([at, n, d]) => { const f = hz(n), near = last && last[0] === at && Math.abs(Math.log2(f / last[1])) < .3, from = near ? last[1] : 0; last = [at + d, f]; todo.push(at < 32 ? () => whistle(x, (at + .015) * beat, f, d * 60 / 84 - .05, .13, from) : () => { pluck(x, at * beat, f / 2, .34, 1, .6, d * beat); pluck(x, at * beat + 60, f / 2 * 1.002, .16, 1, .4, d * beat); }); });
+    return x;
+  }
+  /* 2. A gallop with a low twangy guitar. E minor, 126 to the minute. */
+  function rider(todo) {
+    const beat = SR * 60 / 126, x = new Float32Array(Math.round(beat * 64)), bars = 'Em Em G D Em Em C B Em Em G D C D Em Em'.split(' ');
+    bars.forEach((c, b) => todo.push(() => {
+      const n = notes(c), at = b * 4 * beat;
+      for (let q = 0; q < 4; q++) {
+        const t = at + q * beat;
+        const soft = (b % 8 < 4 ? .8 : 1) * (.9 + .1 * rnd());
+        if (b % 4 === 3 && q > 1) { if (q === 2) for (let k = 1; k < 5; k++) pluck(x, t + k * 420, n[k], .13, 1, .35, 1.9 * beat); continue; }
+        [[0, .16], [.5, .08], [.75, .1]].forEach(([o, g]) => { for (let k = 1; k < 4; k++) pluck(x, t + o * beat + k * 60, n[k], g * soft, .2, .3); });
+        thump(x, t, q % 2 ? .1 : .2, 58); clack(x, t + .5 * beat, .009, 850); clack(x, t + .75 * beat, .012, 980);
+        if (q % 2) shake(x, t, .06);
+      }
+      pluck(x, at, n[0] / (n[0] > 120 ? 2 : 1), .3, 1, .25, 2 * beat); pluck(x, at + 2 * beat, n[1] / (n[1] > 130 ? 2 : 1), .2, 1, .2, 2 * beat);
+    }));
+    read(`E3:1.5 G3:.5 A3:1 B3:1  E4:3 D4:1  B3:1.5 A3:.5 G3:1 B3:1  A3:4  E3:1.5 G3:.5 A3:1 B3:1  D4:1 E4:2 G4:1  E4:1.5 D4:.5 C4:1 E4:1  B3:3 -:1
+      E4:1 E4:.5 G4:.5 E4:2  D4:.5 E4:.5 D4:.5 B3:.5 A3:1 B3:1  G3:1.5 A3:.5 B3:1 D4:1  A3:3 -:1  C4:1 B3:.5 A3:.5 G3:1 E3:1  F#3:1 A3:1 D4:1 F#3:1  E3:4  -:3 B3:1`)
+      .forEach(([at, n, d]) => todo.push(() => { pluck(x, at * beat, hz(n), .36, 1, .7, d * beat); pluck(x, at * beat + 70, hz(n) * 1.002, .2, 1, .5, d * beat); }));
+    return x;
+  }
+  /* 3. The saloon next door. C major, 104 to the minute, and the piano has not been tuned since. */
+  function saloon(todo) {
+    const beat = SR * 60 / 104, x = new Float32Array(Math.round(beat * 32)), bars = 'C C F C D G C G'.split(' '), low = { C: 'C3 G2', F: 'F2 C3', D: 'D3 A2', G: 'G2 D3' }, high = { C: 'E3 G3 C4', F: 'F3 A3 C4', D: 'F#3 A3 C4', G: 'F3 G3 B3' };
+    bars.forEach((c, b) => todo.push(() => {
+      const at = b * 4 * beat, l = low[c].split(' ').map(hz), h = high[c].split(' ').map(hz);
+      for (let q = 0; q < 2; q++) { piano(x, at + q * 2 * beat, l[q], .42, .26); for (const f of h) piano(x, at + (q * 2 + 1) * beat + 40 * rnd(), f, .22, .1); thump(x, at + q * 2 * beat, .1); shake(x, at + (q * 2 + 1) * beat, .035); }
+    }));
+    // swung: the off-beat comes late
+    read(`E5:.5 G5:.5 -:.5 E5:.5 C5:1 D#5:.5 E5:.5  G5:1 E5:.5 C5:.5 A4:.5 C5:.5 G4:1  A4:.5 C5:.5 F5:.5 A5:.5 -:.5 F5:.5 C5:1  E5:.5 D#5:.5 E5:.5 G5:.5 C5:1 -:1
+      F#5:.5 F#5:.5 A5:.5 F#5:.5 D5:1 C5:1  B4:.5 D5:.5 F5:.5 D5:.5 B4:.5 A4:.5 G4:1  C5:.5 E5:.5 G5:.5 E5:.5 C6:1 G5:1  D5:1 -:.5 G4:.5 A4:.5 B4:.5 D5:1`)
+      .forEach(([at, n, d]) => todo.push(() => { const t = (at % 1 ? at + .13 : at) * beat; piano(x, t, hz(n), d * .5, at % 2 === 0 ? .22 : at % 1 ? .15 : .18); if (d >= 1) piano(x, t + 50, hz(n) / 2, d * .5, .1); }));
+    return x;
+  }
+  /* 4. The stand-off: nearly nothing, so that every click of the cylinder is heard. */
+  function standoff(todo) {
+    const beat = SR * 60 / 66, x = new Float32Array(Math.round(beat * 32));
+    for (let b = 0; b < 8; b++) todo.push(() => {
+      const at = b * 4 * beat;
+      thump(x, at, .26, 48); thump(x, at + .32 * beat, .13, 46);          // a heart
+      thump(x, at + 2 * beat, .22, 48); thump(x, at + 2.32 * beat, .11, 46);
+      pluck(x, at, hz('E2'), .24, 1, .2);
+      if (b === 2) twang(x, at + 1.5 * beat, hz('E2'), 1.2, .05);
+      if (b % 4 === 1) { pluck(x, at + 2.5 * beat, hz('B4'), .11, 1, .9); pluck(x, at + 3 * beat, hz('C5'), .12, 1, .9); }
+      if (b % 4 === 3) { pluck(x, at + 2 * beat, hz('G#4'), .1, 1, .9); pluck(x, at + 2.5 * beat, hz('F4'), .1, 1, .9); pluck(x, at + 3 * beat, hz('E4'), .12, 1, .9); }
+    });
+    return x;
+  }
+  return { SR, make: { whistler, rider, saloon, standoff } };
+})();
+
+const BoomMusic = (() => {
+  const LEVEL = { whistler: 1, rider: 1, saloon: 1, standoff: 1 }, CALM = ['whistler', 'rider', 'saloon'];
+  const main = document.querySelector('main'), made = {};
+  let on = true, now = null, want = null, tune = Math.floor(Math.random() * 3), timer = 0, swap = 0;
+  // all at the same loudness to the ear, whatever the instrument
+  function level(x) { let e = 0; for (const v of x) e += v * v; const g = .1 / Math.sqrt(e / x.length || 1); for (let i = 0; i < x.length; i++) x[i] = Math.tanh(x[i] * g * 1.1) / 1.1; }
+  function work(name, ctx, done) {
+    if (made[name]) { if (made[name].duration) done(); else made[name].push(done); return; }
+    const todo = [], x = BoomTunes.make[name](todo), waiting = made[name] = [done];
+    const next = () => {
+      const until = performance.now() + 7;
+      while (todo.length && performance.now() < until) todo.shift()();
+      if (todo.length) { setTimeout(next, 12); return; }
+      level(x);
+      const b = made[name] = ctx.createBuffer(1, x.length, BoomTunes.SR);
+      b.getChannelData(0).set(x);
+      for (const f of waiting) f();
+    };
+    setTimeout(next, 12);
+  }
+  function fade(to, secs) {
+    if (!now) return;
+    const { g, src } = now, t = now.ctx.currentTime;
+    g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(to, t, secs / 3);
+    if (!to) { try { src.stop(t + secs * 2); } catch (err) { /* already stopped */ } now = null; }
+  }
+  // which piece belongs to what is on the screen, and how loud
+  function wanted() {
+    if (!on) return null;
+    const state = main.dataset.state;
+    if (state === 'fight' && !('wait' in main.dataset) && !('noon' in main.dataset)) return ['standoff', .5];
+    return [CALM[tune % 3], state === 'start' ? .62 : state === 'result' ? .42 : .46];
+  }
+  function update() {
+    const bus = BoomAudio.bus;
+    if (!bus) return;
+    const w = wanted(), name = w && w[0];
+    if (!w) { want = null; clearTimeout(swap); fade(0, .25); return; }
+    if (now && now.name === name) { want = name; fade(w[1] * LEVEL[name], .8); return; }
+    want = name;
+    work(name, bus.ctx, () => {
+      if (want !== name || (now && now.name === name)) return;
+      const v = wanted();
+      if (!v || v[0] !== name) return;
+      fade(0, .7);
+      const src = bus.ctx.createBufferSource(), g = bus.ctx.createGain(), t = bus.ctx.currentTime;
+      src.buffer = made[name]; src.loop = true;
+      g.gain.setValueAtTime(0, t); g.gain.setTargetAtTime(v[1] * LEVEL[name], t + .15, name === 'standoff' ? .7 : .3);
+      src.connect(g); g.connect(bus.node); src.start(t + .1);
+      now = { name, src, g, ctx: bus.ctx };
+      // the band changes after two turns, so a long wait is not one tune
+      clearTimeout(swap);
+      if (name !== 'standoff') swap = setTimeout(() => { if (now && now.src === src) { tune++; update(); } }, src.buffer.duration * (name === 'saloon' ? 3000 : 2000));
+    });
+  }
+  const soon = ms => { clearTimeout(timer); timer = setTimeout(update, ms); };
+  let was = main.dataset.state;
+  new MutationObserver(() => {
+    const state = main.dataset.state;
+    if (state === 'start' && was === 'result' || state === 'pick' && was === 'result') tune++;
+    // after the last shot the street is left alone for a moment
+    if (state === 'result' && was === 'fight') { fade(0, .8); soon(2600); } else soon(60);
+    was = state;
+  }).observe(main, { attributes: true, attributeFilter: ['data-state', 'data-wait', 'data-noon'] });
+  return { update, toggle() { on = !on; update(); return on; }, get playing() { return now && now.name; }, made };
 })();
 </script>
 
@@ -5021,12 +5253,15 @@ $('speed').onclick = () => {
 };
 $('mute').onclick = () => {
   const on = BoomAudio.toggle();
-  $('mute').textContent = on ? 'Sound on' : 'Sound off';
-  $('mute').setAttribute('aria-pressed', String(!on));
+  $('mute').setAttribute('aria-pressed', String(on));
 };
+$('tune').onclick = () => $('tune').setAttribute('aria-pressed', String(BoomMusic.toggle()));
+// A page keeps quiet while an iPhone is in Silent Mode, as it should, and cannot tell. So it says so.
+if (/iPhone/.test(navigator.userAgent)) $('hush').hidden = false;
 // Sound starts with the first tap or key press, never before.
 addEventListener('pointerdown', BoomAudio.unlock, { capture: true });
 addEventListener('keydown', BoomAudio.unlock, { capture: true });
+for (const e of ['click', 'keydown']) addEventListener(e, () => BoomMusic.update(), { once: true });
 BoomAudio.setClock(() => performance.now() / 1000);
 
 /* ---------- the match, round by round ---------- */

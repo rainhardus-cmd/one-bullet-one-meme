@@ -4,7 +4,9 @@ The mechanical and breath sounds and the hits of two of the three shots are real
 
 **In the game** all three cuts A, B and C of every mechanical and breath sound are used, at random (a shuffle bag: never the same one twice in a row), at the same loudness to the ear. The hammer falls with the same cut it was cocked with.
 
-**The shot** is one of three, again from a shuffle bag, and two guns on the same pull are always different: (1) our own synthesised shot with the body of the .44 recording under it, (2) the .357 recording, (3) the revolver recording by Nox_Sound. All three get the same deep body, crack and canyon echo, made in the browser; a weak hit, a strong hit and x2 differ in loudness, low end and tail. The other effects and the short stings are made in the browser.
+**The shot** is one of three, again from a shuffle bag, and two guns on the same pull are always different: (1) our own synthesised shot with the body of the .44 recording under it, (2) the .357 recording, (3) the revolver recording by Nox_Sound. All three get the same deep body, crack and long canyon echo, made in the browser; a weak hit, a strong hit and x2 differ in loudness, low end and tail. The other effects and the short stings are made in the browser.
+
+**The music** is ours: four short pieces (a slow whistle, a gallop, a saloon piano and a stand-off) written for this game and played by the page's own code. No recording and no samples. It falls silent around every shot. The note button turns it off.
 
 "Cut" names the letter on the listening page `sounds.html`.
 

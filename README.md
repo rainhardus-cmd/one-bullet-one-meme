@@ -13,7 +13,7 @@ The DUDEBOMB draw engine lets a crowd make a secret choice together and get a re
 
 Meme coin communities plan and vote in the open, so a rival can read the plan and act first. In this demo, a rival who sees what the other gang loads wins 73% of matches instead of 50%. That gap is what sealing protects. The same four steps fit fan votes, raffles without entry fees, and drop rates in small games.
 
-The demo is a western revolver duel between two coin symbols, for example DUDEBOMB against BITCOIN. **[Play it here](https://rainhardus-cmd.github.io/one-bullet-one-meme/)** or open `index.html`: one file, no network, no wallet. Built for the BNB Privacy Hackathon, Four.meme track "Private Moves, Public Memes".
+The demo is a western revolver duel between two coin symbols, for example DUDEBOMB against BITCOIN. **[Play it here](https://rainhardus-cmd.github.io/one-bullet-one-meme/)** or open `index.html`: one file, no wallet; practice and the recorded duel need no network. Built for the BNB Privacy Hackathon, Four.meme track "Private Moves, Public Memes".
 
 | Part | Where | State |
 | --- | --- | --- |
@@ -23,7 +23,7 @@ The demo is a western revolver duel between two coin symbols, for example DUDEBO
 | For four.meme tokens | [`openfour/`](openfour/README.md) | `SealedRoyalty`, a tax vault template for OpenFour: holders decide by sealed vote what happens to a token's royalty (keep, buy and burn, pay holders, community). Contract and tests; run on a local copy of BNB testnet with the live engine and OpenFour's own kit. [One round ran on the public testnet](openfour/README.md#trial-on-the-public-testnet) with a stand-in token and one voter. Not audited, not on mainnet. [Its open problem](openfour/README.md#what-a-cheater-can-still-do): a voter can decide late whether their own vote counts |
 | Try the sealed royalty vote | [`royalty/`](https://rainhardus-cmd.github.io/one-bullet-one-meme/royalty/) | One round on BNB testnet with your own wallet, free test BNB and a stand-in token (OpenFour itself is not part of this one). About 90 minutes, mostly waiting; the page can be closed. Built from [`openfour/trial/`](openfour/trial/README.md) |
 | What it hides, and what it does not | [`engine/THREAT-MODEL.md`](engine/THREAT-MODEL.md) | |
-| The demo duel | `index.html` | Two buttons. "Play now" is practice: its random number and fans are simulated in the browser. "Watch a real duel" replays real match 1 from BNB testnet with its recorded seeds and picks. Playing a live match from this page is not built yet |
+| The demo duel | `index.html` | Three buttons. "Play now" is practice: its random number and fans are simulated in the browser. "Watch a real duel" replays real match 1 from BNB testnet with its recorded seeds and picks. "Join high noon" plays a live match on BNB testnet, without a wallet |
 
 ## In one line
 **You call** a chamber. **Your gang loads** the most-called one. **Luck decides** the rest: which chamber comes up first, fire or dodge, and the power.
