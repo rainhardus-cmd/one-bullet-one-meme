@@ -2,11 +2,40 @@
 import { Contract, hexlify } from 'ethers';
 import { ENGINE_ABI } from './abi.js';
 
+/** What sealMatch and sealEnvelope need, for every round of a match, read from the chain. */
+export async function matchContexts({ provider, engine, matchId }) {
+  const contract = new Contract(engine, ENGINE_ABI, provider);
+  const chainId = Number((await provider.getNetwork()).chainId);
+  const match = await contract.getMatch(matchId);
+  return Promise.all(Array.from({ length: Number(match.rounds) }, async (_, i) => {
+    const roundId = Number(match.firstRound) + i;
+    const round = await contract.getRound(roundId);
+    return { chainId, engine, matchId: Number(matchId), roundId, index: i + 1, drandRound: Number(round.drandRound) };
+  }));
+}
+
+const asCalldata = e => ({ ...e, ciphertext: hexlify(e.ciphertext) });
+
+/**
+ * Send envelopes of several rounds, as sealMatch returns them (from any number of players), with at most
+ * batchSize envelopes in a transaction. The rounds must all be open, as rounds sharing a window are.
+ */
+export async function submitMatch({ signer, engine, sealed, batchSize = 100 }) {
+  const contract = new Contract(engine, ENGINE_ABI, signer);
+  const receipts = [];
+  for (let i = 0; i < sealed.length; i += batchSize) {
+    const rounds = Map.groupBy(sealed.slice(i, i + batchSize), s => s.roundId);
+    const tx = await contract.submitMany([...rounds.keys()], [...rounds.values()].map(list => list.map(s => asCalldata(s.envelope))));
+    receipts.push(await tx.wait());
+  }
+  return receipts;
+}
+
 export async function submitBatches({ signer, engine, roundId, envelopes, batchSize = 100 }) {
   const contract = new Contract(engine, ENGINE_ABI, signer);
   const receipts = [];
   for (let i = 0; i < envelopes.length; i += batchSize) {
-    const batch = envelopes.slice(i, i + batchSize).map(e => ({ ...e, ciphertext: hexlify(e.ciphertext) }));
+    const batch = envelopes.slice(i, i + batchSize).map(asCalldata);
     const tx = await contract.submit(roundId, batch);
     receipts.push(await tx.wait());
   }

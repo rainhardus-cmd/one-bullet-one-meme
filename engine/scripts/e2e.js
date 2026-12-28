@@ -85,10 +85,15 @@ console.log(`check: ${report.verdict}, match ${report.match.winner} ${report.mat
 if (process.env.GAME_HTML) {
   const source = readFileSync(process.env.GAME_HTML, 'utf8').match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
   const game = new Function(`${source}\nreturn BoomLogic;`)();
-  const match = game.resolveMatch(picks.map((row, i) => ({
-    drawNumber: report.rounds[i].seed.slice(2),
-    entries: row.flatMap((chamber, n) => (i === 1 && n === voters.length - 1 ? [] : [{ camp: voters[n].side ? 'right' : 'left', chamber: chamber + 1 }])),
-  })));
+  // the engine gives every round its own seed, so the game's one-round function is called round by round
+  let hp = { left: 100, right: 100 }, over = false;
+  for (let i = 0; i < picks.length && !over; i++) {
+    const entries = picks[i].flatMap((chamber, n) => (i === 1 && n === voters.length - 1 ? [] // the copied envelope
+      : [{ camp: voters[n].side ? 'right' : 'left', chambers: Array(3).fill(chamber + 1) }]));
+    const round = game.resolveRound({ drawNumber: report.rounds[i].seed.slice(2), round: i + 1, hp, entries });
+    ({ hp, ko: over } = round);
+  }
+  const match = { hp, ...game.judge(hp, over) };
   assert.deepEqual(report.match.hp, match.hp);
   assert.equal(report.match.winner, match.winner);
   console.log(`game's own logic agrees: ${match.winner} ${match.hp.left}-${match.hp.right}`);

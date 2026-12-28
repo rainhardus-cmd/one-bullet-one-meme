@@ -13,18 +13,23 @@ export class CheckFailed extends Error {
 }
 
 /**
- * Check the newest finished round before `roundId` in the same match (or `previousRoundId`, for example the
- * last round of the community's previous match).
+ * Check the newest finished round before `roundId` in the same match, or `previousRoundId`, or the whole of
+ * `previousMatchId`, for example before sealing all rounds of a new match at once.
  * published: async (roundId) => the result somebody published for it, or undefined if there is none.
  * Other options go to verify(). Returns { checked: roundId | null, line }.
  * Throws CheckFailed if anything disagrees or cannot be proven: do not seal then, show the message.
  */
-export async function checkLastRound({ provider, engine, roundId, previousRoundId, published,
+export async function checkLastRound({ provider, engine, roundId, previousRoundId, previousMatchId, published,
   now = Math.floor(Date.now() / 1000), ...options }) {
   const contract = new Contract(engine, ENGINE_ABI, provider);
   let first;
   let last;
-  if (previousRoundId !== undefined) {
+  if (previousMatchId !== undefined) {
+    const match = await contract.getMatch(previousMatchId);
+    if (Number(match.rounds) === 0) throw new CheckFailed(`There is no match ${previousMatchId} on this contract.`);
+    first = match.firstRound; // verify() checks every round up to the last one, so one call covers the match
+    last = first + match.rounds - 1n;
+  } else if (previousRoundId !== undefined) {
     first = last = BigInt(previousRoundId);
   } else {
     const round = await contract.getRound(roundId);

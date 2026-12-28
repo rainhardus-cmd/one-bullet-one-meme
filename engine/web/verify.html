@@ -15,7 +15,8 @@
   <label>RPC URL <input name="rpc" required value="https://bsc-testnet.bnbchain.org"></label>
   <label>Chain id <input name="chainId" required value="97" inputmode="numeric"></label>
   <label>Engine contract <input name="engine" required placeholder="0x..."></label>
-  <label>Round id <input name="roundId" required inputmode="numeric"></label>
+  <label>Round id <input name="roundId" inputmode="numeric"></label>
+  <label>or match id, to check every round of it <input name="matchId" inputmode="numeric"></label>
   <label>Rules contract you expect (optional) <input name="rules" placeholder="0x..."></label>
   <button>Check</button>
 </form>
@@ -27,16 +28,17 @@
   const query = new URLSearchParams(location.search);
   const form = document.getElementById('form');
   for (const [name, value] of query) if (form.elements[name]) form.elements[name].value = value;
-  queueMicrotask(() => { if (query.has('engine') && query.has('roundId')) form.requestSubmit(); });
+  queueMicrotask(() => { if (query.has('engine') && (query.has('roundId') || query.has('matchId'))) form.requestSubmit(); });
   document.getElementById('form').addEventListener('submit', async event => {
     event.preventDefault();
-    const { rpc, chainId, engine, roundId, rules } = Object.fromEntries(new FormData(event.target));
+    const { rpc, chainId, engine, roundId, matchId, rules } = Object.fromEntries(new FormData(event.target));
     const verdict = document.getElementById('verdict');
     const detail = document.getElementById('detail');
     verdict.textContent = 'Checking...';
     verdict.className = detail.textContent = '';
     try {
-      const report = await verify({ provider: new JsonRpcProvider(rpc), chainId: BigInt(chainId), engine, roundId: BigInt(roundId),
+      const report = await verify({ provider: new JsonRpcProvider(rpc), chainId: BigInt(chainId), engine,
+        ...(matchId ? { matchId: BigInt(matchId) } : { roundId: BigInt(roundId) }),
         expectRules: rules || undefined, allowLocal: query.has('localMock') });
       verdict.textContent = report.verdict + (report.reason ? `: ${report.reason}` : '');
       verdict.className = report.verdict.split(/[ ,]/)[0] === 'OK' && report.verdict !== 'OK' ? 'BUT' : report.verdict;

@@ -5,6 +5,7 @@ import { JsonRpcProvider } from 'ethers';
 import { fetchBeacon, publishable, verify } from '../lib-js/index.js';
 
 const usage = `usage: verify.js <chainId> <engine> <roundId> --rpc URL
+  --match               the number given is a match id: check the whole match
   --claim file.json     compare a published result (made with --save) with the chain, in full
   --save file.json      write the result in the form --claim takes
   --local-mock          accept the mock VRF of a local demo chain (31337 only)
@@ -16,7 +17,7 @@ exit code: 0 OK, 1 MISMATCH, 2 NOT READY, 3 could not check, 4 OK, BUT (somethin
 try {
   const { values, positionals } = parseArgs({ allowPositionals: true, options: {
     rpc: { type: 'string' }, claim: { type: 'string' }, beacons: { type: 'string' },
-    rules: { type: 'string' }, json: { type: 'boolean' }, save: { type: 'string' }, 'local-mock': { type: 'boolean' },
+    rules: { type: 'string' }, match: { type: 'boolean' }, json: { type: 'boolean' }, save: { type: 'string' }, 'local-mock': { type: 'boolean' },
   } });
   const [chainId, engine, roundId] = positionals;
   if (!values.rpc || !roundId) { console.error(usage); process.exit(3); }
@@ -32,7 +33,7 @@ try {
   const log = console.log;
   console.log = () => {}; // drand libraries print on their own
   const report = await verify({
-    provider: new JsonRpcProvider(values.rpc), chainId: BigInt(chainId), engine, roundId: BigInt(roundId),
+    provider: new JsonRpcProvider(values.rpc), chainId: BigInt(chainId), engine, [values.match ? 'matchId' : 'roundId']: BigInt(roundId),
     claim: values.claim ? await read(values.claim) : undefined, expectRules: values.rules, beacons,
     allowLocal: values['local-mock'],
   });

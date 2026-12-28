@@ -11,6 +11,22 @@ Meme communities plan and vote in the open, so a rival can read the plan and act
 
 Players need no wallet and no BNB: the browser makes a throwaway key that signs each choice, and whoever runs the relayer pays the gas to send the envelopes in batches. Any other account can send a signed envelope too. There are no stakes, prizes, entry fees or tokens in the contracts.
 
+## A whole match in one go
+
+Rounds that follow each other with the very same `openAt`, `closeAt` and drand round R share a window. Players choose for every round at once, wait once, and then all rounds play straight after each other.
+
+```js
+const contexts = await matchContexts({ provider, engine, matchId });
+const sealed = await sealMatch({ contexts, signer: freshKey, side, options: [2, null, 5] }); // null: sit that round out
+await submitMatch({ signer: relayer, engine, sealed }); // any number of players, one transaction per 100 envelopes
+```
+
+- **One VRF number and one `draw` for the window.** Each round still gets its own seed, from its round id and its own envelope list. The window is drawn as a whole or void as a whole: no hole in the middle of a match.
+- Picks for rounds after a knockout are opened like the others and have no effect.
+- A key held by the page signs all envelopes in one click. A wallet would ask once per envelope.
+- Rounds with later windows still work, each with its own number. Other overlaps are refused.
+- `verify({ ..., matchId })`, `bin/verify.js <chainId> <engine> <matchId> --match` and `checkLastRound({ ..., previousMatchId })` check the whole match at once.
+
 ## Who sends `draw`, and what if nobody does
 
 **Anyone may, once, from `closeAt` until `drawDeadline` (120 s before round R). In practice the operator runs a keeper that sends it right after `closeAt`; any player or rival can send it too.** The fee comes from the match's budget, so the sender pays only gas.
@@ -110,7 +126,14 @@ Measured on a local chain, one duel round, voter list off, relayer pays. VRF fee
 | 100 | open, 1 batch, draw | 4.18M | 0.000226 | 0.0045 |
 | 500 | open, 5 batches, draw | 19.6M | 0.00099 | 0.020 |
 
-About 38,000 gas per envelope in full batches, about 46,000 to 50,000 in small batches or with a voter list. VRF fee per round: 0.0000167 BNB at 0.05 gwei, 0.00033 BNB at 1 gwei. Runtime size: engine 8,854 bytes, `DuelRules` 4,686, `VoteRules` 2,045.
+About 38,000 gas per envelope in full batches, about 46,000 to 50,000 in small batches or with a voter list. VRF fee per draw: 0.0000167 BNB at 0.05 gwei, 0.00033 BNB at 1 gwei. The table is for one round. Runtime size: engine 9,612 bytes, `DuelRules` 4,686, `VoteRules` 2,045.
+
+A three-round match, without the envelopes:
+
+| Windows | Open | Draws | Draw gas | BNB at 0.05 gwei | BNB at 1 gwei |
+| --- | --- | --- | --- | --- | --- |
+| one per round | 286k | 3 | 366k | 0.000083 | 0.0017 |
+| one shared | 286k | 1 | 122k | 0.000037 | 0.0007 |
 
 ## Four.meme and OpenFour
 

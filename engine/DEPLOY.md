@@ -13,7 +13,7 @@ Nothing here has been deployed. Every transaction below is signed by a person wi
 
 | # | What | Gas (measured locally) | tBNB at 0.1 gwei |
 | --- | --- | --- | --- |
-| 1 | Deploy `SealDrawEngine` | about 1.97M | 0.0002 |
+| 1 | Deploy `SealDrawEngine` | about 2.14M | 0.0002 |
 | 2 | Deploy `DuelRules` | about 1.07M | 0.0001 |
 | 3 | `openMatch` (one round) | about 0.2M, plus 0.0012 VRF budget | 0.0012, mostly returned |
 | 4 | `submit` (6 test envelopes) | about 0.3M | 0.00003 |

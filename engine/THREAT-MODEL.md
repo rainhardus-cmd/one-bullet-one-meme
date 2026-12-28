@@ -80,6 +80,26 @@ Chainlink's answers measured from public logs on 2026-12-28: testnet 33 requests
 
 Every envelope contains a random salt, and mixing the salts into the seed was considered. It adds nothing: the salts are locked to the same drand signature as the choices, so whoever can read them early already has that signature, and whoever does not have it cannot compute the seed anyway. The seed therefore mixes the VRF number, the envelope list and R's signature.
 
+## Rounds that share a window
+
+All rounds of the window are sealed to the same R and closed at the same second, so none can be opened, changed or added after another is known. Each envelope is signed for one round and tied to it inside: copied to another round it is skipped or opens as spoiled. One VRF number serves the window; the seeds differ by round id and envelope list. Consequences:
+
+- A missed or late draw voids every round of the window at once.
+- Nobody can react to round 1 in round 2: all picks are blind. That is a property of the game, not only a safeguard.
+- Who sealed which rounds, and on which side, is public while the window is open, as for single rounds.
+
+## How short could the times be
+
+Today: envelopes close at least 240 s before R; `draw` until 120 s before; the VRF answer until 60 s before. Measured on 2026-12-28 from one machine: the newest block's timestamp was 0.1 to 1.5 s behind that machine's clock (median 0.8 s, both BNB chains; timestamps are whole seconds); drand served a round 0.2 to 0.5 s after its time; VRF answers took at most 9 s on testnet (33 requests) and 6 s on mainnet (6). These are short samples from calm hours, not limits.
+
+| `closeAt` to R | Last answer before R | Time for the answer | Time to send `draw` | For |
+| --- | --- | --- | --- | --- |
+| 240 s (now) | 60 s | 60 s | 120 s | the safe default |
+| 90 s | 30 s | 30 s | 30 s | a quick match with a reliable keeper |
+| 60 s | 15 s | 20 s | 25 s | the shortest that still makes sense; not advised for money |
+
+What gets weaker when shortened: the room for a block clock that runs behind (a chain that stalls or a validator with a late clock could again let somebody read the choices and then decide whether to draw, or choose whether an answer lands); more void rounds when the keeper, the RPC server or Chainlink hiccups; less time for anybody else to notice a missing `draw` and send it. These times are constants of the engine: shorter ones need a new deployment. Nothing has been shortened.
+
 ## What gets stronger with use, and what does not
 
 Stronger with more players:

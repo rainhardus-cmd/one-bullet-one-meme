@@ -53,3 +53,17 @@ export async function openEnvelope(context, options, { voter, side, ciphertext }
   if (p[2] >= options) return { spoiled: 'no such option' };
   return { option: p[2] };
 }
+
+/**
+ * One action for a whole match: one envelope per round the player picks in. options[i] belongs to
+ * contexts[i]; leave it null or undefined to sit that round out. A key held by the page signs them all
+ * without asking; a wallet would ask once per envelope.
+ */
+export async function sealMatch({ contexts, signer, side, options, proof = [] }) {
+  const sealed = [];
+  for (const [i, context] of contexts.entries()) {
+    if (options[i] === null || options[i] === undefined) continue;
+    sealed.push({ roundId: context.roundId, envelope: await sealEnvelope({ context, signer, side, option: options[i], proof }) });
+  }
+  return sealed;
+}

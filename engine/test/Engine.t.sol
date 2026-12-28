@@ -343,6 +343,113 @@ contract EngineTest is Base {
         assertLt(before - gasleft(), engine.CALLBACK_GAS() * 3 / 4);
     }
 
+    // ------------------------------------------------------------ rounds sharing a window
+
+    function sharedSchedule(uint256 n) internal view returns (SealDrawEngine.Schedule[] memory s) {
+        s = new SealDrawEngine.Schedule[](n);
+        uint256 close = block.timestamp + 300;
+        for (uint256 i; i < n; ++i) {
+            s[i] = SealDrawEngine.Schedule(uint40(block.timestamp), uint40(close), roundAfter(close + 240));
+        }
+    }
+
+    function openShared() internal returns (uint256 matchId, uint256 first) {
+        matchId = engine.openMatch{value: 0.1 ether}(address(duel), 0, 3 gwei, sharedSchedule(3));
+        first = engine.getMatch(matchId).firstRound;
+    }
+
+    function test_onlyIdenticalWindowsMayOverlap() public {
+        SealDrawEngine.Schedule[] memory s = sharedSchedule(2);
+        ++s[1].openAt;
+        vm.expectRevert(abi.encodeWithSelector(SealDrawEngine.BadSchedule.selector, 1));
+        engine.openMatch{value: 0.1 ether}(address(duel), 0, 3 gwei, s);
+        s = sharedSchedule(2);
+        ++s[1].closeAt;
+        vm.expectRevert(abi.encodeWithSelector(SealDrawEngine.BadSchedule.selector, 1));
+        engine.openMatch{value: 0.1 ether}(address(duel), 0, 3 gwei, s);
+        s = sharedSchedule(2);
+        ++s[1].drandRound;
+        vm.expectRevert(abi.encodeWithSelector(SealDrawEngine.BadSchedule.selector, 1));
+        engine.openMatch{value: 0.1 ether}(address(duel), 0, 3 gwei, s);
+    }
+
+    function test_sharedWindowThenALaterRound() public {
+        SealDrawEngine.Schedule[] memory s = sharedSchedule(3);
+        s[2] = SealDrawEngine.Schedule(s[0].closeAt, s[0].closeAt + 300, roundAfter(s[0].closeAt + 600));
+        uint256 one_ = wrapper.estimateRequestPriceNative(100_000, 1, 3 gwei);
+        vm.expectRevert(abi.encodeWithSelector(SealDrawEngine.Underfunded.selector, 2 * one_));
+        engine.openMatch{value: 2 * one_ - 1}(address(duel), 0, 3 gwei, s);
+        uint256 m = engine.openMatch{value: 2 * one_}(address(duel), 0, 3 gwei, s);
+        uint256 id = engine.getMatch(m).firstRound;
+        assertEq(engine.leadRound(id + 1), id);
+        assertEq(engine.leadRound(id + 2), id + 2);
+    }
+
+    function test_oneNumberServesTheWholeWindow() public {
+        (, uint256 id) = openShared();
+        for (uint256 i; i < 3; ++i) engine.submit(id + i, one(signed(1, id + i, 0, 1)));
+        uint256 before = wrapper.nextId();
+        vm.warp(engine.getRound(id).closeAt);
+        engine.draw(id + 2); // any round of the window asks for all
+        assertEq(wrapper.nextId(), before + 1);
+        for (uint256 i; i < 3; ++i) {
+            assertEq(uint256(state(id + i)), uint256(SealDrawEngine.State.Requested));
+            vm.expectRevert(SealDrawEngine.NotDrawable.selector);
+            engine.draw(id + i);
+        }
+        wrapper.fulfill(before, 9);
+        bytes32 seed0 = engine.vrfSeed(id);
+        for (uint256 i; i < 3; ++i) {
+            SealDrawEngine.Round memory r = engine.getRound(id + i);
+            assertEq(r.word, 9);
+            assertEq(uint256(r.state), uint256(SealDrawEngine.State.Drawn));
+            if (i != 0) assertTrue(engine.vrfSeed(id + i) != seed0);
+        }
+    }
+
+    function test_sharedWindowVoidsAsAWholeAndThenRefunds() public {
+        (uint256 m, uint256 id) = openShared();
+        vm.warp(engine.drawDeadline(id + 1));
+        vm.expectRevert(SealDrawEngine.NotFinished.selector);
+        engine.refund(m);
+        engine.voidRound(id + 1);
+        for (uint256 i; i < 3; ++i) {
+            assertEq(uint256(state(id + i)), uint256(SealDrawEngine.State.Void));
+            vm.expectRevert(SealDrawEngine.NotVoidable.selector);
+            engine.voidRound(id + i);
+        }
+        engine.refund(m);
+    }
+
+    function test_sharedWindowClosesForEveryRound() public {
+        (, uint256 id) = openShared();
+        vm.warp(engine.getRound(id).closeAt);
+        for (uint256 i; i < 3; ++i) {
+            SealDrawEngine.Envelope[] memory late = one(signed(1, id + i, 0, 1)); // signing calls the engine too
+            vm.expectRevert(SealDrawEngine.NotOpen.selector);
+            engine.submit(id + i, late);
+        }
+    }
+
+    function test_envelopeSignedForOneRoundIsSkippedInAnother() public {
+        (, uint256 id) = openShared();
+        assertEq(engine.submit(id + 1, one(signed(1, id, 0, 1))), 0);
+    }
+
+    function test_submitMany() public {
+        (, uint256 id) = openShared();
+        uint256[] memory ids = new uint256[](2);
+        SealDrawEngine.Envelope[][] memory batches = new SealDrawEngine.Envelope[][](2);
+        (ids[0], ids[1]) = (id, id + 2);
+        batches[0] = one(signed(1, id, 0, 1));
+        batches[1] = one(signed(1, id + 2, 0, 2));
+        assertEq(engine.submitMany(ids, batches), 2);
+        assertTrue(engine.hasSealed(id, vm.addr(1)) && engine.hasSealed(id + 2, vm.addr(1)));
+        assertFalse(engine.hasSealed(id + 1, vm.addr(1)));
+        vm.expectRevert(SealDrawEngine.BadBatch.selector);
+        engine.submitMany(new uint256[](1), batches);
+    }
+
     // ------------------------------------------------------------ void
 
     function test_voidWhenNobodyRequested() public {

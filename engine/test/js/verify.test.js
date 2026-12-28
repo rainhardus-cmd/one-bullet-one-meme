@@ -3,8 +3,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Contract, Wallet, ZeroHash, keccak256, parseEther, toUtf8Bytes } from 'ethers';
-import { CheckFailed, ENGINE_ABI, checkLastRound, drawRound, finalSeed, publishable, roundTime, sealEnvelope, submitBatches, verify } from '../../lib-js/index.js';
+import { Contract, Wallet, ZeroHash, hexlify, keccak256, parseEther, toUtf8Bytes } from 'ethers';
+import { CheckFailed, ENGINE_ABI, ENVELOPE_TYPES, checkLastRound, domain, drawRound, finalSeed, matchContexts, publishable, roundTime, sealEnvelope,
+  sealMatch, submitBatches, submitMatch, verify } from '../../lib-js/index.js';
+import * as duelRules from '../../lib-js/rules/duel.js';
 import { startChain, deploy } from '../../scripts/local.js';
 
 const recorded = JSON.parse(readFileSync(new URL('../vectors/drand.json', import.meta.url), 'utf8'));
@@ -147,5 +149,76 @@ test('the checker', async t => {
     // the first round of a match has nothing before it
     assert.deepEqual(await checkLastRound({ ...options, previousRoundId: undefined, roundId: 1 }),
       { checked: null, line: 'No finished round to check yet' });
+  });
+
+  await t.test('three rounds sealed at once: one action, one batch, one number', async () => {
+    const closeAt = await chain.now() + 120;
+    const window = { openAt: await chain.now(), closeAt, drandRound: R };
+    await (await c.openMatch(await duel.getAddress(), ZeroHash, 3n * GWEI, [window, window, window], { value: parseEther('0.01') })).wait();
+    const matchId = Number(await c.matchCount());
+    const contexts = await matchContexts({ provider: chain.provider, engine: address, matchId });
+    assert.deepEqual(contexts.map(x => x.index), [1, 2, 3]);
+
+    const keys = [0, 1, 2, 3, 4].map(i => new Wallet(keccak256(toUtf8Bytes(`shared-${i}`))));
+    // players 0 to 3 load chamber 1 or 2; player 1 skips the second round
+    const picks = [[0, 0, 0], [0, null, 0], [1, 1, 1], [1, 1, 1]];
+    const sealed = [];
+    for (const [i, options] of picks.entries()) {
+      sealed.push(...await sealMatch({ contexts, signer: keys[i], side: i < 2 ? 0 : 1, options }));
+    }
+    assert.equal(sealed.length, 11);
+    const own = sealed.filter(s => s.envelope.voter === keys[0].address).map(s => hexlify(s.envelope.ciphertext));
+    assert.equal(new Set(own).size, 3, 'the same pick looks different in every round');
+    // player 4 copies player 0's first envelope into the second round and signs it as their own
+    const ciphertext = sealed[0].envelope.ciphertext;
+    const signature = await keys[4].signTypedData(domain(31337, address), ENVELOPE_TYPES,
+      { roundId: contexts[1].roundId, side: 0, ciphertextHash: keccak256(ciphertext) });
+    sealed.push({ roundId: contexts[1].roundId, envelope: { voter: keys[4].address, side: 0, ciphertext, signature, proof: [] } });
+    const receipts = await submitMatch({ signer: operator, engine: address, sealed });
+    assert.equal(receipts.length, 1);
+
+    await chain.warpTo(closeAt);
+    const requestId = await wrapper.nextId();
+    const first = contexts[0].roundId;
+    await drawRound({ signer: operator, engine: address, roundId: first, gasPrice: GWEI });
+    assert.equal(await wrapper.nextId(), requestId + 1n);
+
+    // choose a mock number that ends the fight before the third round, so its picks stay unused
+    const tallies = [0, 1, 2].map(r => {
+      const tally = Array(12).fill(0);
+      picks.forEach((options, i) => { if (options[r] !== null) tally[(i < 2 ? 0 : 6) + options[r]]++; });
+      return tally;
+    });
+    const hashes = await Promise.all(contexts.map(async x => (await c.getRound(x.roundId)).envelopeHash));
+    const koBeforeLast = word => {
+      let state = '0x';
+      for (let r = 0; r < 2; r++) {
+        const context = { chainId: 31337, engine: address, roundId: contexts[r].roundId };
+        state = duelRules.resolve(finalSeed(context, word, hashes[r], recorded.signature), r + 1, tallies[r], state).state;
+      }
+      return duelRules.judge(state, 2) !== null;
+    };
+    let word = 1n;
+    while (!koBeforeLast(word)) word++;
+    await (await wrapper.fulfill(requestId, word, { gasLimit: 300_000 })).wait();
+
+    const report = await verify({ provider: chain.provider, engine: address, matchId, beacons, allowLocal: true });
+    assert.equal(report.verdict, 'OK', report.reason);
+    assert.equal(report.rounds.length, 3);
+    assert.deepEqual(report.rounds.map(r => r.tally), tallies);
+    assert.equal(report.rounds[1].envelopes.at(-1).spoiled, 'sealed for another voter or round');
+    assert.equal(new Set(report.rounds.map(r => r.seed)).size, 3);
+    assert.equal(report.rounds[2].result, '0x', 'knocked out before the last round');
+    assert.equal(report.rounds[2].detail, null);
+    assert.equal(report.rounds[2].stateAfter, report.rounds[1].stateAfter);
+    assert.ok(report.match.winner);
+
+    const options = { provider: chain.provider, engine: address, previousMatchId: matchId, beacons, allowLocal: true };
+    const honest = publishable(report);
+    assert.equal((await checkLastRound({ ...options, published: async () => honest })).line,
+      'Last round: published result matches, checked by you');
+    const forged = structuredClone(honest);
+    forged.match.winner = forged.match.winner === 'left' ? 'right' : 'left';
+    await assert.rejects(checkLastRound({ ...options, published: async () => forged }), CheckFailed);
   });
 });

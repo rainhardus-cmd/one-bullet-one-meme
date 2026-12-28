@@ -89,6 +89,7 @@ contract SealDrawEngine {
     struct Round {
         uint64 matchId;
         uint8 index;
+        uint8 lead; // index of the round that asks for the number; this one, unless it shares a window
         State state;
         uint40 openAt;
         uint40 closeAt;
@@ -150,6 +151,9 @@ contract SealDrawEngine {
     /// @notice Fix the rules, the voter list and every round's times before the first envelope.
     ///         Whoever opens pays the VRF budget and gets back what is left. Nothing can be changed later.
     /// @param voterRoot 0 lets anyone seal. Otherwise a Merkle root of (voter, side) pairs.
+    ///         Rounds that follow each other with the very same openAt, closeAt and drandRound share a window:
+    ///         players seal them all at once, one VRF number serves them all, and they are drawn or void
+    ///         together. Otherwise a round may not open before the one before it has closed.
     /// @param maxGasPrice highest gas price draw() may use. A higher cap survives busier blocks but needs
     ///        more money up front, and lets whoever calls draw() spend more of it.
     function openMatch(address rules, bytes32 voterRoot, uint64 maxGasPrice, Schedule[] calldata schedule)
@@ -163,8 +167,6 @@ contract SealDrawEngine {
             revert BadShape();
         }
         if (maxGasPrice < MIN_GAS_CAP || maxGasPrice > MAX_GAS_CAP) revert BadGasCap();
-        uint256 required = n * wrapper.estimateRequestPriceNative(CALLBACK_GAS, 1, maxGasPrice);
-        if (msg.value < required) revert Underfunded(required);
 
         matchId = ++matchCount;
         uint256 first = roundCount + 1;
@@ -175,11 +177,19 @@ contract SealDrawEngine {
         emit Funded(matchId, msg.value);
 
         uint256 previousClose;
+        uint256 draws;
+        uint256 lead;
         for (uint256 i; i < n; ++i) {
             Schedule calldata s = schedule[i];
             uint256 opening = drandTime(s.drandRound);
+            bool shared = i != 0 && s.openAt == schedule[i - 1].openAt && s.closeAt == schedule[i - 1].closeAt
+                && s.drandRound == schedule[i - 1].drandRound;
+            if (!shared) {
+                ++draws;
+                lead = i + 1;
+            }
             if (
-                s.openAt < previousClose || s.closeAt <= s.openAt || s.closeAt <= block.timestamp
+                (!shared && s.openAt < previousClose) || s.closeAt <= s.openAt || s.closeAt <= block.timestamp
                     || s.closeAt > block.timestamp + MAX_AHEAD || opening < s.closeAt + MIN_SEAL_GAP
                     || opening > s.closeAt + MAX_SEAL_GAP
             ) revert BadSchedule(i);
@@ -187,12 +197,15 @@ contract SealDrawEngine {
             Round storage r = _rounds[first + i];
             r.matchId = uint64(matchId);
             r.index = uint8(i + 1);
+            r.lead = uint8(lead);
             r.state = State.Scheduled;
             r.openAt = s.openAt;
             r.closeAt = s.closeAt;
             r.drandRound = s.drandRound;
             emit RoundScheduled(first + i, matchId, uint8(i + 1), s);
         }
+        uint256 required = draws * wrapper.estimateRequestPriceNative(CALLBACK_GAS, 1, maxGasPrice);
+        if (msg.value < required) revert Underfunded(required);
     }
 
     /// @notice Add to a running match's VRF budget, for example if Chainlink raises its price. What is not
@@ -210,6 +223,17 @@ contract SealDrawEngine {
     /// @notice Put envelopes on chain. Anyone may send: the operator for everybody, or a voter alone.
     ///         A bad entry is skipped with an event, so it cannot make the rest of a batch fail.
     function submit(uint256 roundId, Envelope[] calldata envelopes) external returns (uint256 accepted) {
+        return _submit(roundId, envelopes);
+    }
+
+    /// @notice The same for several rounds in one transaction, for example all rounds of a shared window.
+    function submitMany(uint256[] calldata roundIds, Envelope[][] calldata envelopes) external returns (uint256 accepted) {
+        if (roundIds.length != envelopes.length) revert BadBatch();
+        for (uint256 i; i < roundIds.length; ++i) accepted += _submit(roundIds[i], envelopes[i]);
+    }
+
+    function _submit(uint256 roundId, Envelope[] calldata envelopes) private returns (uint256 accepted) {
+        // a round that shares a window never leaves Scheduled itself; closeAt alone ends its sealing
         Round storage r = _rounds[roundId];
         if (r.state != State.Scheduled || block.timestamp < r.openAt || block.timestamp >= r.closeAt) revert NotOpen();
         uint256 n = envelopes.length;
@@ -261,9 +285,10 @@ contract SealDrawEngine {
 
     // ---------------------------------------------------------------- draw
 
-    /// @notice Ask VRF for this round's number. Anyone may call it, once, after envelopes close and no
+    /// @notice Ask VRF for this round's number (and that of the rounds sharing its window). Anyone may call it, once, after envelopes close and no
     ///         later than drawDeadline, so nobody can see the choices and then decide whether to draw.
     function draw(uint256 roundId) external {
+        roundId = leadRound(roundId);
         Round storage r = _rounds[roundId];
         if (r.state != State.Scheduled || block.timestamp < r.closeAt || block.timestamp >= _drawDeadline(r)) {
             revert NotDrawable();
@@ -303,6 +328,7 @@ contract SealDrawEngine {
     /// @notice Public rule, no choice: a round with no request by drawDeadline, or no answer by
     ///         answerDeadline, is void for good. It is never drawn again. Anyone may send this.
     function voidRound(uint256 roundId) external {
+        roundId = leadRound(roundId);
         Round storage r = _rounds[roundId];
         bool missed = r.state == State.Scheduled && block.timestamp >= _drawDeadline(r);
         bool stuck = r.state == State.Requested && block.timestamp >= _answerDeadline(r);
@@ -337,7 +363,7 @@ contract SealDrawEngine {
     function _finished(Match storage m) private view returns (bool) {
         uint256 end = m.firstRound + m.rounds;
         for (uint256 id = m.firstRound; id < end; ++id) {
-            State s = _rounds[id].state;
+            State s = _rounds[leadRound(id)].state;
             if (s != State.Drawn && s != State.Void) return false;
         }
         return true;
@@ -349,13 +375,23 @@ contract SealDrawEngine {
         return _matches[matchId];
     }
 
-    function getRound(uint256 roundId) external view returns (Round memory) {
-        return _rounds[roundId];
+    /// @notice A round that shares a window shows the state, number and times of its lead round.
+    function getRound(uint256 roundId) public view returns (Round memory r) {
+        r = _rounds[roundId];
+        if (r.lead == r.index) return r;
+        Round storage l = _rounds[roundId - r.index + r.lead];
+        (r.state, r.requestedAt, r.answeredAt, r.word) = (l.state, l.requestedAt, l.answeredAt, l.word);
+    }
+
+    /// @notice The round whose draw() and voidRound() this round follows.
+    function leadRound(uint256 roundId) public view returns (uint256) {
+        Round storage r = _rounds[roundId];
+        return roundId - r.index + r.lead;
     }
 
     /// @notice The contract's half of the seed. It is NOT what the rules get: that is finalSeed.
     function vrfSeed(uint256 roundId) public view returns (bytes32) {
-        Round storage r = _rounds[roundId];
+        Round memory r = getRound(roundId);
         if (r.state != State.Drawn) revert NotDrawn();
         return keccak256(abi.encode(VRF_DOMAIN, block.chainid, address(this), roundId, r.word, r.envelopeHash));
     }

@@ -53,6 +53,32 @@ for (const listed of [false, true]) {
   }
 }
 console.table(out);
+
+// three rounds: a window each (three draws) against one shared window (one draw)
+const matchGas = [];
+for (const shared of [false, true]) {
+  const t = await chain.now();
+  const schedule = [0, 1, 2].map(i => {
+    const openAt = shared ? t : t + 1000 * i;
+    const closeAt = openAt + 1000;
+    return { openAt, closeAt, drandRound: roundAtOrAfter(closeAt + 300) };
+  });
+  const opened = await (await c.openMatch(await rules.getAddress(), ZeroHash, 3n * GWEI, schedule, { value: parseEther('0.05') })).wait();
+  let draws = 0, drawGas = 0n;
+  for (let i = 0; i < (shared ? 1 : 3); i++) {
+    await chain.warpTo(schedule[i].closeAt);
+    const requestId = await wrapper.nextId();
+    drawGas += (await drawRound({ signer: operator, engine: address, roundId: roundId + 1 + i, gasPrice: GWEI })).gasUsed;
+    await (await wrapper.fulfill(requestId, 1n, { gasLimit: 300_000 })).wait();
+    draws++;
+  }
+  roundId += 3;
+  const gas = opened.gasUsed + drawGas;
+  const bnb = price => (Number(gas * PRICE[price] + BigInt(draws) * VRF_FEE[price]) / 1e18);
+  matchGas.push({ window: shared ? 'one shared' : 'one per round', openGas: Number(opened.gasUsed), draws, drawGas: Number(drawGas),
+    'BNB@0.05gwei without envelopes': bnb('0.05').toFixed(6), 'BNB@1gwei without envelopes': bnb('1').toFixed(5) });
+}
+console.table(matchGas);
 const size = name => (artifact(name).deployedBytecode.object.length - 2) / 2;
 for (const name of ['SealDrawEngine', 'DuelRules', 'VoteRules']) console.log(`${name}: ${size(name)} bytes runtime`);
 console.log('deploy gas', Object.fromEntries(Object.entries(deployGas).map(([k, v]) => [k, Number(v)])));

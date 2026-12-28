@@ -88,12 +88,13 @@ async function checkRound({ engine, context, round, match, state, beacons, logSt
 
 /**
  * provider: ethers provider. engine: address. roundId: the round to check; earlier rounds of its match are
- * checked first, because they carry the state. claim: a published result, publishable(report), which must be
+ * checked first, because they carry the state. matchId instead of roundId: the whole match, to its last
+ * round. claim: a published result, publishable(report), which must be
  * equal in full. allowLocal: accept the mock VRF of a local demo chain (31337).
  * Returns { verdict: 'OK' | 'OK, BUT' | 'MISMATCH' | 'NOT READY', reason, rounds, ... }. 'OK, BUT' means
  * everything agrees but something a result depends on could not be checked: reason says what.
  */
-export async function verify({ provider, chainId, engine: address, roundId, claim, expectRules, allowLocal = false,
+export async function verify({ provider, chainId, engine: address, roundId, matchId, claim, expectRules, allowLocal = false,
   beacons = fetchBeacon, logStep = 5000, now = Math.floor(Date.now() / 1000) }) {
   const out = { verdict: 'OK', reason: null, warnings: [], rounds: [] };
   const unproven = [];
@@ -112,6 +113,11 @@ export async function verify({ provider, chainId, engine: address, roundId, clai
       out.warnings.push('local demo chain: the VRF is a mock and proves nothing about randomness');
     } else unproven.push(`the random number: ${wrapper} is not a known Chainlink wrapper on chain ${out.chainId}`);
 
+    if (matchId !== undefined) {
+      const whole = await engine.getMatch(matchId);
+      need(Number(whole.rounds) !== 0, `no match ${matchId}`);
+      roundId = whole.firstRound + whole.rounds - 1n;
+    }
     const asked = await engine.getRound(roundId);
     need(Number(asked.state) !== 0, `no round ${roundId}`);
     const match = await engine.getMatch(asked.matchId);
