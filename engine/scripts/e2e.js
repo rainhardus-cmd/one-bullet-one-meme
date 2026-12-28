@@ -5,7 +5,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { Contract, Wallet, ZeroHash, hexlify, keccak256, toUtf8Bytes, parseEther } from 'ethers';
-import { ENGINE_ABI, drawRound, fetchBeacon, roundAtOrAfter, roundTime, sealEnvelope, submitBatches, verify, voterTree } from '../lib-js/index.js';
+import { ENGINE_ABI, drawRound, fetchBeacon, publishable, roundAtOrAfter, roundTime, sealEnvelope, submitBatches, verify, voterTree } from '../lib-js/index.js';
 import { startChain, deploy } from './local.js';
 
 const log = console.log;
@@ -39,10 +39,10 @@ const picks = [ // chamber 0..5 per voter and round: left five, then right seven
 
 const t0 = await chain.now();
 const schedule = picks.map((_, i) => {
-  const closeAt = t0 + 200 * (i + 1);
-  return { openAt: t0 + 200 * i, closeAt, drandRound: roundAtOrAfter(closeAt + 60) };
+  const closeAt = t0 + 600 * (i + 1);
+  return { openAt: t0 + 600 * i, closeAt, drandRound: roundAtOrAfter(closeAt + 300) };
 });
-await (await c.openMatch(await rules.getAddress(), tree.root, schedule, { value: parseEther('0.01') })).wait();
+await (await c.openMatch(await rules.getAddress(), tree.root, 3n * GWEI, schedule, { value: parseEther('0.01') })).wait();
 
 for (let i = 0; i < 3; i++) {
   const roundId = i + 1;
@@ -73,7 +73,7 @@ for (let i = 0; i < 3; i++) {
 }
 
 // ---- check ----
-const check = claim => verify({ provider: chain.provider, chainId: 31337, engine: engineAddress, roundId: 3, claim, beacons });
+const check = claim => verify({ provider: chain.provider, chainId: 31337, engine: engineAddress, roundId: 3, claim, beacons, allowLocal: true });
 const report = await check();
 assert.equal(report.verdict, 'OK', report.reason);
 assert.equal(report.rounds[1].envelopes.filter(e => e.spoiled).length, 1);
@@ -96,7 +96,7 @@ if (process.env.GAME_HTML) {
 
 // ---- cheating ----
 mkdirSync(new URL('../dist/', import.meta.url), { recursive: true });
-const published = JSON.parse(JSON.stringify({ rounds: report.rounds, match: report.match }));
+const published = publishable(report);
 writeFileSync(new URL('../dist/e2e-report.json', import.meta.url), JSON.stringify(published, null, 1));
 assert.equal((await check(published)).verdict, 'OK');
 
@@ -115,15 +115,15 @@ const lying = new Proxy(chain.provider, {
     return typeof value === 'function' ? value.bind(target) : value;
   },
 });
-const hidden = await verify({ provider: lying, engine: engineAddress, roundId: 1, beacons });
+const hidden = await verify({ provider: lying, engine: engineAddress, roundId: 1, beacons, allowLocal: true });
 assert.equal(hidden.verdict, 'MISMATCH');
 console.log(`hidden envelope caught: ${hidden.reason}`);
 
 // ---- the second module: a sealed fan vote ----
 const vote = await deploy(operator, 'VoteRules', [4]);
 const t1 = await chain.now();
-const ballot = { openAt: t1, closeAt: t1 + 200, drandRound: roundAtOrAfter(t1 + 260) };
-await (await c.openMatch(await vote.getAddress(), ZeroHash, [ballot], { value: parseEther('0.01') })).wait();
+const ballot = { openAt: t1, closeAt: t1 + 600, drandRound: roundAtOrAfter(t1 + 900) };
+await (await c.openMatch(await vote.getAddress(), ZeroHash, 3n * GWEI, [ballot], { value: parseEther('0.01') })).wait();
 const context = { chainId: 31337, engine: engineAddress, matchId: 2, roundId: 4, index: 1, drandRound: ballot.drandRound };
 const ballots = [];
 for (const [n, v] of voters.slice(0, 6).entries()) ballots.push(await sealEnvelope({ context, signer: v.key, side: 0, option: [0, 0, 2, 2, 1, 3][n] }));
@@ -132,7 +132,7 @@ await chain.warpTo(ballot.closeAt);
 const requestId = await wrapper.nextId();
 await drawRound({ signer: operator, engine: engineAddress, roundId: 4, gasPrice: GWEI });
 await (await wrapper.fulfill(requestId, 7n)).wait();
-const voted = await verify({ provider: chain.provider, engine: engineAddress, roundId: 4, beacons });
+const voted = await verify({ provider: chain.provider, engine: engineAddress, roundId: 4, beacons, allowLocal: true });
 assert.equal(voted.verdict, 'OK', voted.reason);
 assert.deepEqual(voted.rounds[0].detail.tied, [0, 2]);
 console.log(`fan vote: tie between options 0 and 2, drawn winner ${voted.rounds[0].detail.winner}`);
@@ -140,7 +140,7 @@ console.log(`fan vote: tie between options 0 and 2, drawn winner ${voted.rounds[
 writeFileSync(new URL('../dist/e2e-beacons.json', import.meta.url), JSON.stringify(Object.fromEntries(beaconCache)));
 console.log('E2E PASSED');
 // KEEP=1 leaves the chain running, for example to try web/verify.html against it
-if (process.env.KEEP) console.log(`KEEP rpc=${chain.url}&chainId=31337&engine=${engineAddress}&roundId=3`);
+if (process.env.KEEP) console.log(`KEEP rpc=${chain.url}&chainId=31337&engine=${engineAddress}&roundId=3&localMock=1`);
 else {
   chain.stop();
   process.exit(0);

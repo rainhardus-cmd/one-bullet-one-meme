@@ -37,13 +37,13 @@ abstract contract Base is Test {
         uint256 open = block.timestamp;
         for (uint256 i; i < n; ++i) {
             uint256 close = open + 300;
-            s[i] = SealDrawEngine.Schedule(uint40(open), uint40(close), roundAfter(close + 60));
+            s[i] = SealDrawEngine.Schedule(uint40(open), uint40(close), roundAfter(close + 240));
             open = close;
         }
     }
 
     function openDuel(bytes32 root, uint256 n) internal returns (uint256 matchId, uint256 roundId) {
-        matchId = engine.openMatch{value: 0.1 ether}(address(duel), root, schedule(n));
+        matchId = engine.openMatch{value: 0.1 ether}(address(duel), root, 3 gwei, schedule(n));
         roundId = engine.getMatch(matchId).firstRound;
     }
 

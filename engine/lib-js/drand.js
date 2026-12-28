@@ -29,6 +29,7 @@ export function verifyBeacon(round, signature) {
   try {
     const sig = bls12_381.G1.ProjectivePoint.fromHex(fromHex(signature));
     sig.assertValidity();
+    if (sig.toHex(true) !== signature) return false; // one encoding only: the bytes go into the seed
     const message = bls12_381.G1.hashToCurve(roundId(round), { DST: DST_G1 });
     const left = bls12_381.pairing(message, bls12_381.G2.ProjectivePoint.fromHex(fromHex(QUICKNET.publicKey)));
     const right = bls12_381.pairing(sig, bls12_381.G2.ProjectivePoint.BASE);

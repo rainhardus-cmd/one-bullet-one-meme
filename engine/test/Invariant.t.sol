@@ -83,6 +83,7 @@ contract Handler is Base {
         if (closedSeen) require(r.envelopeHash == hashAtClose && r.counts == countsAtClose, "list changed after close");
         if (firstFinal != 0) require(uint8(r.state) == firstFinal && r.word == firstWord, "result changed");
         if (r.state != SealDrawEngine.State.Drawn) require(r.word == 0, "number without draw");
+        else require(r.requestedAt < engine.drawDeadline(id) && r.answeredAt < engine.answerDeadline(id), "late");
         // money can be forced into any contract, so at least what is accounted must be there
         require(address(engine).balance >= engine.getMatch(matchId).balance, "money");
     }

@@ -18,23 +18,31 @@ contract SealDrawEngine {
     uint256 public constant MAX_BATCH = 100;
     uint256 public constant MAX_ROUNDS = 32;
     uint256 public constant MAX_SIDES = 8;
-    /// @dev Envelopes stop this long (at least) before drand round R. Twenty drand periods, so a block
-    ///      timestamp a few seconds off cannot admit an envelope written after R. It is also the time
-    ///      left to send draw().
-    uint256 public constant MIN_SEAL_GAP = 60;
+    // Before drand round R (all limits are block timestamps):
+    //   closeAt ......... envelopes stop, at least MIN_SEAL_GAP before R; draw() opens
+    //   R - 120 s ....... last moment for draw()           (R_BUFFER + ANSWER_TIME)
+    //   R - 60 s ........ last moment for the VRF answer   (R_BUFFER)
+    // Nobody may decide anything once R's signature exists, or they would know the result first.
+    // R_BUFFER is 20 drand periods (about 130 BNB blocks): it covers a block clock that runs behind.
+    // ANSWER_TIME is several times the VRF answer times seen on BNB testnet and mainnet (6 to 9 s).
+    uint256 public constant R_BUFFER = 60;
+    uint256 public constant ANSWER_TIME = 60;
+    uint256 public constant MIN_SEAL_GAP = 240; // leaves at least 120 s to send draw()
     uint256 public constant MAX_SEAL_GAP = 1 days;
     uint256 public constant MAX_AHEAD = 30 days;
-    uint256 public constant STUCK_TIMEOUT = 1 days;
     uint32 public constant CALLBACK_GAS = 100_000;
     uint16 public constant CONFIRMATIONS = 10;
-    /// @dev A match is funded for one draw per round at this price, and draw() may not use a higher one.
-    uint256 public constant MAX_DRAW_GAS_PRICE = 3 gwei;
+    /// @dev Bounds for the gas price cap each match chooses. The match is funded for one draw per round at
+    ///      its cap, and draw() may not use a higher price.
+    uint256 public constant MIN_GAS_CAP = 1 gwei;
+    uint256 public constant MAX_GAS_CAP = 50 gwei;
 
     bytes32 private constant DOMAIN_TYPEHASH =
         keccak256("EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)");
     bytes32 private constant ENVELOPE_TYPEHASH =
         keccak256("Envelope(uint256 roundId,uint8 side,bytes32 ciphertextHash)");
-    bytes32 private constant SEED_DOMAIN = keccak256("SealDrawEngine.seed.v1");
+    bytes32 private constant VRF_DOMAIN = keccak256("SealDrawEngine.vrf.v2");
+    bytes32 private constant SEED_DOMAIN = keccak256("SealDrawEngine.seed.v2");
 
     enum State {
         None,
@@ -71,6 +79,7 @@ contract SealDrawEngine {
         uint8 rounds;
         uint8 sides;
         uint8 options;
+        uint64 maxGasPrice;
         address rules;
         bytes32 voterRoot;
         uint256 firstRound;
@@ -84,6 +93,7 @@ contract SealDrawEngine {
         uint40 openAt;
         uint40 closeAt;
         uint40 requestedAt;
+        uint40 answeredAt;
         uint64 drandRound;
         uint64 firstBlock;
         uint64 lastBlock;
@@ -112,6 +122,11 @@ contract SealDrawEngine {
     event Refunded(uint256 indexed matchId, uint256 amount);
 
     error BadShape();
+    error BadGasCap();
+    error UnknownMatch();
+    error MatchFinished();
+    error NothingToRefund();
+    error NotFunder();
     error BadSchedule(uint256 position);
     error Underfunded(uint256 required);
     error NotOpen();
@@ -135,7 +150,9 @@ contract SealDrawEngine {
     /// @notice Fix the rules, the voter list and every round's times before the first envelope.
     ///         Whoever opens pays the VRF budget and gets back what is left. Nothing can be changed later.
     /// @param voterRoot 0 lets anyone seal. Otherwise a Merkle root of (voter, side) pairs.
-    function openMatch(address rules, bytes32 voterRoot, Schedule[] calldata schedule)
+    /// @param maxGasPrice highest gas price draw() may use. A higher cap survives busier blocks but needs
+    ///        more money up front, and lets whoever calls draw() spend more of it.
+    function openMatch(address rules, bytes32 voterRoot, uint64 maxGasPrice, Schedule[] calldata schedule)
         external
         payable
         returns (uint256 matchId)
@@ -145,14 +162,15 @@ contract SealDrawEngine {
         if (sides == 0 || sides > MAX_SIDES || options == 0 || n == 0 || n > maxRounds || n > MAX_ROUNDS) {
             revert BadShape();
         }
-        uint256 required = n * wrapper.estimateRequestPriceNative(CALLBACK_GAS, 1, MAX_DRAW_GAS_PRICE);
+        if (maxGasPrice < MIN_GAS_CAP || maxGasPrice > MAX_GAS_CAP) revert BadGasCap();
+        uint256 required = n * wrapper.estimateRequestPriceNative(CALLBACK_GAS, 1, maxGasPrice);
         if (msg.value < required) revert Underfunded(required);
 
         matchId = ++matchCount;
         uint256 first = roundCount + 1;
         roundCount += n;
         _matches[matchId] =
-            Match(msg.sender, uint8(n), sides, options, rules, voterRoot, first, msg.value);
+            Match(msg.sender, uint8(n), sides, options, maxGasPrice, rules, voterRoot, first, msg.value);
         emit MatchOpened(matchId, msg.sender, rules, voterRoot);
         emit Funded(matchId, msg.value);
 
@@ -177,9 +195,13 @@ contract SealDrawEngine {
         }
     }
 
+    /// @notice Add to a running match's VRF budget, for example if Chainlink raises its price. What is not
+    ///         spent goes to the match's funder, not back to the sender.
     function fund(uint256 matchId) external payable {
-        if (_matches[matchId].funder == address(0)) revert BadShape();
-        _matches[matchId].balance += msg.value;
+        Match storage m = _matches[matchId];
+        if (m.funder == address(0)) revert UnknownMatch();
+        if (_finished(m)) revert MatchFinished();
+        m.balance += msg.value;
         emit Funded(matchId, msg.value);
     }
 
@@ -220,8 +242,10 @@ contract SealDrawEngine {
                     emit Skipped(roundId, voter, Skip.Signature);
                     continue;
                 }
+                // hasSealed also makes a second, re-signed (high-s) copy of a signature useless.
                 hasSealed[roundId][voter] = true;
                 running = keccak256(abi.encode(running, voter, e.side, ciphertextHash));
+                // a counter would need 2^32 envelopes to overflow, far beyond what block gas allows
                 counts += uint256(1) << (32 * uint256(e.side));
                 ++accepted;
                 emit Sealed(roundId, voter, e.side, e.ciphertext);
@@ -237,15 +261,15 @@ contract SealDrawEngine {
 
     // ---------------------------------------------------------------- draw
 
-    /// @notice Ask VRF for this round's number. Anyone may call it, once, after envelopes close and
-    ///         before drand round R, so nobody can see the choices and then decide whether to draw.
+    /// @notice Ask VRF for this round's number. Anyone may call it, once, after envelopes close and no
+    ///         later than drawDeadline, so nobody can see the choices and then decide whether to draw.
     function draw(uint256 roundId) external {
         Round storage r = _rounds[roundId];
-        if (r.state != State.Scheduled || block.timestamp < r.closeAt || block.timestamp >= drandTime(r.drandRound)) {
+        if (r.state != State.Scheduled || block.timestamp < r.closeAt || block.timestamp >= _drawDeadline(r)) {
             revert NotDrawable();
         }
-        if (tx.gasprice > MAX_DRAW_GAS_PRICE) revert GasPriceTooHigh();
         Match storage m = _matches[r.matchId];
+        if (tx.gasprice > m.maxGasPrice) revert GasPriceTooHigh();
         uint256 fee = wrapper.calculateRequestPriceNative(CALLBACK_GAS, 1);
         if (m.balance < fee) revert Underfunded(fee);
         m.balance -= fee;
@@ -263,23 +287,25 @@ contract SealDrawEngine {
     }
 
     /// @notice VRF callback. It stores one word and never reverts for the wrapper.
-    ///         An answer later than STUCK_TIMEOUT is ignored: the round can only be void then.
+    ///         An answer at or after answerDeadline is ignored and the round can only be void: by then
+    ///         whoever delivers it could know the result and choose whether to deliver.
     function rawFulfillRandomWords(uint256 requestId, uint256[] calldata words) external {
         if (msg.sender != address(wrapper)) revert OnlyWrapper();
         uint256 roundId = roundOfRequest[requestId];
         Round storage r = _rounds[roundId];
-        if (r.state != State.Requested || words.length == 0 || block.timestamp > r.requestedAt + STUCK_TIMEOUT) return;
+        if (r.state != State.Requested || words.length == 0 || block.timestamp >= _answerDeadline(r)) return;
         r.state = State.Drawn;
+        r.answeredAt = uint40(block.timestamp);
         r.word = words[0];
         emit Drawn(roundId, words[0]);
     }
 
-    /// @notice Public rule, no choice: a round with no request by drand round R, or no answer within
-    ///         STUCK_TIMEOUT of the request, is void for good. It is never drawn again.
+    /// @notice Public rule, no choice: a round with no request by drawDeadline, or no answer by
+    ///         answerDeadline, is void for good. It is never drawn again. Anyone may send this.
     function voidRound(uint256 roundId) external {
         Round storage r = _rounds[roundId];
-        bool missed = r.state == State.Scheduled && block.timestamp >= drandTime(r.drandRound);
-        bool stuck = r.state == State.Requested && block.timestamp > r.requestedAt + STUCK_TIMEOUT;
+        bool missed = r.state == State.Scheduled && block.timestamp >= _drawDeadline(r);
+        bool stuck = r.state == State.Requested && block.timestamp >= _answerDeadline(r);
         if (!missed && !stuck) revert NotVoidable();
         r.state = State.Void;
         emit Voided(roundId);
@@ -287,18 +313,34 @@ contract SealDrawEngine {
 
     /// @notice Return the unused VRF budget to whoever opened the match, once every round is final.
     function refund(uint256 matchId) external {
+        _refund(matchId, _matches[matchId].funder);
+    }
+
+    /// @notice The same, to another address. Only the funder, for example a contract that takes no BNB.
+    function refundTo(uint256 matchId, address to) external {
+        if (msg.sender != _matches[matchId].funder) revert NotFunder();
+        _refund(matchId, to);
+    }
+
+    function _refund(uint256 matchId, address to) private {
         Match storage m = _matches[matchId];
+        if (m.funder == address(0)) revert UnknownMatch();
+        if (!_finished(m)) revert NotFinished();
+        uint256 amount = m.balance;
+        if (amount == 0) revert NothingToRefund();
+        m.balance = 0;
+        emit Refunded(matchId, amount);
+        (bool ok,) = to.call{value: amount}("");
+        if (!ok) revert TransferFailed();
+    }
+
+    function _finished(Match storage m) private view returns (bool) {
         uint256 end = m.firstRound + m.rounds;
         for (uint256 id = m.firstRound; id < end; ++id) {
             State s = _rounds[id].state;
-            if (s != State.Drawn && s != State.Void) revert NotFinished();
+            if (s != State.Drawn && s != State.Void) return false;
         }
-        uint256 amount = m.balance;
-        if (m.funder == address(0) || amount == 0) revert NotFinished();
-        m.balance = 0;
-        emit Refunded(matchId, amount);
-        (bool ok,) = m.funder.call{value: amount}("");
-        if (!ok) revert TransferFailed();
+        return true;
     }
 
     // ---------------------------------------------------------------- read
@@ -311,10 +353,27 @@ contract SealDrawEngine {
         return _rounds[roundId];
     }
 
-    function seed(uint256 roundId) public view returns (bytes32) {
+    /// @notice The contract's half of the seed. It is NOT what the rules get: that is finalSeed.
+    function vrfSeed(uint256 roundId) public view returns (bytes32) {
         Round storage r = _rounds[roundId];
         if (r.state != State.Drawn) revert NotDrawn();
-        return keccak256(abi.encode(SEED_DOMAIN, block.chainid, address(this), roundId, r.word));
+        return keccak256(abi.encode(VRF_DOMAIN, block.chainid, address(this), roundId, r.word, r.envelopeHash));
+    }
+
+    /// @notice What the rules get: the VRF number, the envelope list and drand's signature for R. The VRF
+    ///         answer is fixed before that signature exists, so neither Chainlink nor drand alone knows it.
+    /// @param signature drand's 48 byte signature for the round's R. NOT verified here: check it off chain.
+    function finalSeed(uint256 roundId, bytes calldata signature) external view returns (bytes32) {
+        if (signature.length != 48) revert BadShape();
+        return keccak256(abi.encode(SEED_DOMAIN, vrfSeed(roundId), keccak256(signature)));
+    }
+
+    function drawDeadline(uint256 roundId) external view returns (uint256) {
+        return _drawDeadline(_rounds[roundId]);
+    }
+
+    function answerDeadline(uint256 roundId) external view returns (uint256) {
+        return _answerDeadline(_rounds[roundId]);
     }
 
     function drandTime(uint64 round) public pure returns (uint256) {
@@ -328,6 +387,14 @@ contract SealDrawEngine {
     }
 
     // ---------------------------------------------------------------- internal
+
+    function _drawDeadline(Round storage r) private view returns (uint256) {
+        return _answerDeadline(r) - ANSWER_TIME;
+    }
+
+    function _answerDeadline(Round storage r) private view returns (uint256) {
+        return drandTime(r.drandRound) - R_BUFFER;
+    }
 
     function _signedBy(
         address voter,

@@ -14,7 +14,7 @@ contract ReentrantFunder {
 
     function open(SealDrawEngine e, address rules, SealDrawEngine.Schedule[] calldata s) external payable {
         engine = e;
-        matchId = e.openMatch{value: msg.value}(rules, 0, s);
+        matchId = e.openMatch{value: msg.value}(rules, 0, 3 gwei, s);
     }
 
     receive() external payable {
@@ -25,7 +25,11 @@ contract ReentrantFunder {
 
 contract RejectingFunder {
     function open(SealDrawEngine e, address rules, SealDrawEngine.Schedule[] calldata s) external payable returns (uint256) {
-        return e.openMatch{value: msg.value}(rules, 0, s);
+        return e.openMatch{value: msg.value}(rules, 0, 3 gwei, s);
+    }
+
+    function refundTo(SealDrawEngine e, uint256 m, address to) external {
+        e.refundTo(m, to);
     }
 }
 
@@ -48,7 +52,7 @@ contract EngineTest is Base {
     function test_submitOnlyInsideWindow() public {
         SealDrawEngine.Schedule[] memory s = schedule(1);
         s[0].openAt += 100;
-        uint256 m = engine.openMatch{value: 0.1 ether}(address(duel), 0, s);
+        uint256 m = engine.openMatch{value: 0.1 ether}(address(duel), 0, 3 gwei, s);
         uint256 id = engine.getMatch(m).firstRound;
         SealDrawEngine.Envelope[] memory b = one(signed(1, id, 0, 1));
         vm.expectRevert(SealDrawEngine.NotOpen.selector);
@@ -184,23 +188,23 @@ contract EngineTest is Base {
 
     function test_scheduleRules() public {
         SealDrawEngine.Schedule[] memory s = schedule(1);
-        s[0].drandRound = roundAfter(s[0].closeAt + 59) - 1;
+        s[0].drandRound = roundAfter(s[0].closeAt + 240) - 1;
         vm.expectRevert(abi.encodeWithSelector(SealDrawEngine.BadSchedule.selector, 0));
-        engine.openMatch{value: 0.1 ether}(address(duel), 0, s);
+        engine.openMatch{value: 0.1 ether}(address(duel), 0, 3 gwei, s);
 
         s = schedule(1);
         s[0].drandRound = roundAfter(s[0].closeAt + 1 days + 3);
         vm.expectRevert(abi.encodeWithSelector(SealDrawEngine.BadSchedule.selector, 0));
-        engine.openMatch{value: 0.1 ether}(address(duel), 0, s);
+        engine.openMatch{value: 0.1 ether}(address(duel), 0, 3 gwei, s);
 
         s = schedule(2);
         s[1].openAt = s[0].closeAt - 1;
         vm.expectRevert(abi.encodeWithSelector(SealDrawEngine.BadSchedule.selector, 1));
-        engine.openMatch{value: 0.1 ether}(address(duel), 0, s);
+        engine.openMatch{value: 0.1 ether}(address(duel), 0, 3 gwei, s);
 
         s = schedule(4);
         vm.expectRevert(SealDrawEngine.BadShape.selector);
-        engine.openMatch{value: 0.1 ether}(address(duel), 0, s); // a duel has three rounds
+        engine.openMatch{value: 0.1 ether}(address(duel), 0, 3 gwei, s); // a duel has three rounds
     }
 
     function testFuzz_sealGap(uint32 gap) public {
@@ -208,21 +212,47 @@ contract EngineTest is Base {
         uint256 target = uint256(s[0].closeAt) + bound(gap, 0, 2 days);
         s[0].drandRound = roundAfter(target);
         uint256 opening = engine.drandTime(s[0].drandRound);
-        bool ok = opening >= s[0].closeAt + 60 && opening <= s[0].closeAt + 1 days;
+        bool ok = opening >= s[0].closeAt + 240 && opening <= s[0].closeAt + 1 days;
         if (!ok) vm.expectRevert();
-        engine.openMatch{value: 0.1 ether}(address(duel), 0, s);
+        engine.openMatch{value: 0.1 ether}(address(duel), 0, 3 gwei, s);
+    }
+
+    function testFuzz_gasCapBounds(uint64 cap) public {
+        SealDrawEngine.Schedule[] memory s = schedule(1);
+        bool ok = cap >= 1 gwei && cap <= 50 gwei;
+        if (!ok) vm.expectRevert(SealDrawEngine.BadGasCap.selector);
+        engine.openMatch{value: 1 ether}(address(duel), 0, cap, s);
     }
 
     function test_mustFundEveryDraw() public {
-        uint256 need = 3 * wrapper.estimateRequestPriceNative(100_000, 1, 3 gwei);
+        uint256 need = 3 * wrapper.estimateRequestPriceNative(100_000, 1, 7 gwei);
         SealDrawEngine.Schedule[] memory s = schedule(3);
         vm.expectRevert(abi.encodeWithSelector(SealDrawEngine.Underfunded.selector, need));
-        engine.openMatch{value: need - 1}(address(duel), 0, s);
-        uint256 m = engine.openMatch{value: need}(address(duel), 0, s);
+        engine.openMatch{value: need - 1}(address(duel), 0, 7 gwei, s);
+        uint256 m = engine.openMatch{value: need}(address(duel), 0, 7 gwei, s);
         uint256 id = engine.getMatch(m).firstRound;
-        vm.txGasPrice(3 gwei); // the worst price draw() accepts
+        vm.txGasPrice(7 gwei); // the worst price this match accepts
         for (uint256 i; i < 3; ++i) closeAndDraw(id + i);
         assertEq(engine.getMatch(m).balance, 0);
+    }
+
+    function test_fund() public {
+        vm.expectRevert(SealDrawEngine.UnknownMatch.selector);
+        engine.fund{value: 1}(77);
+        uint256 start = address(this).balance;
+        (uint256 m, uint256 id) = openDuel(0, 1);
+        address other = address(0xf00d);
+        vm.deal(other, 1 ether);
+        vm.prank(other);
+        engine.fund{value: 0.2 ether}(m);
+        assertEq(engine.getMatch(m).balance, 0.3 ether);
+        vm.warp(engine.drawDeadline(id));
+        engine.voidRound(id);
+        vm.expectRevert(SealDrawEngine.MatchFinished.selector);
+        engine.fund{value: 1}(m);
+        engine.refund(m); // the third party's money goes to the funder, as documented
+        assertEq(address(this).balance, start + 0.2 ether);
+        assertEq(other.balance, 0.8 ether);
     }
 
     // ------------------------------------------------------------ draw
@@ -236,7 +266,7 @@ contract EngineTest is Base {
         assertEq(wrapper.nextId(), 1, "nothing was requested");
         assertEq(engine.getRound(id).word, 0);
         vm.expectRevert(SealDrawEngine.NotDrawn.selector);
-        engine.seed(id);
+        engine.vrfSeed(id);
     }
 
     function testFuzz_drawWindow(uint32 t) public {
@@ -244,7 +274,7 @@ contract EngineTest is Base {
         SealDrawEngine.Round memory r = engine.getRound(id);
         uint256 at = T0 + bound(t, 0, 3 days);
         vm.warp(at);
-        bool ok = at >= r.closeAt && at < engine.drandTime(r.drandRound);
+        bool ok = at >= r.closeAt && at < engine.drandTime(r.drandRound) - 120;
         if (!ok) vm.expectRevert(SealDrawEngine.NotDrawable.selector);
         engine.draw(id);
     }
@@ -276,10 +306,10 @@ contract EngineTest is Base {
         (, uint256 id) = openDuel(0, 1);
         uint256 req = closeAndDraw(id);
         assertTrue(wrapper.fulfill(req, 7));
-        bytes32 first = engine.seed(id);
+        bytes32 first = engine.vrfSeed(id);
         assertTrue(wrapper.fulfill(req, 8), "does not revert");
         assertEq(engine.getRound(id).word, 7);
-        assertEq(engine.seed(id), first);
+        assertEq(engine.vrfSeed(id), first);
     }
 
     function testFuzz_callbackNeverRevertsForWrapper(uint256 req, uint256 word, uint8 len) public {
@@ -317,32 +347,69 @@ contract EngineTest is Base {
 
     function test_voidWhenNobodyRequested() public {
         (, uint256 id) = openDuel(0, 1);
-        uint256 opening = engine.drandTime(engine.getRound(id).drandRound);
-        vm.warp(opening - 1);
+        uint256 deadline = engine.drawDeadline(id);
+        assertEq(deadline, engine.drandTime(engine.getRound(id).drandRound) - 120);
+        vm.warp(deadline - 1);
         vm.expectRevert(SealDrawEngine.NotVoidable.selector);
         engine.voidRound(id);
-        vm.warp(opening);
-        engine.voidRound(id);
+        vm.warp(deadline);
         vm.expectRevert(SealDrawEngine.NotDrawable.selector);
         engine.draw(id);
+        engine.voidRound(id);
         vm.expectRevert(SealDrawEngine.NotVoidable.selector);
         engine.voidRound(id);
     }
 
-    function test_stuckDrawVoidsAndLateAnswerIsIgnored() public {
+    function test_answerOneSecondBeforeTheDeadlineIsTaken() public {
         (, uint256 id) = openDuel(0, 1);
         uint256 req = closeAndDraw(id);
-        uint256 deadline = engine.getRound(id).requestedAt + 1 days;
-        vm.warp(deadline);
+        uint256 deadline = engine.answerDeadline(id);
+        vm.warp(deadline - 1);
         vm.expectRevert(SealDrawEngine.NotVoidable.selector);
         engine.voidRound(id);
-        vm.warp(deadline + 1);
-        wrapper.fulfill(req, 42); // late answer first: still not taken, so no race decides
+        wrapper.fulfill(req, 42);
+        assertEq(engine.getRound(id).answeredAt, deadline - 1);
+    }
+
+    function test_answerExactlyAtTheDeadlineIsRefusedAndTheRoundVoids() public {
+        (, uint256 id) = openDuel(0, 1);
+        uint256 req = closeAndDraw(id);
+        uint256 deadline = engine.answerDeadline(id);
+        assertEq(deadline, engine.drandTime(engine.getRound(id).drandRound) - 60);
+        vm.warp(deadline);
+        wrapper.fulfill(req, 42); // answer first: still not taken, so no race decides
         assertEq(uint256(state(id)), uint256(SealDrawEngine.State.Requested));
         engine.voidRound(id);
         wrapper.fulfill(req, 42);
         assertEq(uint256(state(id)), uint256(SealDrawEngine.State.Void));
         assertEq(engine.getRound(id).word, 0);
+    }
+
+    // ------------------------------------------------------------ seed
+
+    function test_finalSeedNeedsTheDrandSignature() public {
+        (, uint256 id) = openDuel(0, 1);
+        engine.submit(id, one(signed(1, id, 0, 1)));
+        wrapper.fulfill(closeAndDraw(id), 9);
+        bytes memory sig = new bytes(48);
+        bytes32 first = engine.finalSeed(id, sig);
+        sig[47] = 0x01;
+        assertTrue(engine.finalSeed(id, sig) != first);
+        assertTrue(engine.vrfSeed(id) != first);
+        vm.expectRevert(SealDrawEngine.BadShape.selector);
+        engine.finalSeed(id, new bytes(47));
+    }
+
+    function test_vrfSeedCoversTheEnvelopeList() public {
+        (, uint256 id) = openDuel(0, 1);
+        uint256 snap = vm.snapshotState();
+        engine.submit(id, one(signed(1, id, 0, 1)));
+        wrapper.fulfill(closeAndDraw(id), 9);
+        bytes32 a = engine.vrfSeed(id);
+        vm.revertToState(snap);
+        engine.submit(id, one(signed(1, id, 0, 2)));
+        wrapper.fulfill(closeAndDraw(id), 9);
+        assertTrue(engine.vrfSeed(id) != a);
     }
 
     function test_drawnCannotBeVoided() public {
@@ -370,7 +437,20 @@ contract EngineTest is Base {
         engine.refund(m);
         assertEq(address(this).balance, start - spent);
         assertEq(address(engine).balance, 0);
-        vm.expectRevert(SealDrawEngine.NotFinished.selector);
+        vm.expectRevert(SealDrawEngine.NothingToRefund.selector);
+        engine.refund(m);
+    }
+
+    function test_refundToForAFunderThatTakesNoBnb() public {
+        RejectingFunder f = new RejectingFunder();
+        uint256 m = f.open{value: 0.1 ether}(engine, address(duel), schedule(1));
+        vm.warp(block.timestamp + 1 days);
+        engine.voidRound(1);
+        vm.expectRevert(SealDrawEngine.NotFunder.selector);
+        engine.refundTo(m, address(this));
+        f.refundTo(engine, m, address(0xabcd));
+        assertEq(address(0xabcd).balance, 0.1 ether);
+        vm.expectRevert(SealDrawEngine.NothingToRefund.selector);
         engine.refund(m);
     }
 

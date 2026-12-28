@@ -1,5 +1,8 @@
 export { JsonRpcProvider } from 'ethers';
 export * from './abi.js';
+export * from './check-last.js';
+export * from './claim.js';
+export * from './seed.js';
 export * from './drand.js';
 export * from './envelope.js';
 export * from './merkle.js';

@@ -29,8 +29,8 @@ for (const listed of [false, true]) {
     const keys = Array.from({ length: n }, (_, i) => new Wallet(keccak256(toUtf8Bytes(`gas-${i}`))));
     const tree = listed ? voterTree(keys.map((k, i) => [k.address, i % 2])) : null;
     const t = await chain.now();
-    const schedule = [{ openAt: t, closeAt: t + 3000, drandRound: roundAtOrAfter(t + 3060) }];
-    const opened = await (await c.openMatch(await rules.getAddress(), tree?.root ?? ZeroHash, schedule, { value: parseEther('0.01') })).wait();
+    const schedule = [{ openAt: t, closeAt: t + 3000, drandRound: roundAtOrAfter(t + 3300) }];
+    const opened = await (await c.openMatch(await rules.getAddress(), tree?.root ?? ZeroHash, 3n * GWEI, schedule, { value: parseEther('0.01') })).wait();
     matchId++; roundId++;
     const envelopes = [];
     for (const [i, key] of keys.entries()) {

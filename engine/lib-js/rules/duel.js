@@ -13,6 +13,7 @@ const TIERS = [
 ];
 export const kind = 'one-bullet-one-meme.v1';
 export const shape = { sides: 2, options: 6, maxRounds: 3 };
+export const fits = m => m.sides === shape.sides && m.options === shape.options && m.rounds <= shape.maxRounds;
 
 function bullet(seed, round, side, counts, start) {
   const players = counts.reduce((a, b) => a + b, 0);
@@ -68,8 +69,8 @@ export function resolve(seed, index, tally, state = '0x') {
 }
 
 /** After the last round, or at a knockout: who won. null while the match goes on. */
-export function judge(state, roundsDone) {
+export function judge(state, roundsDone, rounds = shape.maxRounds) {
   const [left, right] = state === '0x' ? [100, 100] : coder.decode(['uint256', 'uint256'], state).map(Number);
-  if (roundsDone < shape.maxRounds && left && right) return null;
+  if (roundsDone < rounds && left && right) return null;
   return { winner: left === right ? 'draw' : left > right ? 'left' : 'right', hp: { left, right } };
 }

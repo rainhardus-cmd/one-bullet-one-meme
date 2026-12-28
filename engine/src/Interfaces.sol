@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.30;
 
-/// @notice A rules module. It holds no money and no state: same input, same output, forever.
+/// @notice A rules module.
+/// @dev The author's duty: same input, same output, forever, with no changeable storage, no block data and
+///      no outside calls that could differ later. The engine cannot enforce this. It fixes only the address a
+///      match uses, so read a module's source before trusting it.
 interface IRules {
     /// @notice Names the rules, so a checker knows which local copy to compare with.
     function kind() external view returns (bytes32);

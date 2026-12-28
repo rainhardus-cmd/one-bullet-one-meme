@@ -18,13 +18,13 @@ const { chainId } = await provider.getNetwork();
 if (command === 'open') {
   const now = (await provider.getBlock('latest')).timestamp;
   const closeAt = now + 900; // 15 minutes to seal and send
-  const drandRound = roundAtOrAfter(closeAt + 180); // 3 minutes to send draw()
+  const drandRound = roundAtOrAfter(closeAt + 720); // draw() is accepted for 10 minutes after closeAt
   const wrapper = new Contract(await contract.wrapper(),
     ['function estimateRequestPriceNative(uint32,uint32,uint256) view returns (uint256)'], provider);
-  const value = await wrapper.estimateRequestPriceNative(100_000, 1, 3_000_000_000n) * 12n / 10n;
-  console.log(`cast send ${engine} "openMatch(address,bytes32,(uint40,uint40,uint64)[])" ${target} ${ZeroHash} "[(${now},${closeAt},${drandRound})]" --value ${value} --rpc-url ${rpc} --account deployer`);
+  const value = await wrapper.estimateRequestPriceNative(100_000, 1, 3_000_000_000n) * 12n / 10n; // cap: 3 gwei
+  console.log(`cast send ${engine} "openMatch(address,bytes32,uint64,(uint40,uint40,uint64)[])" ${target} ${ZeroHash} 3000000000 "[(${now},${closeAt},${drandRound})]" --value ${value} --rpc-url ${rpc} --account deployer`);
   console.log(`# value: ${formatEther(value)} BNB VRF budget, unused part comes back with refund()`);
-  console.log(`# envelopes close at ${new Date(closeAt * 1000).toISOString()}; send draw() within 3 minutes after that`);
+  console.log(`# envelopes close at ${new Date(closeAt * 1000).toISOString()}; send draw() within 10 minutes after that`);
 } else {
   const round = await contract.getRound(target);
   const context = { chainId: Number(chainId), engine, matchId: Number(round.matchId), roundId: Number(target),

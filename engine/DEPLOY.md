@@ -13,11 +13,11 @@ Nothing here has been deployed. Every transaction below is signed by a person wi
 
 | # | What | Gas (measured locally) | tBNB at 0.1 gwei |
 | --- | --- | --- | --- |
-| 1 | Deploy `SealDrawEngine` | about 1.79M | 0.0002 |
-| 2 | Deploy `DuelRules` | about 1.05M | 0.0001 |
+| 1 | Deploy `SealDrawEngine` | about 1.97M | 0.0002 |
+| 2 | Deploy `DuelRules` | about 1.07M | 0.0001 |
 | 3 | `openMatch` (one round) | about 0.2M, plus 0.0012 VRF budget | 0.0012, mostly returned |
 | 4 | `submit` (6 test envelopes) | about 0.3M | 0.00003 |
-| 5 | `draw` (after close, within 3 minutes) | about 0.12M | 0.00001; the VRF fee of about 0.000033 comes from the budget |
+| 5 | `draw` (after close, within 10 minutes) | about 0.12M | 0.00001; the VRF fee of about 0.000033 comes from the budget |
 | 6 | `refund` (after the answer) | under 0.1M | 0.00001 |
 
 The VRF answer is sent by Chainlink, not by you. If the testnet gas price is higher, costs grow in proportion; 0.02 tBNB leaves room for several tries.
@@ -35,7 +35,7 @@ node scripts/testnet-match.js open $RPC $ENGINE $RULES
 # 4: the first match is round 1. Prints the cast send line with the envelopes; run it.
 node scripts/testnet-match.js envelopes $RPC $ENGINE 1
 
-# 5: after the close time printed in step 3, within 3 minutes. Set price and limit yourself:
+# 5: after the close time printed in step 3, within 10 minutes (the result appears 12 minutes after close). Set price and limit yourself:
 #    an automatic gas estimate does not include the price-dependent VRF fee and comes out too low.
 cast send $ENGINE "draw(uint256)" 1 --gas-limit 500000 --gas-price 1gwei --rpc-url $RPC --account deployer
 
@@ -46,6 +46,6 @@ node bin/verify.js 97 $ENGINE 1 --rpc $RPC --rules $RULES
 cast send $ENGINE "refund(uint256)" 1 --rpc-url $RPC --account deployer
 ```
 
-If step 5 is missed, call `voidRound(uint256)` with 1, then `refund`, and open a new match.
+If step 5 is missed, or the answer does not arrive in time, the round has no result: send `voidRound(uint256)` with 1 (once `drawDeadline` or `answerDeadline` has passed), then `refund`, and open a new match. The match in step 3 uses a gas price cap of 3 gwei.
 
 The Chainlink wrapper address was checked read-only on 2026-12-28 (`typeAndVersion` = `VRFV2PlusWrapper 1.0.0`). Check it again in Chainlink's documentation before deploying. After deploying, verify the source on the block explorer.

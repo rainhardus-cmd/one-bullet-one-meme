@@ -1,8 +1,10 @@
 // Check a round from public data only: the chain and drand. Same code in Node and the browser.
-import { AbiCoder, Contract, ZeroHash, encodeBytes32String, getAddress, keccak256, toUtf8Bytes } from 'ethers';
+import { AbiCoder, Contract, ZeroHash, encodeBytes32String, getAddress, keccak256 } from 'ethers';
 import { ENGINE_ABI, RULES_ABI, STATE } from './abi.js';
 import { decrypt32, encrypt32, fetchBeacon, roundTime, verifyBeacon } from './drand.js';
 import { openEnvelope } from './envelope.js';
+import { firstDifference, publishable } from './claim.js';
+import { finalSeed, vrfSeed } from './seed.js';
 import * as duel from './rules/duel.js';
 import * as vote from './rules/vote.js';
 
@@ -10,7 +12,9 @@ import * as vote from './rules/vote.js';
 export const KNOWN_WRAPPERS = { 97: '0x471506e6ADED0b9811D05B8cAc8Db25eE839Ac94' };
 const LOCAL_CHAINS = [31337n];
 const coder = AbiCoder.defaultAbiCoder();
-const SEED_DOMAIN = keccak256(toUtf8Bytes('SealDrawEngine.seed.v1'));
+// The engine's time limits before drand round R. The checker holds its own copy.
+const R_BUFFER = 60;
+const ANSWER_TIME = 60;
 
 class Mismatch extends Error {}
 class NotReady extends Error {}
@@ -20,20 +24,6 @@ async function logs(contract, filter, from, to, step) {
   const out = [];
   for (let at = from; at <= to; at += step) out.push(...await contract.queryFilter(filter, at, Math.min(to, at + step - 1)));
   return out;
-}
-
-/** First difference between what somebody published and what the chain and drand give. */
-function firstDifference(claim, truth, path) {
-  if (claim === null || typeof claim !== 'object') {
-    return String(claim) === String(truth) ? null : `${path}: claimed ${JSON.stringify(claim)}, found ${JSON.stringify(truth)}`;
-  }
-  if (truth === null || typeof truth !== 'object') return `${path}: claimed an object, found ${JSON.stringify(truth)}`;
-  if (Array.isArray(claim) && claim.length !== truth.length) return `${path}: claimed ${claim.length} entries, found ${truth.length}`;
-  for (const key of Object.keys(claim)) {
-    const diff = firstDifference(claim[key], truth[key], `${path}.${key}`);
-    if (diff) return diff;
-  }
-  return null;
 }
 
 async function checkRound({ engine, context, round, match, state, beacons, logStep, now }) {
@@ -63,15 +53,18 @@ async function checkRound({ engine, context, round, match, state, beacons, logSt
   report.counts = counts;
   if (status === 'Void') return { report: { ...report, note: 'void: no result, state unchanged' }, state };
 
+  const opening = roundTime(round.drandRound);
   need(round.requestedAt >= round.closeAt, `${name}: number requested before envelopes closed`);
-  need(Number(round.requestedAt) < roundTime(round.drandRound), `${name}: number requested after the envelopes could be opened`);
-  const seed = await engine.seed(roundId);
-  need(seed === keccak256(coder.encode(['bytes32', 'uint256', 'address', 'uint256', 'uint256'],
-    [SEED_DOMAIN, context.chainId, context.engine, roundId, round.word])), `${name}: seed does not come from the VRF word`);
+  need(Number(round.requestedAt) < opening - R_BUFFER - ANSWER_TIME, `${name}: number requested too close to drand round R`);
+  need(round.answeredAt >= round.requestedAt && Number(round.answeredAt) < opening - R_BUFFER,
+    `${name}: number arrived too close to drand round R`);
+  need(await engine.vrfSeed(roundId) === vrfSeed(context, round.word, round.envelopeHash),
+    `${name}: the contract's seed does not come from the VRF word and the envelope list`);
 
-  if (now < roundTime(round.drandRound)) throw new NotReady(`${name}: drand round ${round.drandRound} is not published yet`);
+  if (now < opening) throw new NotReady(`${name}: drand round ${round.drandRound} is not published yet`);
   const signature = await beacons(Number(round.drandRound));
   need(verifyBeacon(Number(round.drandRound), signature), `${name}: drand signature is not valid`);
+  const seed = finalSeed(context, round.word, round.envelopeHash, signature);
 
   // Without this, a broken build would read every envelope as spoiled and still agree with itself.
   const probe = crypto.getRandomValues(new Uint8Array(32));
@@ -81,6 +74,7 @@ async function checkRound({ engine, context, round, match, state, beacons, logSt
   const options = Number(match.options);
   const tally = Array(counts.length * options).fill(0);
   report.seed = seed;
+  report.signature = signature;
   report.envelopes = [];
   for (const event of events) {
     const envelope = { voter: event.args.voter, side: Number(event.args.side), ciphertext: event.args.ciphertext };
@@ -94,13 +88,15 @@ async function checkRound({ engine, context, round, match, state, beacons, logSt
 
 /**
  * provider: ethers provider. engine: address. roundId: the round to check; earlier rounds of its match are
- * checked first, because they carry the state. claim: a report somebody published; every field it states is
- * compared (a field it leaves out is not checked).
- * Returns { verdict: 'OK' | 'MISMATCH' | 'NOT READY', reason, rounds, ... }.
+ * checked first, because they carry the state. claim: a published result, publishable(report), which must be
+ * equal in full. allowLocal: accept the mock VRF of a local demo chain (31337).
+ * Returns { verdict: 'OK' | 'OK, BUT' | 'MISMATCH' | 'NOT READY', reason, rounds, ... }. 'OK, BUT' means
+ * everything agrees but something a result depends on could not be checked: reason says what.
  */
-export async function verify({ provider, chainId, engine: address, roundId, claim, expectRules,
+export async function verify({ provider, chainId, engine: address, roundId, claim, expectRules, allowLocal = false,
   beacons = fetchBeacon, logStep = 5000, now = Math.floor(Date.now() / 1000) }) {
   const out = { verdict: 'OK', reason: null, warnings: [], rounds: [] };
+  const unproven = [];
   try {
     const network = await provider.getNetwork();
     need(chainId === undefined || BigInt(chainId) === network.chainId, `RPC serves chain ${network.chainId}, not ${chainId}`);
@@ -112,9 +108,9 @@ export async function verify({ provider, chainId, engine: address, roundId, clai
     out.wrapper = wrapper;
     const known = KNOWN_WRAPPERS[out.chainId];
     if (known) need(wrapper === known, `VRF wrapper is ${wrapper}, not Chainlink's ${known}`);
-    else out.warnings.push(LOCAL_CHAINS.includes(network.chainId)
-      ? 'local chain: the VRF is a mock and proves nothing about randomness'
-      : `no known Chainlink wrapper for chain ${out.chainId}: check ${wrapper} yourself`);
+    else if (allowLocal && LOCAL_CHAINS.includes(network.chainId)) {
+      out.warnings.push('local demo chain: the VRF is a mock and proves nothing about randomness');
+    } else unproven.push(`the random number: ${wrapper} is not a known Chainlink wrapper on chain ${out.chainId}`);
 
     const asked = await engine.getRound(roundId);
     need(Number(asked.state) !== 0, `no round ${roundId}`);
@@ -125,9 +121,12 @@ export async function verify({ provider, chainId, engine: address, roundId, clai
     if (match.voterRoot === ZeroHash) out.warnings.push('open match: anyone could seal, one person may hold many keys');
     need(!expectRules || getAddress(expectRules) === match.rules, `rules are ${match.rules}, expected ${expectRules}`);
     const rules = new Contract(match.rules, RULES_ABI, provider);
-    const kind = await rules.kind();
+    const kind = await rules.kind().catch(() => null);
     const local = [duel, vote].find(m => encodeBytes32String(m.kind) === kind) ?? null;
-    if (!local) out.warnings.push('no local copy of these rules: the result comes from the rules contract alone');
+    const shape = { sides: Number(match.sides), options: Number(match.options), rounds: Number(match.rounds) };
+    need(!local || local.fits(shape), `the rules call themselves ${local?.kind} but the match has another shape (${
+      shape.sides} sides, ${shape.options} options, ${shape.rounds} rounds)`);
+    if (!local && !expectRules) unproven.push(`the rules: ${match.rules} is unknown here and not pinned, and could change its answers`);
 
     let state = '0x';
     for (let id = match.firstRound; id <= BigInt(roundId); id++) {
@@ -150,20 +149,12 @@ export async function verify({ provider, chainId, engine: address, roundId, clai
       out.rounds.push(report);
     }
     const done = Number(asked.index);
-    out.match = local === duel ? duel.judge(state, done) : null;
-    if (claim) {
-      for (const claimed of claim.rounds ?? []) {
-        const truth = out.rounds.find(r => r.roundId === Number(claimed.roundId));
-        need(truth, `claim: round ${claimed.roundId} is not part of this check`);
-        const diff = firstDifference(claimed, truth, `claim round ${claimed.roundId}`);
-        need(!diff, diff);
-      }
-      if (claim.match) {
-        const diff = firstDifference(claim.match, out.match, 'claim match');
-        need(!diff, diff);
-      }
-      need(claim.match || claim.rounds?.length, 'claim is empty');
+    out.match = local === duel ? duel.judge(state, done, shape.rounds) : null;
+    if (claim !== undefined) {
+      const diff = firstDifference(claim, publishable(out));
+      need(!diff, diff);
     }
+    if (unproven.length) Object.assign(out, { verdict: 'OK, BUT', reason: `not proven: ${unproven.join('; ')}` });
   } catch (err) {
     if (err instanceof Mismatch) Object.assign(out, { verdict: 'MISMATCH', reason: err.message });
     else if (err instanceof NotReady) Object.assign(out, { verdict: 'NOT READY', reason: err.message });

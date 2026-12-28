@@ -4,6 +4,7 @@ import { pick } from '../uniform.js';
 
 export const kind = 'fan-vote.v1';
 export const NONE = 255;
+export const fits = m => m.sides === 1 && m.options >= 2 && m.options <= 32 && m.rounds <= 32;
 
 export function resolve(seed, index, tally) {
   const best = Math.max(...tally);

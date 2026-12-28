@@ -23,8 +23,9 @@ library Uniform {
         for (uint256 i = len; i > 0; v /= 10) out[--i] = HEX[v % 10];
     }
 
-    /// @return a number from 0 to n - 1. n must be 1 or more.
+    /// @return a number from 0 to n - 1. 1 <= n <= 2^32: above that no word would ever be accepted.
     function pick(bytes32 seed, uint256 round, string memory what, uint256 n) internal pure returns (uint256) {
+        require(n != 0 && n <= uint256(1) << 32, "n");
         uint256 limit = (uint256(1) << 32) / n * n;
         bytes32 h = sha256(abi.encodePacked(hexText(seed), "|", digits(round), "|", what));
         while (true) {

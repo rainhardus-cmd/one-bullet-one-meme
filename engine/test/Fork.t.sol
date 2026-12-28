@@ -39,10 +39,10 @@ contract ForkTest is Test {
         SealDrawEngine.Schedule[] memory s = new SealDrawEngine.Schedule[](1);
         uint256 close = block.timestamp + 100;
         s[0] = SealDrawEngine.Schedule(
-            uint40(block.timestamp), uint40(close), uint64((close + 60 - engine.DRAND_GENESIS() + 2) / 3 + 1)
+            uint40(block.timestamp), uint40(close), uint64((close + 240 - engine.DRAND_GENESIS() + 2) / 3 + 1)
         );
         vm.deal(address(this), 1 ether);
-        engine.openMatch{value: 0.01 ether}(address(rules), 0, s);
+        engine.openMatch{value: 0.01 ether}(address(rules), 0, 3 gwei, s);
         vm.warp(close);
         vm.txGasPrice(0.1 gwei);
 

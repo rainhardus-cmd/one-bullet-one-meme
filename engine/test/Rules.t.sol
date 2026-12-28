@@ -38,10 +38,58 @@ contract RulesTest is Test {
         bytes32[] memory seeds = vm.parseJsonBytes32Array(json, ".seed");
         uint256[] memory index = vm.parseJsonUintArray(json, ".index");
         bytes[] memory results = vm.parseJsonBytesArray(json, ".result");
+        assertEq(seeds.length, 100);
         for (uint256 i; i < seeds.length; ++i) {
             (, bytes memory r) = vote.resolve(seeds[i], uint8(index[i]), tallyAt(json, i), "");
             assertEq(r, results[i]);
         }
+    }
+
+    function voteOn(uint8 n, uint32[] memory t, bytes32 seed) internal returns (uint256 winner, uint256 mask) {
+        (, bytes memory out) = new VoteRules(n).resolve(seed, 1, t, "");
+        return abi.decode(out, (uint256, uint256));
+    }
+
+    function test_voteWithNoVotes() public {
+        (uint256 winner, uint256 mask) = voteOn(4, new uint32[](4), bytes32(uint256(1)));
+        assertEq(winner, 255);
+        assertEq(mask, 0);
+    }
+
+    function test_voteWithEverythingTied() public {
+        uint32[] memory t = new uint32[](32);
+        for (uint256 i; i < 32; ++i) t[i] = 7;
+        bool[32] memory seen;
+        for (uint256 k; k < 64; ++k) {
+            (uint256 winner, uint256 mask) = voteOn(32, t, keccak256(abi.encode(k)));
+            assertEq(mask, type(uint32).max);
+            assertLt(winner, 32);
+            seen[winner] = true;
+        }
+        uint256 different;
+        for (uint256 i; i < 32; ++i) if (seen[i]) ++different;
+        assertGt(different, 20);
+    }
+
+    function test_voteLastOfThirtyTwoOptionsCanWin() public {
+        uint32[] memory t = new uint32[](32);
+        t[31] = 1;
+        (uint256 winner, uint256 mask) = voteOn(32, t, 0);
+        assertEq(winner, 31);
+        assertEq(mask, 1 << 31);
+    }
+
+    function test_pickBounds() public {
+        assertLt(this.pick(1 << 32), 1 << 32);
+        assertEq(this.pick(1), 0);
+        vm.expectRevert(bytes("n"));
+        this.pick(0);
+        vm.expectRevert(bytes("n"));
+        this.pick((1 << 32) + 1);
+    }
+
+    function pick(uint256 n) external pure returns (uint256) {
+        return Uniform.pick(bytes32(uint256(5)), 1, "x", n);
     }
 
     function testFuzz_pickInRange(bytes32 seed, uint256 round, uint32 n) public pure {

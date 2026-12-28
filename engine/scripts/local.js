@@ -34,8 +34,8 @@ export function artifact(file, name = file) {
   return JSON.parse(readFileSync(new URL(`../out/${file}.sol/${name}.json`, import.meta.url), 'utf8'));
 }
 
-export async function deploy(signer, name, args = []) {
-  const { abi, bytecode } = artifact(name);
+export async function deploy(signer, file, args = [], name = file) {
+  const { abi, bytecode } = artifact(file, name);
   const contract = await new ContractFactory(abi, bytecode.object, signer).deploy(...args);
   await contract.waitForDeployment();
   return contract;

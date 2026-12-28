@@ -7,7 +7,7 @@
   input { width: 100%; box-sizing: border-box; padding: .4rem; margin-bottom: .6rem; font: inherit; }
   button { font: inherit; padding: .5rem 1.2rem; }
   pre { white-space: pre-wrap; word-break: break-all; }
-  .OK { color: #0a7a2f; } .MISMATCH { color: #b00020; }
+  .OK { color: #0a7a2f; } .MISMATCH { color: #b00020; } .BUT { color: #8a5a00; }
 </style>
 <h1>Check a sealed draw</h1>
 <p>Reads the chain and drand, opens every envelope and recomputes the result. No wallet. Nothing is sent but read requests.</p>
@@ -16,6 +16,7 @@
   <label>Chain id <input name="chainId" required value="97" inputmode="numeric"></label>
   <label>Engine contract <input name="engine" required placeholder="0x..."></label>
   <label>Round id <input name="roundId" required inputmode="numeric"></label>
+  <label>Rules contract you expect (optional) <input name="rules" placeholder="0x..."></label>
   <button>Check</button>
 </form>
 <h2 id="verdict"></h2>
@@ -29,15 +30,16 @@
   queueMicrotask(() => { if (query.has('engine') && query.has('roundId')) form.requestSubmit(); });
   document.getElementById('form').addEventListener('submit', async event => {
     event.preventDefault();
-    const { rpc, chainId, engine, roundId } = Object.fromEntries(new FormData(event.target));
+    const { rpc, chainId, engine, roundId, rules } = Object.fromEntries(new FormData(event.target));
     const verdict = document.getElementById('verdict');
     const detail = document.getElementById('detail');
     verdict.textContent = 'Checking...';
     verdict.className = detail.textContent = '';
     try {
-      const report = await verify({ provider: new JsonRpcProvider(rpc), chainId: BigInt(chainId), engine, roundId: BigInt(roundId) });
+      const report = await verify({ provider: new JsonRpcProvider(rpc), chainId: BigInt(chainId), engine, roundId: BigInt(roundId),
+        expectRules: rules || undefined, allowLocal: query.has('localMock') });
       verdict.textContent = report.verdict + (report.reason ? `: ${report.reason}` : '');
-      verdict.className = report.verdict;
+      verdict.className = report.verdict.split(/[ ,]/)[0] === 'OK' && report.verdict !== 'OK' ? 'BUT' : report.verdict;
       detail.textContent = JSON.stringify(report, null, 2);
     } catch (err) {
       verdict.textContent = `Could not check: ${err.shortMessage ?? err.message}`;

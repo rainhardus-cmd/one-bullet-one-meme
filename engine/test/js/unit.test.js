@@ -66,17 +66,18 @@ test('round times', () => {
 
 test('duel rules equal the demo game on 400 recorded cases', () => {
   const d = load('duel');
+  assert.equal(d.seed.length, 400);
   d.seed.forEach((seed, i) => {
     const r = duel.resolve(seed, d.index[i], d.tally[i], d.state[i]);
-    if (r.detail) {
-      assert.equal(r.result, d.result[i], `case ${i}`);
-      assert.equal(r.state, d.newState[i], `case ${i}`);
-    }
+    assert.ok(r.detail, `case ${i} was not played`);
+    assert.equal(r.result, d.result[i], `case ${i}`);
+    assert.equal(r.state, d.newState[i], `case ${i}`);
   });
 });
 
 test('vote rules equal the recorded cases', () => {
   const d = load('vote');
+  assert.equal(d.seed.length, 100);
   d.seed.forEach((seed, i) => assert.equal(vote.resolve(seed, d.index[i], d.tally[i]).result, d.result[i]));
 });
 
@@ -84,6 +85,11 @@ test('tagged picks have no visible bias', () => {
   const counts = Array(6).fill(0);
   for (let i = 0; i < 6000; i++) counts[pick('ab'.repeat(32), i, 'spin', 6)]++;
   for (const n of counts) assert.ok(n > 850 && n < 1150, String(counts));
+});
+
+test('a pick outside 1 to 2^32 is refused, not looped on', () => {
+  for (const n of [0, 2 ** 32 + 1, 1.5]) assert.throws(() => pick('ab'.repeat(32), 1, 'x', n), /2\^32/);
+  assert.ok(pick('ab'.repeat(32), 1, 'x', 2 ** 32) < 2 ** 32);
 });
 
 test('voter list proofs', () => {
