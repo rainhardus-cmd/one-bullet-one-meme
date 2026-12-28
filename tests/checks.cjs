@@ -1,6 +1,6 @@
 // Logic unit checks for the one-choice rules (one-bullet-one-meme:1). usage: node checks.cjs
 const fs=require('fs'),crypto=require('crypto'),assert=require('assert');
-const html=fs.readFileSync(__dirname+'/index.html','utf8');
+const html=fs.readFileSync(__dirname+'/../index.html','utf8');
 const src=html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
 const L=new Function(src+';return BoomLogic')();const C=L.CONFIG;let n=0;const ok=(name,f)=>{f();n++;console.log('ok',name)};
 const h=s=>crypto.createHash('sha256').update(s).digest('hex');
