@@ -41,3 +41,17 @@ jobs:
         run: forge test --fuzz-runs 5000
       - name: Known problems in dependencies
         run: npm audit --audit-level=high
+  openfour:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22 }
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
+        with: { version: v1.7.1 }
+      - run: npm ci
+        working-directory: engine
+      - run: npm test
+        working-directory: openfour

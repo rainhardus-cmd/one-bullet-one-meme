@@ -1,0 +1,11 @@
+{
+  "name": "sealed-royalty",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "forge test && node --test test/open.test.js",
+    "test:fork": "node scripts/fork-run.js"
+  }
+}
