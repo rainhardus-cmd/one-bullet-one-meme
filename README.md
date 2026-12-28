@@ -22,7 +22,7 @@ The demo is a western revolver duel between two coin symbols, for example DUDEBO
 | Check the first real match | [`check/`](https://rainhardus-cmd.github.io/one-bullet-one-meme/check/?chainId=97&engine=0xd6DC95e444ddCC2750cAdF3e8B2Ca55e962C45a2&matchId=1&rules=0x6B929286a6CeE05aBDc5f2feC71386d8452400f6) | One click, no wallet: your browser opens the 36 picks and works the result out again |
 | For four.meme tokens | [`openfour/`](openfour/README.md) | `SealedRoyalty`, a tax vault template for OpenFour: holders decide by sealed vote what happens to a token's royalty (keep, buy and burn, pay holders, community). Contract and tests; run on a local copy of BNB testnet with the live engine and OpenFour's own kit. Not audited, not deployed. [Its open problem](openfour/README.md#what-a-cheater-can-still-do): a voter can decide late whether their own vote counts |
 | What it hides, and what it does not | [`engine/THREAT-MODEL.md`](engine/THREAT-MODEL.md) | |
-| The demo duel | `index.html` | Playable. Its random number and fans are still simulated in the browser; it is not connected to the engine yet |
+| The demo duel | `index.html` | Two buttons. "Play now" is practice: its random number and fans are simulated in the browser. "Watch a real duel" replays real match 1 from BNB testnet with its recorded seeds and picks. Playing a live match from this page is not built yet |
 
 ## Rules: one bullet a round, high noon
 - 100 HP each, up to 3 rounds. You are the sheriff of one posse.
@@ -56,13 +56,15 @@ The demo is a western revolver duel between two coin symbols, for example DUDEBO
 The vault is separate, earlier work and its code is not part of this entry. It has no secret picks; sealing is new here. Damage numbers belong to the game.
 
 ## Tests
-`node tests/checks.cjs` runs 45 logic checks. They cover the spin, outcomes and tier frequencies, hit and dodge rules, quick draw, caps, KO, the per-round seeds, replay and tampering, and the waiting scene's time rules. Browser runs cover several screen sizes, uploads, long names, a sandboxed frame, keyboard only, reduced motion, and that the other side's later picks change nothing on screen or in the page text during round 1.
+`node tests/checks.cjs` runs 48 logic checks. They cover the spin, outcomes and tier frequencies, hit and dodge rules, quick draw, caps, KO, the per-round seeds, replay and tampering, the waiting scene's time rules, and that recorded matches replay to their on-chain results. Browser runs cover several screen sizes, uploads, long names, a sandboxed frame, keyboard only, reduced motion, and that the other side's later picks change nothing on screen or in the page text during round 1.
 
 ## Any symbol
 A fighter is a round symbol with shared limbs, gun, hat and effects. Pick a built-in (DUDEBOMB, BITCOIN, SOCK, CACTUS, BURNT TOAST) or use an image and a name of up to 12 letters. The image is cropped to a circle in your browser and never uploaded. The Bitcoin symbol is drawn here in SVG; the design is widely described as public domain. Made by DUDEBOMB, not affiliated with any other coin.
 
 ## One scene
 From loading to the result the street stays on screen: tap a chamber for each of the three rounds, "Let's roll!" (seal, random number, both cylinders spin into the guns), then the rounds play themselves: standoff, pulls, a short beat, the next round. "Skip" jumps to the next round, a second one to the result. Both fighters flinch or dodge with their feet planted and talk bigger than they feel. A hit is stamped with the share of the posse that called the chamber ("COMMUNITY CALL!!" at 80% or more, "COMMUNITY CALL!" from 60%, "HIT" below), and that posse cheers; on a quick draw the number is then shown doubling. The stamps are display only: the damage rule is the one above. All sound is made in the browser from noise and resonances; there are no sound files. The posses watch from the balconies.
+
+**Watch a real duel.** The start page has two buttons: "Play now" (practice) and "Watch a real duel", a replay of real match 1 on BNB testnet (28 Dec 2026, Chainlink VRF, picks by 12 simulated fans). The page holds the recorded seeds, picks and results, runs them through the same rules and shows the duel. It plays only if every round comes out as recorded. After it: the four steps, the transaction links and a link to check the match in the browser. The page itself sends nothing. To add a later match, add one record to `<script id="records">` (same fields: seeds, picks, results, transactions).
 
 **Waiting for the seals.** A real match waits about four minutes for the sealed envelopes to open. Practice has no wait. Add `?wait=240` to the address to see the waiting scene: a pocket watch counts down between the fighters (`?late=20` also makes the result arrive after the target). It reads the clock, so it is right after a background tab. A real version passes the target time and a ready check to the same scene.
 

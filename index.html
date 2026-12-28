@@ -162,6 +162,18 @@ body:has(main:not([data-state=start])) .wordmark small{display:none}
 .cell.boom span{color:var(--gold)}
 .cell.unused{opacity:.6;border-style:dashed}
 .summary .why,#summary .why{color:var(--gold);font-weight:900}
+.start{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.start button{min-height:58px;font-size:1.05rem;line-height:1.15;padding:6px}
+.start button small{display:block;font-size:.66rem;font-weight:700;opacity:.8}
+.vs button.lead[aria-pressed=false]{background:var(--paper)}
+.real{font-size:.8rem;font-weight:800;color:var(--gold);text-align:center;line-height:1.25}
+.checklink{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:var(--gold);color:var(--ink);font-weight:900;text-decoration:none}
+#how{display:flex;flex-direction:column;gap:8px}
+#how[hidden],#checklink[hidden]{display:none}
+#how ol{padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+#how a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px;color:var(--gold);font-weight:800}
+main[data-replay] #check,main[data-replay] #cheat,main[data-replay] .legend,main[data-replay] #peek1,main[data-replay] #resultmore>details{display:none}
+main[data-replay] .three{grid-template-columns:1fr}
 .cell.quick{opacity:1;border:2px solid var(--gold);background:#ffd45a40}
 .readline.q{color:var(--gold)}
 #fly{position:fixed;left:0;top:0;z-index:20;pointer-events:none}
@@ -177,6 +189,8 @@ main[data-wait] .controls,main[data-wait] #drawline{display:none}
 .panel .controls.end #speed{padding-inline:14px}
 .drawline{font-size:.66rem;color:var(--muted);line-height:1.2}
 @media(max-height:600px){#drawline{display:none}#talk{font-size:.82rem;line-height:1.2}}
+@media(max-height:600px){#v-start .vsfig{height:110px}#v-start h1{font-size:1.1rem}#v-start .vs{padding:6px 8px}#v-start .vs button{min-height:44px}.start button{min-height:52px}.start button small{font-size:.58rem}}
+@media(max-height:700px){#v-duel .real{font-size:.72rem}}
 
 /* round end */
 .calls{display:grid;gap:1px;font-size:.8rem;font-weight:800;line-height:1.25}
@@ -311,6 +325,12 @@ main[data-wait] .controls,main[data-wait] #drawline{display:none}
         <div class="vsbig" aria-hidden="true">VS</div>
       </div>
     </div>
+    <div class="start">
+      <button type="button" class="primary" id="play">Play now<small id="playHint"></small></button>
+      <button type="button" id="watch">Watch a real duel<small>A recorded match from BNB testnet</small></button>
+      <button type="button" id="join" hidden>Join high noon</button>
+    </div>
+    <p class="note" id="startNote" role="alert"></p>
     <label class="field">Your nickname <input id="nick" maxlength="16" value="Sheriff" autocomplete="off" spellcheck="false"></label>
     <ul class="rules">
       <li>Three rounds, one bullet each. Load all three, seal once. Keep them secret.</li>
@@ -375,9 +395,11 @@ main[data-wait] .controls,main[data-wait] #drawline{display:none}
             </div>
           </div>
           <div class="panel" id="v-result" hidden>
+            <p class="real" id="realTop" hidden></p>
             <h1 class="win" tabindex="-1" id="winTitle"></h1>
             <p class="summary" id="summary"></p>
             <div id="proof" role="status" hidden></div>
+            <a class="checklink" id="checklink" target="_blank" rel="noopener noreferrer" hidden>Check it in your browser</a>
             <div class="three end">
               <button type="button" class="primary" id="check">Check it yourself</button>
               <button type="button" class="danger" id="cheat">Try to cheat</button>
@@ -389,6 +411,11 @@ main[data-wait] .controls,main[data-wait] #drawline{display:none}
     </div>
     <div class="below" id="resultmore" hidden>
       <div id="proofmore" hidden></div>
+      <section id="how" hidden>
+        <h2>How it was decided</h2>
+        <ol id="howsteps"></ol>
+        <p class="fine">The links open in a new tab. This page itself sends nothing.</p>
+      </section>
       <div id="story"></div>
       <div class="legend"><span><i class="a"></i>Picks per chamber</span><span>White box: what the posse loaded</span><span>Gold: your order</span></div>
       <p class="peek" id="peek1"></p>
@@ -1880,6 +1907,32 @@ const BoomWatch = (() => {
 })();
 </script>
 
+<script id="records">
+'use strict';
+/* ---------- real matches, as recorded on chain. Written by a script from the engine's match files. ---------- */
+const BoomRecords = [{"id":1,"chain":"BNB testnet","chainId":97,"date":"28 Dec 2026","fans":12,"engine":"0xd6DC95e444ddCC2750cAdF3e8B2Ca55e962C45a2","rules":"0x6B929286a6CeE05aBDc5f2feC71386d8452400f6","tx":{"opened":"0x0b186aed259bb83135808fb9f13e04cbdaf1ecd59549e322394a1a59d7bfc7f7","sealed":"0x50a4fe7c0f8a6137117084b05949f55322430c936080d42825e5f7a4585aa7b7","asked":"0x11dc55489f4e5975a833cf23f90a4f11cfdd3164b5edb52643f6adc63cda3d6e","received":"0x7ba1ff502b3e699aac18a48f36c704b56f6108bea2287c82e7409e32c199a505"},"picks":[[0,3,4,4],[1,5,5,1],[0,6,1,6],[1,3,1,5],[0,2,5,2],[1,3,1,5],[0,6,1,3],[1,5,3,6],[0,4,5,4],[1,2,2,4],[0,1,3,5],[1,3,5,1]],"rounds":[{"seed":"0x207c8428bbeddd580d9218b3474292a85d8891cdb1a77bd92b044cb23a0f1864","start":2,"bullets":[[6,"fire",0,22,2,6],[3,"fire",2,65,3,6]],"steps":[[0,0],[0,65],[0,0],[0,0],[18,0]],"hp":[35,82]},{"seed":"0x9b5f9424568e8b09025493877dcaa96f5d571d34e5bd705b5ef2df077157815a","start":4,"bullets":[[1,"fire",2,47,2,6],[1,"dodge",0,23,2,6]],"steps":[[0,0],[0,0],[0,0],[0,0]],"hp":[35,82]},{"seed":"0x44155079d0689fb698b7d93f683fbe4d59427da33af8c6c4aa251637b61643c8","start":1,"bullets":[[4,"fire",0,22,2,6],[1,"dodge",0,27,2,6]],"steps":[[0,0],[0,0],[0,0],[18,0]],"hp":[35,64]}],"winner":"right","hp":[35,64]}];
+// The same rules replay a record from its seeds and sealed picks. Every difference is listed.
+const BoomReplay = {
+  entries: rec => rec.picks.map((p, i) => ({ camp: p[0] ? 'right' : 'left', name: `Fan ${i + 1}`, chambers: p.slice(1) })),
+  run(rec, L) {
+    const result = L.resolveMatch({ seeds: rec.rounds.map(r => r.seed), entries: this.entries(rec) });
+    const problems = [], same = (what, a, b) => { if (JSON.stringify(a) !== JSON.stringify(b)) problems.push(`${what}: here ${JSON.stringify(a)}, on chain ${JSON.stringify(b)}`); };
+    same('rounds played', result.log.length, rec.rounds.length);
+    rec.rounds.forEach((r, i) => {
+      const x = result.log[i];
+      if (!x) return;
+      same(`round ${i + 1} spin`, x.start, r.start);
+      same(`round ${i + 1} bullets`, ['left', 'right'].map(c => { const q = x.bullet[c]; return [q.chamber, q.act === 'dodge' ? 'dodge' : 'fire', q.tier, q.power, x.tally[c].callers, x.tally[c].players]; }), r.bullets);
+      same(`round ${i + 1} pulls`, x.steps.map(s => [s.shots.left.done, s.shots.right.done]), r.steps);
+      same(`round ${i + 1} HP`, [x.hp.left, x.hp.right], r.hp);
+    });
+    same('winner', result.winner, rec.winner);
+    same('final HP', [result.hp.left, result.hp.right], rec.hp);
+    return { result, problems };
+  },
+};
+</script>
+
 <script id="stage-engine">
 'use strict';
 /* ---------- the duel arena: one canvas, one game loop. Presentation only. ---------- */
@@ -2400,7 +2453,7 @@ const BoomStage = (() => {
     }
     g.restore();
     const px = Math.max(11, R * .22), ty = y + R + px * .9;
-    comic(`YOURS ${clock.mine}  \u00b7  THEIRS ${clock.known ? clock.theirs : '?'}`, x, ty, Math.round(px), '#ffd45a');
+    if (cyl.you) comic(`YOURS ${clock.mine}  \u00b7  THEIRS ${clock.known ? clock.theirs : '?'}`, x, ty, Math.round(px), '#ffd45a');
   }
 
   /* ----- words, bubbles ----- */
@@ -3260,7 +3313,7 @@ const BoomStage = (() => {
     phase = 'final'; hooks = {}; words = []; bubbles = []; skipping = false;
     if (trays) { trays.open = 0; trays.text = text; trays.t = 9; }
     sound('paper', 1);
-    BoomAudio.play(winner === cyl.you ? 'sting_win' : 'sting_lose', 1); // heard even after a skip
+    BoomAudio.play(!cyl.you || winner === cyl.you ? 'sting_win' : 'sting_lose', 1); // heard even after a skip
     if (winner !== 'draw') say(winner, 'winning', true);
     for (const c of CAMPS) {
       const f = F[c];
@@ -3496,6 +3549,7 @@ function el(tag, className, text) {
 
 function show(state) {
   main.dataset.state = state;
+  if (state === 'start') endReplay();
   if (state !== 'fight') delete main.dataset.wait;
   $('v-start').hidden = state !== 'start';
   $('v-duel').hidden = state === 'start';
@@ -3542,6 +3596,7 @@ function refresh() {
   }
   $('sheet').className = editing === 'left' ? 'cL' : 'cR';
   $('preview').setAttribute('aria-label', `Preview of ${name(editing)}`);
+  pickSide(side);
   for (const b of $('symbols').children) b.setAttribute('aria-pressed', String(!A.camps[editing].image && A.camps[editing].key === b.dataset.key));
 }
 const fallbackName = c => (A.camps[c].image ? 'MY COIN' : A.BUILTIN[A.camps[c].key].name);
@@ -3599,13 +3654,13 @@ function badge(c) {
   icon.setAttribute('aria-hidden', 'true');
   return icon;
 }
-function buildHp() {
+function buildHp(label) {
   $('hps').replaceChildren(...L.CAMPS.map((c, i) => {
     const box = el('div', `hp c${SIDE[c]}${i ? ' r' : ''}`);
     const row = el('div', 'row'), bar = el('div', 'bar'), small = el('small');
     row.append(badge(c), el('span', 'nm', name(c)), el('span', 'num'));
     bar.append(el('b'), el('i'));
-    small.textContent = `${C.demo.fans[c]} simulated fans${c === camp ? "" : " + sheriff"}`;
+    small.textContent = label ? label(c) : `${C.demo.fans[c]} simulated fans${c === camp ? "" : " + sheriff"}`;
     if (c === camp) small.append(' + ', el('span', 'you', 'you'));
     box.append(row, bar, small);
     box.dataset.camp = c;
@@ -3615,8 +3670,72 @@ function buildHp() {
   drawMeters(0);
 }
 
+/* ---------- watching a real match: the recorded seeds and picks, run through the same rules ---------- */
+let replay = null, kept = null;
+const TX = [['opened', 'Match opened'], ['sealed', 'Picks sealed'], ['asked', 'Number asked for'], ['received', 'Number received']];
+const realLine = r => `Real match ${r.id} on ${r.chain}, ${r.date}. Picks by ${r.fans} simulated fans.`;
+const checkUrl = r => `https://rainhardus-cmd.github.io/one-bullet-one-meme/check/?chainId=${r.chainId}&engine=${r.engine}&matchId=${r.id}&rules=${r.rules}`;
+function endReplay() {
+  if (!replay) return;
+  replay = null;
+  delete main.dataset.replay;
+  for (const c of L.CAMPS) Object.assign(A.camps[c], kept[c]); // your own symbols come back
+  A.recolor();
+  refresh();
+  $('realTop').hidden = $('checklink').hidden = $('how').hidden = true;
+  $('again').textContent = 'Play again';
+}
+function watch(rec) {
+  const { result: m, problems } = BoomReplay.run(rec, L);
+  // never show a replay that is not what happened
+  if (problems.length) { $('startNote').textContent = 'This recording does not match its replay, so it is not shown.'; return; }
+  kept = { left: { ...A.camps.left }, right: { ...A.camps.right } };
+  for (const c of L.CAMPS) { A.choose(c, A.defaults[c]); A.camps[c].typed = ''; }
+  refresh();
+  replay = rec;
+  camp = null; you = null; result = record = null;
+  hp = { left: C.hp, right: C.hp };
+  skipping = false; skips = 0;
+  main.dataset.replay = 'on';
+  show('fight');
+  const fans = c => rec.picks.filter(p => (p[0] ? 'right' : 'left') === c).length;
+  BoomStage.open({ you: null, hp, quip: null });
+  buildHp(c => `${fans(c)} simulated fans`);
+  BoomStage.order({ round: 1, hp, you: { camp: null }, votes: { left: fans('left'), right: fans('right') } });
+  $('talk').textContent = 'The picks are sealed.';
+  $('myorder').textContent = `Replay. ${realLine(rec)}`;
+  $('myorder').className = 'real';
+  $('drawline').textContent = '';
+  $('arena').setAttribute('aria-label', `A replay: ${name('left')} and ${name('right')} on a western street.`);
+  $('say').textContent = realLine(rec);
+  $('skip').textContent = 'Skip round';
+  focus($('skip'));
+  BoomStage.seal(BoomReplay.entries(rec), { camp: null, chamber: null }).then(() => { if (replay === rec) play(m); });
+}
+function howItWasDecided(rec) {
+  const link = (href, text) => { const a = el('a', '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
+  const step = (title, text, ...keys) => {
+    const li = el('li');
+    li.append(el('b', '', `${title}. `), text);
+    if (keys.length) li.append(el('br'), ...keys.map(k => link(`https://testnet.bscscan.com/tx/${rec.tx[k]}`, TX.find(t => t[0] === k)[1])));
+    return li;
+  };
+  $('howsteps').replaceChildren(
+    step('Sealed', `All ${rec.picks.length * rec.rounds.length} picks of ${rec.fans} simulated fans were locked on chain before any number existed.`, 'opened', 'sealed'),
+    step('Drawn', 'Chainlink VRF gave one random number for all three rounds. The engine made each round\u2019s seed from it and from the signature of the time-lock network (drand).', 'asked', 'received'),
+    step('Decided', 'The duel rules on chain turned each seed and the sealed picks into the spin, fire or dodge, and the damage.'),
+    step('Checked', 'This page ran the same rules again and got the same result, round by round. You can check it against the chain yourself.'));
+}
+
 /* ---------- start and order ---------- */
+let side = 'left';
+function pickSide(c) {
+  side = c;
+  for (const k of L.CAMPS) $(`lead${SIDE[k]}`).setAttribute('aria-pressed', String(k === c));
+  $('playHint').textContent = `Practice: you lead ${name(c)}`;
+}
 function newMatch(chosen) {
+  $('startNote').textContent = '';
   camp = chosen;
   match = `m-${randomHex(5)}`;
   hp = { left: C.hp, right: C.hp };
@@ -3834,14 +3953,20 @@ async function waitForSeals() {
 async function play(m) {
   for (const [i, r] of m.log.entries()) {
     const before = i ? { ...m.log[i - 1].hp } : { left: C.hp, right: C.hp };
-    const loadedAt = r.tally[camp].chamber, ordered = you.chambers[i];
+    const loadedAt = replay ? null : r.tally[camp].chamber, ordered = replay ? null : you.chambers[i];
     skipping = false;
     show('fight');
     resetMeters(before);
     $('arena').setAttribute('aria-label', `Round ${r.round}. ${name('left')} and ${name('right')} stand off. The text below says what happens.`);
+    if (replay) {
+      $('myorder').textContent = `Round ${r.round}. ${realLine(replay)}`;
+      $('myorder').className = 'real';
+      $('drawline').textContent = `Round ${r.round} seed from the chain: ${short(replay.rounds[i].seed.slice(2))}`;
+    } else {
     $('myorder').textContent = loadedAt === ordered ? `Round ${r.round}. Your bullet: chamber ${loadedAt}` : `Round ${r.round}. You said ${ordered}. Your posse loaded ${loadedAt}`;
     $('myorder').className = `myorder c${SIDE[camp]}`;
     $('drawline').textContent = `Sealed ${short(you.fingerprint)}. One simulated draw ${short(record.drawNumber)}, round ${r.round} seed ${short(r.drawNumber)}.`;
+    }
     $('skip').textContent = skips || i === m.log.length - 1 ? 'Skip to result' : 'Skip round';
     if (i) await BoomStage.between({ round: r.round, hp: before, mine: loadedAt, hooks, speed: fast ? 2 : 1 });
     BoomStage.fight({ mine: loadedAt, start: r.start, hooks, speed: fast ? 2 : 1, keep: skipping });
@@ -3924,7 +4049,7 @@ function strip(r) {
     const cell = el('div', `cell${!step ? ' unused' : hit ? ' boom' : ''}`);
     if (L.CAMPS.some(c => r.steps.some(s => s.shots[c].quick && (p === s.pull || p === s.pull + 1)))) cell.classList.add('quick'); // the two chambers side by side
     cell.append(el('b', '', String(chamber)));
-    for (const c of L.CAMPS) if (r.bullet[c].chamber === chamber) cell.append(el('i', `c${SIDE[c]}`, c === camp ? 'YOU' : 'THEM'));
+    for (const c of L.CAMPS) if (r.bullet[c].chamber === chamber) cell.append(el('i', `c${SIDE[c]}`, replay ? name(c).slice(0, 4) : c === camp ? 'YOU' : 'THEM'));
     cell.append(el('span', '', !step ? '' : hit ? 'HIT' : dodge ? 'DODGE' : 'click'));
     row.append(cell);
   }
@@ -3978,11 +4103,13 @@ function story(m) {
 
 /* ---------- result ---------- */
 function finish(m) {
-  result = record.claimed = m;
+  result = m;
+  if (record) record.claimed = m;
   const draw = m.winner === 'draw';
   const title = draw ? (m.reason === 'double-ko' ? 'Both coins went down.' : 'A perfect tie.') : `${name(m.winner)} survives!`;
   const mine = draw ? 'Nobody wins. Everybody is dented.' : m.winner === camp ? 'Your posse did it!' : 'Your posse got out-gunned.';
   $('winTitle').textContent = title;
+  if (replay) return finishReplay(m, title);
   const lines = Array.from({ length: C.rounds }, (_, i) => el('span', 'r', m.log[i] ? `R${i + 1}: ${yourStory(m.log[i])}` : `R${i + 1}: unused (knockout).`));
   // why a shot doubled, once, in words
   const doubled = L.CAMPS.filter(c => m.log.some(r => r.steps.some(s => s.shots[c].quick && s.shots[c].hit)));
@@ -3995,6 +4122,31 @@ function finish(m) {
   show('result');
   $('arena').setAttribute('aria-label', draw ? 'A tie' : `${name(m.winner)} dances, ${name(L.other(m.winner))} lost`);
   $('say').textContent = `${title} ${mine}`;
+  const text = {};
+  for (const c of L.CAMPS) text[c] = m.log.map(r => r.bullet[c].chamber).join(' ');
+  BoomStage.finale(m.winner, text);
+  focus($('winTitle'));
+}
+
+// A replay ends with what happened, side by side, and how anyone can check it. Nobody here took part.
+function finishReplay(m, title) {
+  const said = (r, c) => { const s = stepOf(r, c), q = s && s.shots[c]; return !q ? 'never came up' : !q.attack ? 'dodged' : q.dodged ? 'missed' : `hit ${q.done}${q.quick ? ' (x2)' : ''}`; };
+  const lines = m.log.map((r, i) => el('span', 'r', `R${i + 1}: ${name('left')} ${said(r, 'left')}, ${name('right')} ${said(r, 'right')}.`));
+  lines.push(el('span', 'r why', `Final HP ${m.hp.left} to ${m.hp.right}. Same as on chain.`));
+  $('summary').replaceChildren(...lines);
+  $('summary').hidden = false;
+  $('realTop').textContent = realLine(replay);
+  $('realTop').hidden = false;
+  $('checklink').href = checkUrl(replay);
+  $('checklink').hidden = false;
+  howItWasDecided(replay);
+  $('how').hidden = false;
+  $('story').replaceChildren(...story(m));
+  $('proof').hidden = $('proofmore').hidden = true;
+  $('again').textContent = 'Back to start';
+  show('result');
+  $('arena').setAttribute('aria-label', m.winner === 'draw' ? 'A tie' : `${name(m.winner)} dances, ${name(L.other(m.winner))} lost`);
+  $('say').textContent = `${title} ${realLine(replay)}`;
   const text = {};
   for (const c of L.CAMPS) text[c] = m.log.map(r => r.bullet[c].chamber).join(' ');
   BoomStage.finale(m.winner, text);
@@ -4048,8 +4200,11 @@ $('cheat').onclick = () => {
 };
 
 $('again').onclick = () => { show('start'); focus(document.querySelector('#v-start h1')); };
-$('leadL').onclick = () => newMatch('left');
-$('leadR').onclick = () => newMatch('right');
+$('leadL').onclick = () => pickSide('left');
+$('leadR').onclick = () => pickSide('right');
+$('play').onclick = () => newMatch(side);
+// the latest record
+$('watch').onclick = () => { $('startNote').textContent = ''; watch(BoomRecords[BoomRecords.length - 1]); };
 
 A.recolor();
 refresh();
