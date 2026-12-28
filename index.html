@@ -88,6 +88,8 @@ dialog::backdrop{background:#000a}
 .filebtn{display:flex;align-items:center;justify-content:center;min-height:46px;border:2px dashed var(--gold);border-radius:12px;font-weight:800;cursor:pointer;position:relative}
 .filebtn input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
 .filebtn:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+.bring{display:flex;gap:6px;align-items:end}.bring .field{flex:1;min-width:0;display:block}.bring .field input{display:block;width:100%;margin:4px 0 0}.bring button{min-height:46px;flex:none}
+.royal{display:block;padding:10px 12px;border:2px solid var(--gold);border-radius:12px;color:var(--text);text-decoration:none;line-height:1.35}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 label.field{display:flex;align-items:center;gap:10px;font-size:.88rem;color:var(--muted)}
@@ -426,7 +428,8 @@ main[data-noon] #drawline{display:block}
       <li>When your bullet comes up: fire (2 in 3) or dodge (1 in 3).</li>
       
     </ul>
-    <p class="sub center">The gangs are simulated fans made by this page. 3 rounds, 100 HP each. No wallet. Nothing is sent anywhere.</p>
+    <p class="sub center">The gangs are simulated fans made by this page. 3 rounds, 100 HP each. No wallet. Practice sends nothing anywhere.</p>
+    <p class="sub center">Have a four.meme token? Press "Change symbol" and paste its address.</p>
     <details class="same">
       <summary>The duel is the demo. The engine is the point.</summary>
       <ol>
@@ -514,6 +517,7 @@ main[data-noon] #drawline{display:block}
       </div>
     </div>
     <div class="below" id="resultmore" hidden>
+      <a class="royal" href="https://rainhardus-cmd.github.io/one-bullet-one-meme/royalty/" target="_blank" rel="noopener noreferrer"><b>Got a four.meme token?</b> The same sealed vote can let its holders decide what happens to the royalty. Try it on testnet&nbsp;→</a>
       <div id="proofmore" hidden></div>
       <section id="how" hidden>
         <h2 tabindex="-1">How it was decided</h2>
@@ -564,10 +568,14 @@ main[data-noon] #drawline{display:block}
     <h2 id="sheetTitle">Change symbol</h2>
     <canvas class="preview" id="preview" role="img"></canvas>
     <div class="symbols" id="symbols"></div>
+    <div class="bring">
+      <label class="field">Token address (BNB Chain) <input id="taddr" maxlength="200" placeholder="0x… or a four.meme link" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <button type="button" id="tload">Bring it in</button>
+    </div>
     <label class="filebtn">Use an image<input type="file" id="file" accept="image/*"></label>
     <label class="field">Name <input id="fname" maxlength="12" autocomplete="off" spellcheck="false"></label>
     <p class="note" id="fileNote" role="status"></p>
-    <p class="fine">Your image stays in this browser. Use only symbols you may use.</p>
+    <p class="fine">Your image stays in this browser. For an address, a public BNB Chain server is asked for the token's symbol. Use only symbols you may use.</p>
     <div class="two"><button type="button" id="reset">Reset</button><button type="button" class="primary" id="done">Done</button></div>
   </div>
 </dialog>
@@ -2412,6 +2420,62 @@ const BoomMusic = (() => {
 })();
 </script>
 
+<script id="token">
+/* Bring a token into the ring by its address. Only reads: one public BNB Chain server is asked for the token's symbol, and
+   four.meme's own helper contract whether the token was launched there. Asked only after the button is pressed. */
+const BoomToken = (() => {
+  const SERVERS = ['https://bsc-rpc.publicnode.com', 'https://bsc-dataseed.bnbchain.org'];
+  const HELPER = '0xF251F83e40a78868FcfA3FA4599Dad6494E46034'; // four.meme TokenManagerHelper3, BNB Chain
+  const fail = code => Object.assign(new Error(code), { code });
+  async function ask(server, calls) {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 8000);
+    try {
+      const r = await fetch(server, { method: 'POST', signal: stop.signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify(
+        calls.map(([to, data], id) => ({ jsonrpc: '2.0', id, method: 'eth_call', params: [{ to, data }, 'latest'] }))) });
+      const all = await r.json();
+      if (!r.ok || !Array.isArray(all) || all.length !== calls.length) throw fail('server');
+      // an answer that says "limit" is the server's trouble; a call that fails is the token's
+      return calls.map((_, id) => { const a = all.find(x => x.id === id); if (!a || (a.error && a.error.code !== 3 && a.error.code !== -32000)) throw fail('server'); return a.result || '0x'; });
+    } finally { clearTimeout(timer); }
+  }
+  // a Solidity string, or the bytes32 some old tokens use
+  function text(hex) {
+    const b = Uint8Array.from((hex.slice(2).match(/../g) || []).map(h => parseInt(h, 16)));
+    const num = at => b.slice(at, at + 32).reduce((n, v) => n * 256 + v, 0);
+    if (b.length < 32) return '';
+    const from = num(0), cut = b.length === 32 ? b.filter(v => v) : from + 32 <= b.length ? b.slice(from + 32, from + 32 + Math.min(num(from), 200)) : [];
+    // no control marks and nothing that turns the writing direction around
+    return new TextDecoder().decode(Uint8Array.from(cut)).replace(/[\p{C}\p{Zl}\p{Zp}\ufffd]/gu, '').trim();
+  }
+  /** -> {address, symbol, four}; throws an error with code 'address', 'token' or 'server'. */
+  async function read(input) {
+    const found = /0x[0-9a-f]{40}(?![0-9a-f])/i.exec(input); // a four.meme link works too
+    if (!found) throw fail('address');
+    const address = found[0].toLowerCase(), info = '0x1f69565f' + address.slice(2).padStart(64, '0');
+    const calls = [[address, '0x95d89b41'], [HELPER, info]];
+    let out = null;
+    for (const s of SERVERS) { try { out = await ask(s, calls); break; } catch (err) { /* the next one */ } }
+    if (!out) throw fail('server');
+    const symbol = text(out[0]);
+    if (!symbol) throw fail('token');
+    return { address, symbol, four: out[1].length > 130 && BigInt(out[1].slice(0, 66)) > 0n && BigInt('0x' + out[1].slice(66, 130)) > 0n };
+  }
+  // a plain coin face with the first letters; the colour comes from the address
+  function face(symbol, address) {
+    const c = document.createElement('canvas'), x = c.getContext('2d'), hue = parseInt(address.slice(2, 8), 16) % 360;
+    c.width = c.height = 256;
+    x.fillStyle = `hsl(${hue} 70% 46%)`; x.fillRect(0, 0, 256, 256);
+    x.lineWidth = 12; x.strokeStyle = `hsl(${hue} 75% 72%)`; x.beginPath(); x.arc(128, 128, 104, 0, 7); x.stroke();
+    const letters = [...symbol].slice(0, /^[\x20-\x7e]+$/.test(symbol) ? 4 : 2).join('');
+    let size = 120;
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#fff';
+    do { x.font = `900 ${size}px system-ui,sans-serif`; size -= 6; } while (x.measureText(letters).width > 168 && size > 24);
+    x.fillText(letters, 128, 136);
+    return new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error('no picture'))), 'image/png'));
+  }
+  return { read, face, text };
+})();
+</script>
 <script id="wait">
 'use strict';
 /* ---------- waiting for the seals: the time rules, and the pocket watch ---------- */
@@ -4638,7 +4702,7 @@ function openSheet(c) {
   $('fname').value = A.camps[c].typed || '';
   $('fname').placeholder = fallbackName(c);
   $('fileNote').textContent = '';
-  $('file').value = '';
+  $('file').value = $('taddr').value = '';
   refresh();
   $('sheet').showModal();
 }
@@ -4670,6 +4734,23 @@ $('file').onchange = async () => {
   } catch (err) { $('fileNote').textContent = 'That file could not be read as an image.'; }
   $('file').value = '';
 };
+$('tload').onclick = async () => {
+  const c = editing, note = $('fileNote');
+  $('tload').disabled = true;
+  note.textContent = 'Looking it up…';
+  try {
+    const t = await BoomToken.read($('taddr').value);
+    if (editing !== c || !$('sheet').open) return; // the sheet was closed meanwhile
+    await A.useFile(c, await BoomToken.face(t.symbol, t.address));
+    $('fname').value = t.symbol.slice(0, 12);
+    A.camps[c].typed = $('fname').value;
+    changed();
+    note.textContent = `${name(c)} is in. ${t.four ? 'Launched on four.meme ✓' : 'Not launched on four.meme.'} Its logo is not on the chain; add it with "Use an image".`;
+  } catch (err) {
+    note.textContent = { address: 'That is not a token address. It starts with 0x and has 42 characters.', token: 'No token found at that address on BNB Chain.' }[err.code] || 'BNB Chain did not answer. Please try again.';
+  } finally { $('tload').disabled = false; }
+};
+$('taddr').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('tload').click(); } };
 $('fname').oninput = () => rename(editing, $('fname').value);
 $('reset').onclick = () => { A.choose(editing, A.defaults[editing]); A.camps[editing].typed = ''; $('fname').value = ''; $('fileNote').textContent = ''; changed(); };
 $('done').onclick = () => $('sheet').close();
