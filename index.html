@@ -406,7 +406,7 @@ main[data-noon] #drawline{display:block}
     <p class="pitch" id="pitch">A rival who sees your plan wins 73%. Here nobody can see it.</p>
     <div class="start">
       <button type="button" class="primary" id="play">Play now<small id="playHint"></small></button>
-      <button type="button" id="watch">Watch a real duel<small>A recorded match from BNB testnet</small></button>
+      <button type="button" id="watch">Watch a real duel<small>Real testnet draw, 1 min</small></button>
       <button type="button" id="join" hidden>Join high noon<small id="joinHint">A live match on BNB testnet</small></button>
     </div>
     <p class="note" id="startNote" role="alert"></p>
@@ -493,7 +493,7 @@ main[data-noon] #drawline{display:block}
           <div class="panel" id="v-result" hidden>
             <p class="real" id="realTop" hidden></p>
             <h1 class="win" tabindex="-1" id="winTitle"></h1>
-            <button type="button" id="howjump">How it was decided: SEAL ✓ DRAW ✓ DECIDE ✓ CHECK ✓ ↓</button>
+            <button type="button" id="howjump">SEAL ✓ DRAW ✓ DECIDE ✓ CHECK ✓ See how&nbsp;↓</button>
             <p class="summary" id="summary"></p>
             <div id="proof" role="status" hidden></div>
             <a class="checklink" id="checklink" target="_blank" rel="noopener noreferrer" hidden>Check it in your browser</a>
@@ -1765,31 +1765,124 @@ const BoomArt = (() => {
 
 <script id="lines">
 'use strict';
-/* ---------- what they say: all swagger, with the truth in small print. No numbers, so nothing sealed can slip out. ---------- */
+/* ---------- what they say: all swagger, with the truth in small print. No numbers, so nothing sealed can slip out.
+   pair: the first says the first, the other answers. ---------- */
 const BoomLines = {
   start: [['I do this before breakfast.', 'I skipped breakfast.'], ['Smells like victory.', 'Or beans.'], ['New round. Same legend.', 'Same knees, sadly.'], ['I brought a spare hat.', 'Not a spare me.'],
-    ['Fine day for it.', 'Any other day was finer.'], ['Hold my sarsaparilla.', 'Please. Hands are busy.'], ['They write songs about me.', 'I wrote them.'], ['Born ready.', 'Napped since.'], ['Let us make this quick.', 'My mum is waiting.']],
+    ['Fine day for it.', 'Any other day was finer.'], ['Hold my sarsaparilla.', 'Please. Hands are busy.'], ['They write songs about me.', 'I wrote them.'], ['Born ready.', 'Napped since.'], ['Let us make this quick.', 'My mum is waiting.'],
+    ['I ride alone.', 'My pony likes the bus.'], ['I own this town.', 'I have a library card.'], ['I came here for trouble.', 'I followed a duck.'], ['My boots are made of iron.', 'The little buckles are.'],
+    ['I know every road here.', 'I live across the street.'], ['I bring the thunder.', 'Beans for lunch.'], ['The sheriff knows me well.', 'We share a garden.'], ['I travel light.', 'My dad has the bags.'],
+    ['I fear no beast.', 'Please tie up the goose.'], ['I dress for danger.', 'My hat has a chin strap.'], ['I made quite an entrance.', 'Wrong door at first.'], ['I sleep under the stars.', 'They stick to my ceiling.'],
+    ['I have friends up high.', 'Pigeons.'], ['My horse obeys my voice.', 'I say yes a lot.'], ['I never look back.', 'My hat won’t let me.'], ['I crossed the desert.', 'On a very nice train.'],
+    ['I leave no tracks.', 'Dad sweeps behind me.'], ['I grew up with wolves.', 'We had the same dentist.'], ['I walk my own path.', 'The path has arrows.'], ['I carry a secret.', 'It’s a small sandwich.'],
+    ['I was raised in a barn.', 'It had lovely curtains.'], ['The town came out for me.', 'I left the gate open.'], ['I can smell adventure.', 'Or hot bread.'], ['My name is on the wall.', 'I had a pencil.'],
+    ['I came as fast as I could.', 'I stopped to pet a cow.']],
   loading: [['Take your time, boss.', 'Take all of it.'], ['Pick a good one.', 'I only get one me.'], ['I could win empty handed.', 'Please do not test that.'], ['Is that all they sent?', 'That is a lot, actually.'],
-    ['I am very calm.', 'Ask my other knee.'], ['Nice hat. Shame about it.', 'Mine is rented.'], ['Load it like you mean it.', 'Mean it a lot.'], ['I never miss.', 'I rarely aim.'], ['Count your blessings.', 'I counted. Few.']],
+    ['I am very calm.', 'Ask my other knee.'], ['Nice hat. Shame about it.', 'Mine is rented.'], ['Load it like you mean it.', 'Mean it a lot.'], ['I never miss.', 'I rarely aim.'], ['Count your blessings.', 'I counted. Few.'],
+    ['My fans know what to do.', 'I drew them a picture.'], ['I have a loyal crowd.', 'They came in my wagon.'], ['I trust their judgment.', 'They chose my haircut.'], ['My fans have good taste.', 'They brought pear pie.'],
+    ['The crowd is going wild.', 'A bee got in.'], ['My fans agree on it all.', 'Except the whole thing.'], ['I hear them call my name.', 'I left my bag over there.'], ['I have fans far and wide.', 'Here comes a postcard.'],
+    ['I let the people decide.', 'I hate picking things.'], ['My fans are very sharp.', 'They spotted my wig.'], ['I have their full support.', 'They hold up my sign.'], ['My fans came prepared.', 'Folding chairs.'],
+    ['I trained them myself.', 'We practiced clapping.'], ['I welcome any choice.', 'Please pick the nice one.'], ['I have a quiet fan club.', 'The baby is asleep.'], ['They hang on every word.', 'I have the picnic list.'],
+    ['My fans think like me.', 'We all want a nap.'], ['I see a sea of hands.', 'The twins brought gloves.'], ['My fans have a system.', 'A very long rhyme.'], ['I stay out of it.', 'I sent a little drawing.'],
+    ['My fans are true cowboys.', 'Their horses are sticks.'], ['They saved the best for me.', 'A warm seat in the shade.']],
   standoff: [['Sweat? It is a dry heat.', ''], ['Go on. Pull it.', 'please do not'], ['My knee is warming up.', ''], ['I stare. You crumble.', 'I cannot blink first.'], ['Say your piece.', 'Make it long.'],
-    ['I have nerves of steel.', 'Rusty steel.'], ['This town is mine.', 'Rented. Monthly.'], ['Walk away. I will allow it.', 'Beg you, even.'], ['Look at my eyes.', 'Not at my legs.'], ['I was born at noon.', 'I hate noon.']],
+    ['I have nerves of steel.', 'Rusty steel.'], ['This town is mine.', 'Rented. Monthly.'], ['Walk away. I will allow it.', 'Beg you, even.'], ['Look at my eyes.', 'Not at my legs.'], ['I was born at noon.', 'I hate noon.'],
+    ['My hand is steady.', 'It’s resting on a fence.'], ['I can see right through you.', 'There’s a gap in my hat.'], ['I keep my cool.', 'Ice in my pockets.'], ['I can do this all day.', 'School is closed.'],
+    ['My aim is perfect.', 'That cloud is huge.'], ['I need no backup.', 'Stay close, little duck.'], ['I hold my head high.', 'My collar is too tight.'], ['I feel no pain.', 'My foot is asleep.'],
+    ['I stare danger in the eye.', 'I like your eyelashes.'], ['I know the sound of fear.', 'It’s a little squeak.'], ['I am ready for anything.', 'I packed a spare sock.'], ['I have a trick up my sleeve.', 'It’s a very tame mouse.'],
+    ['I can feel the earth shake.', 'Here comes the train.'], ['I don’t need to breathe.', 'I do now.'], ['I keep a straight face.', 'I bite my cheeks.'], ['I have you in my sights.', 'What a lovely hat.'],
+    ['I am hard to surprise.', 'I saw the cake earlier.'], ['My grip is like glue.', 'I had a jam sandwich.'], ['I welcome the silence.', 'My tummy has other plans.']],
   empty: [['I meant that.', ''], ['Just checking the spring.', 'And my pulse.'], ['Ha. Never flinched.', 'Flinched.'], ['That was a stretch.', 'Very athletic.'], ['Warming up the gun.', ''], ['I heard it was empty.', 'From nobody.'],
     ['Saved it for later.', ''], ['Scared? Of a click?', 'Yes.'], ['My boot had a pebble.', ''], ['I was fixing my posture.', ''], ['Suspense. I planned it.', ''], ['Cute noise.', 'Do not repeat it.'],
-    ['Did you hear something?', 'My stomach.'], ['Still pretty.', 'Still alive. Wow.'], ['Too easy.', 'My heart disagrees.'], ['That all the gun has?', 'Good. Good good.'], ['I blinked on purpose.', ''], ['A warning shot. Silent.', '']],
+    ['Did you hear something?', 'My stomach.'], ['Still pretty.', 'Still alive. Wow.'], ['Too easy.', 'My heart disagrees.'], ['That all the gun has?', 'Good. Good good.'], ['I blinked on purpose.', ''], ['A warning shot. Silent.', ''],
+    ['I spared that cactus.', 'I like its little flower.'], ['I made you blink.', 'That was me.'], ['I speak fluent gun.', 'It said no.'], ['That was a secret signal.', 'Send help and a biscuit.'],
+    ['My gun has fine manners.', 'It lets you go first.'], ['I hit the air.', 'The air seems fine.'], ['I call that the cricket.', 'A cricket answered.'], ['That’s my famous click.', 'It’s getting more famous.'],
+    ['I was testing the echo.', 'Even that was quiet.'], ['I know how to fix this.', 'Where’s the little book?'], ['My gun is very clever.', 'It knows when to quit.'], ['I gave you a chance.', 'Can I have it back?'],
+    ['That was the easy part.', 'Now I have to explain.'], ['I do my own sound effects.', 'Bang.'], ['My gun needs no applause.', 'A little would be nice.'], ['I taught it to play dead.', 'Now it won’t get up.'],
+    ['I know that sound well.', 'My pen does it too.'], ['I made a small adjustment.', 'I tapped it on my boot.'], ['I saved my best trick.', 'I can fold a paper boat.']],
   wait: [['I ain\u2019t nervous.', 'My hat is sweating.'], ['Take your time.', 'I got all noon.'], ['I could do this all day.', 'Please, not all day.'], ['Nice watch.', 'Slow watch?'],
-    ['My finger is bored.', 'Or shaking. Bored.'], ['I napped through worse.', 'No I did not.'], ['Tick all you like.', 'Tock less.'], ['Still pretty as a penny.', 'A damp penny.']],
+    ['My finger is bored.', 'Or shaking. Bored.'], ['I napped through worse.', 'No I did not.'], ['Tick all you like.', 'Tock less.'], ['Still pretty as a penny.', 'A damp penny.'],
+    ['Time is on my side.', 'In my left pocket.'], ['I never waste a minute.', 'I sort my pocket lint.'], ['I can wait forever.', 'Is forever nearly done?'], ['My watch runs like a horse.', 'It stops for water.'],
+    ['I know the exact time.', 'It’s still today.'], ['I have all afternoon.', 'Then it’s bath time.'], ['I keep my watch spotless.', 'I lick the glass.'], ['I make every second count.', 'I lost count.'],
+    ['I have nowhere else to be.', 'I forgot the address.'], ['I can stop time.', 'I pull this little knob.'], ['My watch is always right.', 'I set it by the bakery.'], ['I enjoy a long wait.', 'I brought a short book.'],
+    ['I keep a very busy diary.', 'Today says wait.'], ['I know when to act.', 'When the big hand gets up.'], ['I have time to spare.', 'Would you like some?'], ['My watch is a family glory.', 'Grandpa won it at bingo.'],
+    ['I watch the sun for clues.', 'It’s moved a bit.'], ['I never get bored.', 'I named all the ants.'], ['I can wait standing up.', 'I miss my little stool.'], ['I have eyes on the clock.', 'I drew a smile too.'],
+    ['My watch keeps me company.', 'We had a small fight.'], ['I am always early.', 'I came yesterday.'], ['I know a shortcut in time.', 'A nice long nap.'], ['I keep time by my heart.', 'It’s nearly rabbit speed.'],
+    ['My watch has a fine chain.', 'It used to hold the plug.'], ['I have waited long enough.', 'I’ll give it till lunch.']],
   hit: [['That tickled.', 'It did not.'], ['Seen worse.', 'I have not.'], ['That all you got?', 'Please be all.'], ['Good. Now I am angry.', 'And leaky.'], ['I let you have that one.', ''], ['Just a scratch.', 'A deep, large scratch.'],
-    ['My lawyer saw that.', ''], ['It adds character.', 'Too much character.'], ['I wanted a dent there.', ''], ['Ow is a cowboy word.', 'Ow ow ow.']],
+    ['My lawyer saw that.', ''], ['It adds character.', 'Too much character.'], ['I wanted a dent there.', ''], ['Ow is a cowboy word.', 'Ow ow ow.'],
+    ['I felt nothing.', 'Then I felt it.'], ['I eat pain for breakfast.', 'I prefer toast.'], ['That was my battle cry.', 'I said help.'], ['I meant to sit down.', 'On a cactus.'],
+    ['My hat can take it.', 'My hat is in a tree.'], ['I never cry.', 'My eyes do.'], ['I needed a little air.', 'My coat has a hole.'], ['I still look fierce.', 'My lip is shaking.'],
+    ['I barely moved.', 'That was a long roll.'], ['I can take a hit.', 'Can I have a hug?'], ['I know a good doctor.', 'He treats horses.'], ['I like a good surprise.', 'I meant a cake.'],
+    ['I landed like a cat.', 'In a bucket of milk.'], ['I saw that coming.', 'I forgot to move.'], ['I do my own repairs.', 'Where’s the glue?'], ['I laugh at pain.', 'It came out wrong.'],
+    ['Just testing my vest.', 'It failed.'], ['I stand by my words.', 'Once I get up.'], ['I have a thick skin.', 'That was my lunch bag.'], ['I needed a wake up call.', 'A bell would do.'],
+    ['I never lose my cool.', 'I lost my boots.'], ['I trained for this.', 'On a soft bed.'], ['I can walk it off.', 'Which way is up?'], ['I love a good fight.', 'I meant to watch.'],
+    ['I’m tough as an old boot.', 'Please untie me.']],
   miss: [['I meant to miss.', ''], ['Consider yourself warned.', 'I have no more.'], ['The wind took it.', 'There is no wind.'], ['I shot your shadow.', 'It had it coming.'], ['The wall was rude to me.', ''], ['Fancy footwork.', 'Feet never moved.'],
-    ['The sun was in my eyes.', 'My hat was.'], ['I aimed at that sign.', 'Missed it too.'], ['Stand wider next time.', 'Like a barn.']],
+    ['The sun was in my eyes.', 'My hat was.'], ['I aimed at that sign.', 'Missed it too.'], ['Stand wider next time.', 'Like a barn.'],
+    ['I never miss my mark.', 'My mark was the barn.'], ['I aim for the stars.', 'It’s a bit early.'], ['I let you go.', 'You went anyway.'], ['That tree had it coming.', 'It dropped an apple.'],
+    ['I shoot by ear.', 'I heard a cow.'], ['I know where you’ll be.', 'You were there before.'], ['I meant to hit the bell.', 'Nice sound, though.'], ['I was just warming up.', 'My hands are still cold.'],
+    ['I gave you room.', 'A whole field.'], ['I can shoot in the dark.', 'My eyes were shut.'], ['I always aim high.', 'Sorry about the roof.'], ['I call that a trick shot.', 'The trick was yours.'],
+    ['I shoot from the hip.', 'My belt slipped.'], ['I found your weak spot.', 'You moved it.'], ['I was hunting for water.', 'I hit the well.'], ['I put fear in this town.', 'A hen left.'],
+    ['I picked a moving target.', 'It stopped.'], ['I know this gun well.', 'We met this morning.'], ['I took the long way.', 'Still waiting for it.'], ['I cut that rope on purpose.', 'There goes my horse.'],
+    ['I can do that again.', 'That’s the worry.']],
   dodge: [['Too slow for me.', 'I actually tripped.'], ['Smooth as butter.', 'Sweaty butter.'], ['Did you see that?', 'I did not.'], ['I move like the wind.', 'A creaky wind.'], ['Untouchable.', 'Do not touch. It hurts.'],
-    ['Practice. Lots of it.', 'Once.'], ['Pure cowboy reflexes.', 'I saw a coin.'], ['You may applaud.', 'Quietly. Headache.'], ['That was art.', 'Accidental art.']],
+    ['Practice. Lots of it.', 'Once.'], ['Pure cowboy reflexes.', 'I saw a coin.'], ['You may applaud.', 'Quietly. Headache.'], ['That was art.', 'Accidental art.'],
+    ['I move like lightning.', 'I saw a spider.'], ['I duck on command.', 'A duck told me.'], ['I know when to jump.', 'The sand was hot.'], ['I planned that slide.', 'Who dropped the soap?'],
+    ['I’m a blur in boots.', 'These boots have wheels.'], ['I bend like a willow.', 'I was picking a flower.'], ['I vanish like smoke.', 'I’m behind the cow.'], ['I learned that in Texas.', 'I fell off a chair.'],
+    ['I dance with danger.', 'I know a little ballet.'], ['I can dodge in my sleep.', 'That woke me up.'], ['I roll like thunder.', 'It’s downhill here.'], ['I have sharp eyes.', 'I spotted a cookie.'],
+    ['I let my feet decide.', 'They want to go home.'], ['I know a secret move.', 'I had to sneeze.'], ['I stay close to the earth.', 'My spurs got stuck.'], ['I took cover like a pro.', 'Thank you, little bush.'],
+    ['I float like a feather.', 'My coat caught a nail.'], ['I’m always on the move.', 'A bee likes my hat.'], ['I know all the shortcuts.', 'I fell down a hole.'], ['I have perfect balance.', 'Thanks for the fence.'],
+    ['I move before you think.', 'Before I think, too.'], ['I made a graceful turn.', 'My scarf was on a gate.'], ['I owe it all to training.', 'My dog likes to chase me.'], ['I knew you’d aim there.', 'I liked it there.']],
   low: [['Never felt better.', 'Cannot feel much.'], ['Got you in my trap.', 'I forgot the trap.'], ['Still looking sharp.', 'A bit lopsided.'], ['I stand taller now.', 'Because it hurts to bend.'], ['Plenty of pep left.', 'After a nap.'],
-    ['Legends limp.', ''], ['I am playing with you.', 'Please stop playing.'], ['Fear me.', 'Gently.'], ['This is my best side.', 'The only one left.']],
+    ['Legends limp.', ''], ['I am playing with you.', 'Please stop playing.'], ['Fear me.', 'Gently.'], ['This is my best side.', 'The only one left.'],
+    ['I’ve got plenty left.', 'Mostly hat.'], ['I stand tall.', 'This stick helps.'], ['My spirit is strong.', 'My voice is a whisper.'], ['I still have a plan.', 'It involves a blanket.'],
+    ['I can handle the heat.', 'Fan me with your hat.'], ['I have a secret weapon.', 'A note from my doctor.'], ['I’m ready for more.', 'More soup, please.'], ['I won’t leave this spot.', 'I’ve tried.'],
+    ['I feel like a new man.', 'A very sleepy one.'], ['I still have my pride.', 'It’s under that wagon.'], ['I’m saving my strength.', 'For opening a jam jar.'], ['I can still draw.', 'A small sad horse.'],
+    ['I was made for this.', 'I miss the factory.'], ['I need no help.', 'Just hold the cup.'], ['I have miles in me.', 'If the horse agrees.'], ['I’m full of fight.', 'And a little hiccup.'],
+    ['I shall ride out in style.', 'Fetch the wheelbarrow.'], ['I’m still in charge.', 'My nurse says it’s fine.'], ['I could lift a wagon.', 'Get the toy box.'], ['My heart is a drum.', 'A very busy drum.'],
+    ['I’ll be here tomorrow.', 'Please bring my slippers.']],
   winning: [['Too easy.', 'My legs disagree.'], ['Somebody write this down.', 'Mum will not believe it.'], ['I hardly tried.', 'I tried very hard.'], ['Hold your applause.', 'No, let it out.'], ['Told you. Legend.', 'Surprised too.'],
-    ['Child of the noon sun.', 'Sunburnt.'], ['Next. Anyone?', 'Not anyone big.'], ['I never doubted.', 'Much.'], ['Blow the smoke. Classic.', 'Cough. Cough.']],
+    ['Child of the noon sun.', 'Sunburnt.'], ['Next. Anyone?', 'Not anyone big.'], ['I never doubted.', 'Much.'], ['Blow the smoke. Classic.', 'Cough. Cough.'],
+    ['Just as I planned.', 'I had a plan for losing.'], ['I make it look easy.', 'My hat is full of sweat.'], ['The crowd goes wild.', 'A hen stood up.'], ['Time for my victory lap.', 'Downhill only.'],
+    ['I live for this smoke.', 'It went up my nose.'], ['I taught myself.', 'The book had pictures.'], ['I ride out in glory.', 'My horse is eating.'], ['A win is enough for me.', 'Where is my ribbon?'],
+    ['I knew you would blink.', 'I blinked through it.'], ['Behold my winning smile.', 'I practised in a spoon.'], ['I have no need for luck.', 'Thank you, little sock.'], ['I shall tell the whole west.', 'Starting with my aunt.'],
+    ['I win with style.', 'The bow was a trip.'], ['My work here is done.', 'I still have to sweep.'], ['I hear the bells of glory.', 'A goat is coming.'], ['This calls for a feast.', 'I packed a pear.'],
+    ['I keep my wins quiet.', 'I brought a trumpet.'], ['Even the sun saw that.', 'I hope it tells the moon.'], ['I blow the smoke away.', 'It keeps coming back.'], ['I knew it all along.', 'Is it rude to clap?']],
   losing: [['All part of the plan.', 'What plan.'], ['Just getting started.', 'And nearly done.'], ['My lucky charm quit.', 'It was a plain rock.'], ['I like it down here.', 'Nice dirt.'], ['Try me tomorrow.', 'I will be busy.'], ['My hat stayed clean.', 'It left early.'],
-    ['Rematch. Name the day.', 'A late one.'], ['I slipped.', 'On my dignity.'], ['You have not seen my best.', 'Nor have I.']],
+    ['Rematch. Name the day.', 'A late one.'], ['I slipped.', 'On my dignity.'], ['You have not seen my best.', 'Nor have I.'],
+    ['I meant to go down.', 'I saw a nice leaf.'], ['I’ll be back by dawn.', 'I need a lift.'], ['You caught me off duty.', 'I set the time.'], ['I have a trick left.', 'It’s a duck noise.'],
+    ['I’m just testing the dirt.', 'Soft. A little salty.'], ['I let you have that.', 'May I have it back?'], ['My horse will avenge me.', 'He likes you.'], ['I never saw you coming.', 'My hat slipped.'],
+    ['I fear no pain.', 'Is there a small plaster?'], ['My boots never fail me.', 'They ran without me.'], ['I bow to nobody.', 'The ground came up.'], ['I shall learn from this.', 'Bring a softer belt.'],
+    ['I have friends in town.', 'Please fetch the baker.'], ['I can explain everything.', 'A bee looked at me.'], ['I go down in history.', 'Face first.'], ['My spirit is unbroken.', 'My biscuit is dust.'],
+    ['I know when to quit.', 'A little late.']],
+  draw: [['We are evenly matched.', 'Same book. Same page.'], ['I could go all day.', 'We both sighed at once.'], ['I refuse to move.', 'We’re stuck in the mud.'], ['We settle this at dawn.', 'Neither of us gets up.'],
+    ['A fair result.', 'We checked each other.'], ['I knew your every move.', 'You stood there too.'], ['I demand a rematch.', 'After our picnic.'], ['We both walk away proud.', 'We bumped hats.'],
+    ['Let the judge decide.', 'The dog is asleep.'], ['I give you no ground.', 'We share this tiny rock.'], ['We shall meet again.', 'We live next door.'], ['I have all the time I need.', 'My watch has stopped.'],
+    ['I won’t blink first.', 'We got sand in our eyes.'], ['Let the dust settle.', 'Then we can find us.'], ['I can hear you give up.', 'That was my own sigh.'], ['We part as rivals.', 'We’re sharing a horse.'],
+    ['I know how to end this.', 'Do you like puzzles?'], ['We call it a draw.', 'The sign was ready.'], ['I still have the last word.', 'We both said well.'], ['No one gets past me.', 'The gate opens out.'],
+    ['We fight till sunset.', 'It’s getting quite pink.'], ['I shall keep my distance.', 'Your shade is nicer.'], ['We have nothing in common.', 'Our hats have name tags.'], ['I can stand the silence.', 'Please hum something.'],
+    ['We leave with no regrets.', 'We missed the pie contest.']],
+  big: [['I shook the whole town.', 'A pea fell off a fork.'], ['That was my gentle side.', 'I scared my own boots.'], ['I put a dent in the sky.', 'That’s a cloud.'], ['Hear that thunder?', 'My ears are still busy.'],
+    ['I sent your hat flying.', 'Mine went with it.'], ['Felt that in the hills.', 'A sheep looked down.'], ['I hit like a train.', 'I did the whistle too.'], ['I meant it to be loud.', 'I forgot about the echo.'],
+    ['I split the very earth.', 'That crack was there.'], ['I woke the whole west.', 'Sorry about the baby.'], ['That’ll leave a mark.', 'A neat little star.'], ['I made the ground jump.', 'So did my lunch.'],
+    ['The trees felt that.', 'I’m wearing a nest.'], ['I knocked the daylights out.', 'The lamp went out too.'], ['I saw sparks fly.', 'Quite pretty, actually.'], ['That’s how I ring a bell.', 'I was aiming at the barn.'],
+    ['I made the river roll.', 'A frog fell in.'], ['I hit with all my might.', 'I had a big breakfast.'], ['That shook the stars loose.', 'They’re on my hat now.'], ['I bent the laws of nature.', 'And a small fence.'],
+    ['I gave it a little push.', 'Where did the cart go?'], ['They’ll hear that far away.', 'My uncle just waved.'], ['I made a little history.', 'The clock fell down.'], ['There is plenty more.', 'I need a biscuit first.']],
+  pair: [['I own this town.', 'Then fix the gate.'], ['I fear nothing.', 'There’s a bee on you.'], ['Say your last words.', 'Is lunch included?'], ['I’ve got my eye on you.', 'I’ve got your hat.'],
+    ['I ride alone.', 'Does the horse know?'], ['Draw when you’re ready.', 'I’m still doing the sky.'], ['I never miss.', 'You missed my birthday.'], ['I can smell fear.', 'That’s my egg sandwich.'],
+    ['I’m here for revenge.', 'I said I’d wash it.'], ['Pick a spot.', 'Under that nice tree.'], ['I’ve come a long way.', 'You live by the well.'], ['Nobody knows my face.', 'Hi, neighbour.'],
+    ['I sleep with my boots on.', 'I know. We share a tent.'], ['I make the rules.', 'Can we have a snack break?'], ['I’m a hard man to find.', 'You left a trail of jam.'], ['The desert taught me well.', 'How do you spell desert?'],
+    ['I brought the thunder.', 'I brought the dog inside.'], ['My horse is a legend.', 'He eats the fence.'], ['You know why I’m here.', 'To get your bowl back?'], ['I have a secret weapon.', 'Is it the goose again?'],
+    ['I can wait all day.', 'Good. Hold this wool.'], ['My hands are steady.', 'Can you thread this?'], ['I run with wolves.', 'Those are my aunt’s dogs.'], ['I don’t take orders.', 'Then why the apron?'],
+    ['I’ve got friends in town.', 'We both know the same cow.'], ['Prepare to meet your match.', 'Is she nice?'], ['I was raised by bears.', 'They packed you a pear.'], ['I never look back.', 'Your cart is rolling away.'],
+    ['Let’s settle this outside.', 'We are outside.'], ['My name opens doors.', 'Try it on the shed.'], ['I know every trick.', 'Where’s my thumb?'], ['I came here to win.', 'I came for the parade.'],
+    ['I have the high ground.', 'Get off my suitcase.'], ['The law is on my side.', 'He’s crossing the street.'], ['I need no map.', 'Welcome back.'], ['I can hear a pin drop.', 'That was my belt buckle.'],
+    ['I travel light.', 'Then whose piano is this?'], ['My hat means trouble.', 'It means rain to me.'], ['I’ll give you a head start.', 'Which way are we going?'], ['I’m quick as a snake.', 'Our snake is asleep.'],
+    ['You can’t hide from me.', 'I’m just tying my shoe.'], ['I know what you’re thinking.', 'Go on. What kind of pie?'], ['I have no weak spot.', 'May I pet your pony?'], ['I answer to nobody.', 'Your mum’s at the window.'],
+    ['I’ve seen it all.', 'Even a duck in a boot?'], ['I work best under pressure.', 'Your egg is boiling over.'], ['I stand by my word.', 'You said you’d bring cups.'], ['Nothing gets past me.', 'A hen just did.'],
+    ['My boots are famous.', 'They’re in the lost box.'], ['I’m wild and free.', 'Your scarf is in the door.'], ['I keep my cool.', 'You’re fanning the gun.'], ['I have a plan.', 'Does it need my ladder?'],
+    ['This is my lucky shirt.', 'It’s on backwards.'], ['I always get my man.', 'I’m here. What’s the job?'], ['The crowd is here for me.', 'You’re blocking the show.'], ['We meet again.', 'You forgot your soup.']],
 };
 </script>
 
@@ -2351,6 +2444,7 @@ const BoomStage = (() => {
   const cam = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0, rate: 9, shake: 0, kx: 0, ky: 0, vx: 0, vy: 0 };
   const cyl = { at: 1, pop: 0, blur: 0, reveal: { left: null, right: null }, clicked: [], hammer: { left: 0, right: 0 }, order: null, you: 'left' };
   const stats = { frames: 0, work: 0, worst: 0, margin: 999 };
+  let extra = null; // peek: one more figure on the street, drawn by peek.js
   // phase: load (giving the order), sealed, fight, over (round end) or final. The scene stays; only this changes.
   let phase = 'load', roll = null, trays = null, built = false, oldLayer = null, fade = 0, idleT = 2, entering = 0;
   const view = { z: 1, x: 0, y: 0 };
@@ -2416,14 +2510,15 @@ const BoomStage = (() => {
   let layer = null;
   const PAD = 70;
   const mood = () => SKIES[(round - 1) % 3];
-  // Where the spectators stand: two balconies and the boardwalk of the house on their side.
+  // The clock tower stands clearly above both houses and ends just under the noon sign, so the fans sit low:
+  // two balconies and the boardwalk of the house on their side, the roof row below the clock face.
+  const signBottom = () => { const R = clockR(); return 9 + 2 * R + (H < 300 ? 3 : Math.max(11, R * .22) * 1.5 + 4); };
   function stands() {
-    const r = clamp(Math.min(size * .075, ground * .042), 10, 22), tw = clamp(W * .13, 46, 110);
+    const r = clamp(Math.min(size * .07, ground * .04), 8.5, 18), tw = clamp(W * .13, 40, Math.max(40, Math.min(100, H * .2)));
     const inner = Math.min(W / 2 - tw / 2 - 3, 400);
-    // room above the roof row for the counters and their line of text, so that no head is cut off or hidden
-    // the fans sit behind the fighters, about shoulder to hat high, with sky above them
-    const low = clamp(ground - size * .64, 56 + r * 7.3, Math.max(56 + r * 7.3, ground - size * .44)), high = low - r * 2.9;
-    return { r, tw, inner, rails: [low, high, ground - size * .045] };
+    const apex = signBottom(), body = apex + clamp(H * .06, 12, 30), face = body + tw * .45;
+    const low = Math.min(face + tw * .18 + r * 6.2, ground - size * .2), high = low - r * 2.2;
+    return { r, tw, inner, apex, body, face, roof: high - r * 1.9, rails: [low, high, ground - size * .045] };
   }
   function buildBackdrop() {
     const m = mood(), night = round === 3, st = stands();
@@ -2464,18 +2559,18 @@ const BoomStage = (() => {
       x.fillStyle = m.trim;
       for (let px = left + 2; px < left + w; px += Math.max(44, (w - 7) / 3)) x.fillRect(px, st.rails[1], 4, ground - st.rails[1]);
     };
-    const top = st.rails[1] - st.r * 2.3, hw = st.inner + 24;
+    const top = st.roof, hw = st.inner + 24;
     house(-24, hw, top, true);
     house(W - hw + 24, hw, top + 6, true);
-    const tw = st.tw, tx = W / 2 - tw / 2, th = ground - top + H * .03;
+    const tw = st.tw, tx = W / 2 - tw / 2, th = ground - st.body;
     x.fillStyle = m.wood; x.strokeStyle = m.trim; x.lineWidth = 3;
     x.fillRect(tx, ground - th, tw, th); x.strokeRect(tx, ground - th, tw, th);
     x.fillStyle = m.trim;
-    x.beginPath(); x.moveTo(tx - 9, ground - th); x.lineTo(W / 2, ground - th - H * .085); x.lineTo(tx + tw + 9, ground - th); x.fill();
+    x.beginPath(); x.moveTo(tx - 9, ground - th); x.lineTo(W / 2, st.apex); x.lineTo(tx + tw + 9, ground - th); x.fill();
     x.fillRect(tx - 5, ground - th + tw, tw + 10, 6);
     x.beginPath(); x.arc(W / 2, ground - H * .09, tw * .24, 3.14, 0); x.rect(W / 2 - tw * .24, ground - H * .09, tw * .48, H * .09); x.fill();
-    oval(x, W / 2, ground - th + tw * .5, tw * .36, tw * .36, '#fff3cf', m.trim, 4);
-    for (let i = 0; i < 12; i++) { const a = i * .5236; path(x, [W / 2 + Math.cos(a) * tw * .27, ground - th + tw * .5 + Math.sin(a) * tw * .27, W / 2 + Math.cos(a) * tw * .31, ground - th + tw * .5 + Math.sin(a) * tw * .31], DARK, 1.5); }
+    oval(x, W / 2, st.face, tw * .36, tw * .36, '#fff3cf', m.trim, 4);
+    for (let i = 0; i < 12; i++) { const a = i * .5236; path(x, [W / 2 + Math.cos(a) * tw * .27, st.face + Math.sin(a) * tw * .27, W / 2 + Math.cos(a) * tw * .31, st.face + Math.sin(a) * tw * .31], DARK, 1.5); }
     // the street
     x.fillStyle = m.ground; x.fillRect(-PAD, ground, W + PAD * 2, H - ground + PAD);
     x.fillStyle = 'rgba(255,255,255,.2)'; x.fillRect(-PAD, ground, W + PAD * 2, 3);
@@ -2486,12 +2581,12 @@ const BoomStage = (() => {
   // The moving parts of the street: clock hands, swinging sign, vultures, tumbleweed, dust.
   function drawScenery() {
     const m = mood(), still = calm.matches, t = still ? 0 : time;
-    const st = stands(), tw = st.tw, cy = st.rails[1] - st.r * 2.3 - H * .03 + tw * .5;
+    const st = stands(), tw = st.tw, cy = st.face;
     const minute = phase === 'fight' ? -1.5708 : -1.5708 + t * .25;
     path(g, [W / 2, cy, W / 2 + Math.cos(-1.5708) * tw * .18, cy + Math.sin(-1.5708) * tw * .18], DARK, 3.5);
     path(g, [W / 2, cy, W / 2 + Math.cos(minute) * tw * .27, cy + Math.sin(minute) * tw * .27], DARK, 2);
     // sign on two chains
-    const sw = clamp(W * .17, 64, 116), sx = W / 2, sy = ground - size * .86;
+    const sw = clamp(W * .17, 64, 116), sx = W / 2, sy = st.face + tw * .36 + 2;
     g.save(); g.translate(sx, sy); g.rotate(Math.sin(t * 1.7) * .09);
     path(g, [-sw * .36, -4, -sw * .36, 10], DARK, 2); path(g, [sw * .36, -4, sw * .36, 10], DARK, 2);
     g.fillStyle = '#f3d28e'; g.strokeStyle = DARK; g.lineWidth = 2.5; g.fillRect(-sw / 2, 9, sw, 19); g.strokeRect(-sw / 2, 9, sw, 19);
@@ -2637,7 +2732,7 @@ const BoomStage = (() => {
     const { fx, row, scale } = SPOTS[p.i];
     // a packed house stands closer and smaller
     const r = st.r * scale * clamp(1.15 - crowd[c].length / 90, .7, 1.1), x = 8 + fx * (st.inner - 16);
-    const floor = row === 3 ? st.rails[1] - st.r * 2.3 : st.rails[row];
+    const floor = row === 3 ? st.roof : st.rails[row];
     return [c === 'left' ? x : W - x, floor - r * .8 + p.y, r, row];
   }
   function cheer(c, strength) {
@@ -2706,7 +2801,7 @@ const BoomStage = (() => {
     if (phase !== 'load' && phase !== 'sealed') return;
     for (const c of CAMPS) {
       if (!votes[c]) continue;
-      const text = `${votes[c].now} call${votes[c].now === 1 ? '' : 's'} sealed`;
+      const text = `${votes[c].now} call${votes[c].now === 1 ? '' : 's'} ${extra && extra.open ? 'open' : 'sealed'}`; // peek
       g.font = `900 13px ${FONT}`;
       const w = g.measureText(text).width + 18, x = c === 'left' ? 6 : W - w - 6;
       g.fillStyle = 'rgba(23,17,13,.82)'; g.beginPath(); if (g.roundRect) g.roundRect(x, 6, w, 22, 11); else g.rect(x, 6, w, 22); g.fill();
@@ -2894,7 +2989,8 @@ const BoomStage = (() => {
     }
     g.restore();
     const px = Math.max(11, R * .22), ty = y + R + px * .9;
-    if (cyl.you) comic(`YOUR GANG ${clock.mine}  \u00b7  THEIRS ${clock.known ? clock.theirs : '?'}`, x, ty, Math.round(px), '#ffd45a');
+    if (cyl.you && H >= 300) comic(`YOUR GANG ${clock.mine}  \u00b7  THEIRS ${clock.known ? clock.theirs : extra && extra.open && extra.theirs() || '?'}`, x, ty, Math.round(px), '#ffd45a');
+    if (cyl.you && H < 300) comic(`YOUR GANG ${clock.mine}  \u00b7  THEIRS ${clock.known ? clock.theirs : extra && extra.open && extra.theirs() || '?'}`, x, H - (extra && extra.open ? 34 : 9), Math.round(px), '#ffd45a');
   }
 
   /* ----- the beat before a round: your gang's calls, the bullet they give it, then luck's spin ----- */
@@ -2923,6 +3019,7 @@ const BoomStage = (() => {
       await tween(.25, p => { me.in = p; });
       await sleep(long ? 2.2 : .9);
     }
+    if (o.note && beat === me) { say(o.note); await sleep(long ? 2 : 1.2); } // peek
     if (beat !== me) return;
     me.step = 3;
     say(mine ? `Spin! Chamber ${o.start} comes up first. The bullet is still in ${o.loaded}.` : `Spin! Chamber ${o.start} comes up first. Each bullet stays in its own chamber.`);
@@ -2946,7 +3043,7 @@ const BoomStage = (() => {
     const b = beat, color = b.camp ? A.camps[b.camp].color : '#ffd45a';
     g.fillStyle = 'rgba(16,10,24,.72)'; g.fillRect(0, 0, W, H);
     g.font = `800 ${W < 640 ? 14 : 17}px ${FONT}`;
-    const lines = wrap(b.text, Math.min(W - 20, 640)), lh = W < 640 ? 18 : 22, foot = lines.length * lh + 14;
+    const lines = wrap(b.text, Math.min(W - 20, 640)), lh = W < 640 ? 18 : 22, foot = lines.length * lh + 14 + (extra && extra.open ? 22 : 0); // peek: room for its stamp
     const R = Math.max(40, Math.min((H - foot - 56) / 2 / 1.3, W * .25, 150)), x = W / 2, y = 44 + R * 1.3;
     comic(b.step === 2 ? '2 \u00b7 YOUR GANG LOADS' : '3 \u00b7 LUCK DECIDES', x, 20, W < 640 ? 17 : 22, '#ffd45a');
     g.save(); g.translate(x, y);
@@ -3017,26 +3114,47 @@ const BoomStage = (() => {
     }
     words = words.filter(w => w.t < w.sec);
   }
-  // Lines come from shuffled bags, so none repeats until its pool is used up. One bubble at a time.
-  const bags = {};
+  // Lines come from shuffled bags that live as long as the page, so none repeats until its pool is used up.
+  // The last ones shown are remembered over a reload, where the browser allows it, and come back last.
+  const bags = {}, KEEP = 'bom-lines';
+  let said = [];
+  try { const old = JSON.parse(localStorage.getItem(KEEP)); if (Array.isArray(old)) said = old.filter(t => typeof t === 'string').slice(-120); } catch (err) { /* no storage */ }
   function line(pool) {
-    if (!bags[pool] || !bags[pool].length) bags[pool] = BoomLines[pool].map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
-    return bags[pool].pop();
+    if (!bags[pool] || !bags[pool].length) {
+      // taken from the end: unheard ones first, then the longest ago
+      const rank = x => { const i = said.indexOf(x[0]); return i < 0 ? 1 + Math.random() : -i; };
+      bags[pool] = BoomLines[pool].map(x => [rank(x), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    }
+    const out = bags[pool].pop();
+    said = [...said.filter(t => t !== out[0]), out[0]].slice(-120);
+    try { localStorage.setItem(KEEP, JSON.stringify(said)); } catch (err) { /* no storage */ }
+    return out;
   }
   // A line that is up stays readable: nothing may replace it before 1.3 s unless it matters more.
   function say(c, pool, urgent) {
     if (skipping || hp[c] <= 0) return false;
-    const up = bubbles[0];
+    const up = bubbles[bubbles.length - 1];
     if (up && !urgent && up.age < 1.5) return false;
     const [text, small] = line(pool);
     bubbles = [{ c, text, small, age: 0, sec: 2.3, pool }];
     if (hooks.quip || quip) (hooks.quip || quip)(pool, name(c), text, small);
     return true;
   }
-  let quip = null;
+  // About one time in three the two of them talk: the first boasts, a moment later the other answers in a
+  // bubble of its own. Each bubble keeps to its own half of the street, so they never cover one another.
+  function greet(c, pool, urgent) {
+    const up = bubbles[bubbles.length - 1];
+    if (skipping || hp.left <= 0 || hp.right <= 0 || (up && !urgent && up.age < 1.5) || Math.random() >= 1 / 3) return say(c, pool, urgent);
+    const [first, reply] = line('pair');
+    bubbles = [{ c, text: first, small: '', age: 0, sec: 2.9, pool: 'pair' }, { c: foe(c), text: reply, small: '', age: -1.4, sec: 2.3, pool: 'pair' }];
+    if (hooks.quip || quip) (hooks.quip || quip)('pair', name(c), first, '', `${name(foe(c))}: ${reply}`);
+    return 'pair';
+  }
+  let quip = null, bigBy = null;
   function drawBubbles(dt) {
     bubbles = bubbles.filter(b => (b.age += dt) < b.sec);
     for (const b of bubbles) {
+      if (b.age < 0 || hp[b.c] <= 0 && b.pool === 'pair') continue; // the answer is still to come
       const half = W / 2, room = Math.min(half - 10, 240);
       let px = 13.5;
       const widest = () => { g.font = `900 ${px}px ${FONT}`; const a = g.measureText(b.text).width; g.font = `700 ${px * .8}px ${FONT}`; return Math.max(a, b.small ? g.measureText(`(${b.small})`).width : 0); };
@@ -3175,6 +3293,8 @@ const BoomStage = (() => {
     if (entering > 0) return;
     const lo = Math.min(...CAMPS.map(c => middle(c) - halfWidth(c))), hi = Math.max(...CAMPS.map(c => middle(c) + halfWidth(c)));
     view.z = Math.min(cam.z, W / Math.max(1, hi - lo));
+    // a close-up grows downwards: the tower never climbs into the sign
+    if (view.z > 1) view.y = Math.min(cam.y, stands().apex - (signBottom() - H / 2) / view.z);
     const w = W / (2 * view.z);
     view.x = hi - lo >= 2 * w ? (lo + hi) / 2 : clamp(cam.x, hi - w, lo + w);
     for (const c of CAMPS) stats.margin = Math.min(stats.margin, (middle(c) - halfWidth(c) - view.x) * view.z + W / 2, W / 2 - (middle(c) + halfWidth(c) - view.x) * view.z);
@@ -3272,6 +3392,7 @@ const BoomStage = (() => {
     if (dim > .02) { g.fillStyle = `rgba(16,8,30,${dim})`; g.fillRect(-PAD, -PAD, W + PAD * 2, H + PAD * 2); }
     for (const s of marksOnGround) oval(g, s.x, s.y, s.r, s.r * .2, 'rgba(30,12,5,.4)');
     drawShadows();
+    if (extra) extra.draw({ g, W, size, ground, F, home, time, A, camp: extra.camp, still: calm.matches }); // peek
     for (const c of CAMPS) A.draw(g, F[c], home(c), ground, size, time, hp[c]);
     if (waiting && waiting.tense < 2) for (const c of CAMPS) matchstick(c);
     drawProps();
@@ -3525,7 +3646,7 @@ const BoomStage = (() => {
       }
       if (rem <= 10 && rem > 0) sound('heart', 1);
       if (rem === 10) w.say('Ten seconds.');
-      if (BoomWait.lineDue(w.times, before, rem)) say(any(CAMPS), 'wait', true);
+      if (BoomWait.lineDue(w.times, before, rem)) greet(any(CAMPS), 'wait', true);
     }
     const last = phaseNow === 'count' && rem <= 10;
     w.glare += ((last ? (11 - rem) / 10 : 0) - w.glare) * Math.min(1, dt * 4);
@@ -3569,9 +3690,10 @@ const BoomStage = (() => {
     ref.tx = W / 2; ref.cloth = null; refDo('raise', .75); sleep(.75).then(() => { if (phase === 'fight') { ref.cloth = 0; sound('paper', .5); } });
     for (const c of CAMPS) { A.pose(F[c], 'ready', 99); F[c].cock = 0; F[c].sweat = 0; F[c].act = null; }
     const first = Math.random() < .5 ? 'left' : 'right';
-    say(first, hp[first] < 25 ? 'low' : 'standoff', true);
+    const quiet = hp.left >= 25 && hp.right >= 25;
+    const chat = quiet ? greet(first, 'standoff', true) : say(first, hp[first] < 25 ? 'low' : 'standoff', true);
     sleep(.8).then(() => A.act(F[foe(first)], 'drop'));
-    sleep(1.6).then(() => say(foe(first), hp[foe(first)] < 25 ? 'low' : 'standoff'));
+    if (chat !== 'pair') sleep(1.6).then(() => say(foe(first), hp[foe(first)] < 25 ? 'low' : 'standoff'));
     // at least two seconds of it: the bell, the heart, the camera creeping closer
     for (let i = 0; i < 3; i++) {
       if (i < (short ? 1 : 2)) sound('bell', 1); clock.pop = 1;
@@ -3702,7 +3824,10 @@ const BoomStage = (() => {
     ref.tx = W / 2;
     if (hits.length) {
       const d = foe(hits[0]);
-      if (stood(d)) { words = []; A.pose(F[d], 'beckon', 1); wheel(d); say(d, step.hp[d] < 25 ? 'low' : 'hit', true); }
+      // a big one (strong powder or a quick draw): the shooter has something to say, once the stamp is read
+      bigBy = hits.find(c => stood(c) && (r.bullet[c].power >= 66 || shots[c].quick)) || null;
+      if (stood(d)) { words = []; A.pose(F[d], 'beckon', 1); wheel(d); if (!bigBy) say(d, step.hp[d] < 25 ? 'low' : 'hit', true); }
+      if (bigBy && stood(d)) say(bigBy, 'big', true);
     } else if (missed.length) { const c = missed[0]; words = []; say(Math.random() < .5 ? c : foe(c), 'miss', true); if (bubbles[0] && bubbles[0].c !== c) { bubbles = []; say(foe(c), 'dodge', true); } pretend(c); }
     else if (dodging.length) { say(dodging[0], 'dodge'); CAMPS.forEach(pretend); }
     await sleep(.15);
@@ -3779,13 +3904,12 @@ const BoomStage = (() => {
   }
   // A new match: the camera enters the street.
   function open(o) {
-    reset();
+    reset(); extra = null; // peek
     F = { left: A.rig('left'), right: A.rig('right') };
     hp = { ...o.hp }; round = 1; speed = 1; time = 0; marksOnGround = []; holes = []; crowd = { left: [], right: [] };
     built = false; phase = 'load'; trays = null; hooks = {}; stats.margin = 999;
     for (const p of pool) p.life = 0;
     cyl.you = o.you; quip = o.quip;
-    for (const k2 of Object.keys(bags)) delete bags[k2];
     Object.assign(ref, { x: 0, tx: 0, pose: 'stand', t: 0, cloth: null });
     votes = { left: null, right: null };
     seatCrowd(null);
@@ -3805,9 +3929,9 @@ const BoomStage = (() => {
     leakT = 1.2; loadLines = 0; loadT = 2.4;
     votes = { left: blank(o.votes.left), right: blank(o.votes.right) };
     seatCrowd(o.you);
-    word({ x: W / 2, y: stands().rails[1] - 6, max: .5, px: 28, text: round === 3 ? 'FINAL ROUND' : `ROUND ${round}`, sub: mood().name, slam: true, sec: 1.4 });
+    word({ x: W / 2, y: Math.max(54, stands().apex - 30), max: .5, px: 28, text: round === 3 ? 'FINAL ROUND' : `ROUND ${round}`, sub: mood().name, slam: true, sec: 1.4 });
     sound('spur', 1); sound('creak', .8);
-    sleep(1).then(() => { const c = any(CAMPS), low = CAMPS.find(x => hp[x] < 25); if (phase === 'load') say(low || c, low ? 'low' : 'start', true); });
+    sleep(1).then(() => { const c = any(CAMPS), low = CAMPS.find(x => hp[x] < 25); if (phase === 'load') (low ? say : greet)(low || c, low ? 'low' : 'start', true); });
   }
   // One envelope from each side flies to its tray. The other side's stays a secret.
   function seal(entries, you) {
@@ -3851,16 +3975,17 @@ const BoomStage = (() => {
     Object.assign(cyl, { show: 1, at: 1, pop: 1, reveal: { left: null, right: null }, clicked: [], order: o.mine });
     for (const c of CAMPS) { const f = F[c]; f.gunHeld = false; f.lean = 0; f.twist = 0; A.pose(f, 'idle', 0); f.act = null; f.cock = 0; cheer(c, 1.2); }
     talk(`Round ${round}. Fresh cylinders.`);
-    word({ x: W / 2, y: stands().rails[1] - 6, max: .7, px: 34, text: round === 3 ? 'FINAL ROUND' : `ROUND ${round}`, sub: mood().name, slam: true, sec: .9 });
+    word({ x: W / 2, y: Math.max(54, stands().apex - 30), max: .7, px: 34, text: round === 3 ? 'FINAL ROUND' : `ROUND ${round}`, sub: mood().name, slam: true, sec: .9 });
     sound('eject', 1); sound('murmur', .7);
-    const low = CAMPS.find(c => hp[c] < 25), who = low || any(CAMPS);
+    const low = CAMPS.find(c => hp[c] < 25), who = low || any(CAMPS), big = bigBy && hp[bigBy] > 0 ? bigBy : null;
     if (!calm.matches) {
       let gap = 0;
       await tween(.8, p => { cyl.at = 1 + (1 - (1 - p) * (1 - p)) * 18; if (time >= gap && p < .9) { gap = time + .06 + p * .08; sound('spin', .7); } });
     }
     cyl.at = 1; cyl.pop = 1; sound('gate', 1);
     await sleep(calm.matches ? 1 : .15);
-    say(who, low ? 'low' : 'start', true); // after the round's name has gone, so they never overlap
+    say(big || who, big ? 'big' : low ? 'low' : 'start', true); // after the round's name has gone, so they never overlap
+    bigBy = null;
     await sleep(calm.matches ? .9 : 1.05);
   }
   // Match over: every envelope opens, and each coin takes its end. The winner is the same after a knockout or on points.
@@ -3906,6 +4031,7 @@ const BoomStage = (() => {
       if (winner === 'draw') { // both breathe out
         const later = c === 'left' ? .5 : .85;
         sleep(later).then(() => { if (phase === 'final') { A.act(f, 'sigh'); sound('sigh', 1); } });
+        if (c === 'left' || hp.left <= 0) sleep(1.5).then(() => { if (phase === 'final') say(c, 'draw', true); });
       } else if (c === winner) { victory(c); sleep(1.2).then(() => { if (phase === 'final') cheer(c, .6); }); }
       else { // alive, beaten on points: one knee, sit back, white flag
         f.down = true;
@@ -3931,6 +4057,8 @@ const BoomStage = (() => {
     if (r.steps.length) cyl.at = r.steps[r.steps.length - 1].chamber;
   }
   return {
+    prop: (draw, camp, open, theirs) => { extra = draw ? { draw, camp, open, theirs } : null; }, // peek
+    unseal: text => { if (trays) { trays.open = 0; trays.text = text; sound('gate', .9); } }, // peek
     open, order, seal, fight, wait, spinUntil, rest, between, finale, standoff, playRound, ko, skip, stop, settle, sleep, gang, stats,
     crowdInfo: () => Object.fromEntries(CAMPS.map(c => [c, { votes: votes[c] && votes[c].now, figures: crowd[c].length }])),
     setSpeed: v => { speed = v; },
@@ -3938,6 +4066,7 @@ const BoomStage = (() => {
     get closing() { return !!closing; },
     get waiting() { return waiting && { rem: waiting.rem, shut: waiting.shut, open: waiting.open, watch: watchSpot() }; },
     get bubble() { return bubbles[0] || null; },
+    get bubbles() { return bubbles; },
     measure: () => {
       const st = stands(), tip = c => home(c) + F[c].dir * (40 + A.GUN_TIP) * k();
       return { W, H, size, ground, cylR, gunGap: tip('right') - tip('left'), rails: st.rails, you: CAMPS.map(c => crowd[c].filter(p => p.you).map(p => seat(c, p, st))) };
@@ -4300,11 +4429,10 @@ const BoomDrum = (() => {
 'use strict';
 (() => {
 const L = BoomLogic, C = L.CONFIG, A = BoomArt;
-// Measured in our own simulation (9,000 matches a case): a sheriff who peeks at the other posse's sealed chamber.
+// Measured in our own simulation (9,000 matches a case): a rival who sees what your gang loads and loads one before it.
 const PEEK_WINS = 73;
-/* Join high noon. EMPTY robot address: the button stays hidden and this page sends nothing at all.
-   Set the robot's address to switch it on. join.js lies next to this file and its hash is fixed here. */
-const HIGH_NOON = { robot: '', rpc: 'https://bsc-testnet-rpc.publicnode.com', engine: '0xd6DC95e444ddCC2750cAdF3e8B2Ca55e962C45a2', rules: '0x6B929286a6CeE05aBDc5f2feC71386d8452400f6', file: 'join.js', integrity: 'sha384-rte41BPfvR2yhFMLxh8b37Bor1CwdZ+eRR4P39MYsLmeky7+8DSzFbsSeO3nxZ3E', pollMs: 20000 };
+/* Join high noon. Nothing is sent before the button is pressed. With an empty robot address the button stays hidden. join.js lies next to this file and its hash is fixed here. */
+const HIGH_NOON = { robot: 'https://dudebomb-high-noon.rainhard-us.workers.dev', rpc: 'https://bsc-testnet-rpc.publicnode.com', engine: '0xd6DC95e444ddCC2750cAdF3e8B2Ca55e962C45a2', rules: '0x6B929286a6CeE05aBDc5f2feC71386d8452400f6', file: 'join.js', integrity: 'sha384-rte41BPfvR2yhFMLxh8b37Bor1CwdZ+eRR4P39MYsLmeky7+8DSzFbsSeO3nxZ3E', pollMs: 20000 };
 const $ = id => document.getElementById(id);
 const main = document.querySelector('main');
 const still = matchMedia('(prefers-reduced-motion: reduce)');
@@ -4336,6 +4464,7 @@ function el(tag, className, text) {
 }
 
 function show(state) {
+  if (state === 'start' && peekMode()) peekMode().set(null); // peek
   main.dataset.state = state;
   if (state === 'start') { endReplay(); joinLabel(); }
   if (state !== 'fight') delete main.dataset.wait;
@@ -4566,9 +4695,12 @@ let side = 'left';
 function pickSide(c) {
   side = c;
   for (const k of L.CAMPS) $(`lead${SIDE[k]}`).setAttribute('aria-pressed', String(k === c));
-  $('playHint').textContent = `Practice: you lead ${name(c)}`;
+  $('playHint').textContent = HIGH_NOON.robot ? 'Practice: now, unlimited' : `Practice: you lead ${name(c)}`;
 }
+// The peek match lives in peek.js; without that file these lines do nothing. // peek
+const peekMode = () => (typeof PeekMode === 'object' ? PeekMode : null); // peek
 function newMatch(chosen) {
+  if (peekMode()) peekMode().set(null); // peek
   $('startNote').textContent = '';
   noonPick = false;
   camp = chosen;
@@ -4587,7 +4719,7 @@ function newMatch(chosen) {
   show('pick');
   BoomStage.open({ you: camp, hp,
     // screen readers hear only the boast that opens a round and the one that closes it
-    quip: (pool, who, text, small) => { if (pool === 'start' || pool === 'wait' || pool === 'winning' || pool === 'losing') $('quip').textContent = `${who}: ${text}${small ? ` (${small})` : ''}`; } });
+    quip: (pool, who, text, small, reply) => { if (['start', 'wait', 'winning', 'losing', 'draw', 'pair'].includes(pool)) $('quip').textContent = `${who}: ${text}${small ? ` (${small})` : ''}${reply ? ` ${reply}` : ''}`; } });
   buildHp();
   lockPicks(false);
   $('moodline').className = 'sr';
@@ -4641,6 +4773,7 @@ function update() {
     b.setAttribute('aria-label', `Round ${i + 1}: ${p === null ? 'no call yet' : `your call is chamber ${p}`}.${l ? ` Your gang likes chamber ${l}.` : ''}`);
     b.replaceChildren(el('span', '', `ROUND ${i + 1}`), el('b', p === null ? 'empty' : '', p === null ? 'call?' : `CALL ${p}`), el('small', '', l ? `gang likes ${l}` : ''));
   });
+  if (peekMode() && peekMode().on) peekMode().hint(); // peek
 }
 function lockPicks(on) {
   for (const b of document.querySelectorAll('#v-pick button')) b.disabled = on;
@@ -4740,6 +4873,8 @@ $('seal').onclick = async () => {
   if (main.dataset.state !== 'pick' || picks.includes(null)) return;
   clearTimeout(moving); moving = 0;
   if (noonPick) return noonSend();
+  if (peekMode() && peekMode().on) return peekMode().roll(); // peek
+  if (peekMode()) peekMode().look(); // peek
   let nick = L.cleanName($('nick').value || 'Boss');
   if (loading[0].posse.some(f => f.name === nick)) nick = 'Boss'; // fan names are taken
   you = envelope({ camp, name: nick, chambers: [...picks] });
@@ -4832,7 +4967,7 @@ async function play(m) {
     } else {
     $('myorder').textContent = `Your gang's bullet: chamber ${loadedAt} (you called ${ordered})`;
     $('myorder').className = `myorder c${SIDE[camp]}`;
-    $('drawline').textContent = `Sealed ${short(you.fingerprint)}. One simulated draw ${short(record.drawNumber)}, round ${r.round} seed ${short(r.drawNumber)}.`;
+    $('drawline').textContent = `${you.fingerprint ? `Sealed ${short(you.fingerprint)}` : 'Not sealed'}. One simulated draw ${short(record.drawNumber)}, round ${r.round} seed ${short(r.drawNumber)}.`;
     }
     $('skip').textContent = skips || i === m.log.length - 1 ? 'Skip to result' : 'Skip round';
     if (i) await BoomStage.between({ round: r.round, hp: before, mine: loadedAt, hooks, speed: fast ? 2 : 1 });
@@ -4843,7 +4978,7 @@ async function play(m) {
       // (a real match shows it only for a player's own side)
       const side = replay ? replay.mine && replay.mine.camp : camp, t = side ? r.tally[side] : null;
       if (t) H.line(`your gang: ${t.callers} of ${t.players} called ${t.chamber} → its bullet is in ${t.chamber}`, ['resolveRound', 'const up']);
-      await BoomStage.gang({ round: r.round, start: r.start, ...(t ? { camp: side, counts: t.counts, loaded: t.chamber, called: (replay ? replay.mine : you).chambers[i], share: agreed(r, side) } : {}) });
+      await BoomStage.gang({ round: r.round, start: r.start, ...(peekMode() && peekMode().on ? { note: peekMode().seen(i) } : {}), /* peek */ ...(t ? { camp: side, counts: t.counts, loaded: t.chamber, called: (replay ? replay.mine : you).chambers[i], share: agreed(r, side) } : {}) });
     }
     if (!skipping) await BoomStage.standoff(i > 0);
     if (!skipping) await BoomStage.playRound(r);
@@ -4967,7 +5102,7 @@ function yourStory(r) {
   return `${what[0].toUpperCase()}${what.slice(1)}${taken ? `, ${taken}` : ''}.`;
 }
 
-const peekText = () => `We tested it in our simulation: a boss who can peek at the other side's sealed calls wins about ${PEEK_WINS}% of duels. That is why chambers stay sealed.`;
+const peekText = () => `We tested it in our simulation: a rival who sees what your gang loads wins about ${PEEK_WINS}% of matches. That is why calls stay sealed.`;
 
 // One block for every round; a round that was never played shows that its bullets were not used.
 function story(m) {
@@ -4984,6 +5119,7 @@ function story(m) {
 
 /* ---------- result ---------- */
 function finish(m) {
+  if (peekMode() && peekMode().on) return peekMode().finish(m); // peek
   result = m;
   if (record) record.claimed = m;
   const draw = m.winner === 'draw';
@@ -5015,6 +5151,7 @@ function finish(m) {
   $('proof').hidden = $('proofmore').hidden = true;
   howItWasDecided(null);
   $('how').hidden = false;
+  if (peekMode()) peekMode().offer(); // peek
   show('result');
   $('arena').setAttribute('aria-label', draw ? 'A tie' : `${name(m.winner)} blows the smoke off the gun, ${name(L.other(m.winner))} lost`);
   $('say').textContent = `${title} ${mine}`;
@@ -5096,7 +5233,10 @@ $('cheat').onclick = () => {
     el('p', '', 'The fingerprints are different, so the change is rejected. The real result stays.'));
 };
 
-$('again').onclick = () => { show('start'); focus(document.querySelector('#v-start h1')); };
+$('again').onclick = () => {
+  if (peekMode() && peekMode().on) { newMatch(camp); return peekMode().set('after'); } // peek: now seal it
+  show('start'); focus(document.querySelector('#v-start h1'));
+};
 $('leadL').onclick = () => pickSide('left');
 $('leadR').onclick = () => pickSide('right');
 $('play').onclick = () => newMatch(side);
@@ -5112,10 +5252,26 @@ try { seat = JSON.parse(localStorage.getItem(SEAT)); } catch (err) { seat = null
 const clockText = unix => new Date(unix * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 const announce = text => { $('quip').textContent = text; };
 
+// How many live duels the robot has left today, from its last status answer. Nothing is shown without it.
+let duels = null;
+function countOf(st) {
+  const left = st.matchesLeft, per = st.matchesPerDay;
+  // a robot that is off or out of money also says 0: that is not "used up", so no number then
+  duels = (st.open || /used up/i.test(st.reason)) && Number.isInteger(left) && left >= 0 && Number.isInteger(per) && per > 0
+    ? { left, per, ends: st.dayEnds > st.now ? st.dayEnds : (Math.floor(st.now / 86400) + 1) * 86400 } : null;
+}
+const today = () => (duels && Date.now() / 1000 < duels.ends ? duels : null);
+const countText = () => `${duels.left} of ${duels.per} high noon duels left today`;
+const usedUp = now => {
+  const min = Math.max(1, Math.ceil((duels.ends - now) / 60)), h = Math.floor(min / 60);
+  return `Today\u2019s ${duels.per} duels are used up. New ones at 00:00 UTC (in ${h ? `${h} h ` : ''}${min % 60} min). Practice never runs out.`;
+};
+// a look after a match, so the number on the start button has counted down
+const recount = () => loadJoin().then(lib => lib.status()).then(st => { countOf(st); if (main.dataset.state === 'start') joinLabel(); }).catch(() => {});
 function joinLabel() {
   const done = seat && (seat.record || seat.ended);
   $('join').firstChild.textContent = !seat ? 'Join high noon' : done ? 'Your high noon is over' : 'Your high noon seat';
-  $('joinHint').textContent = !seat ? 'A live match on BNB testnet' : seat.record ? 'Watch how it went' : seat.ended ? 'See what happened' : `High noon at ${clockText(seat.slot)}`;
+  $('joinHint').textContent = !seat ? `Real draw on BNB testnet, 7 to 12 min, no wallet${today() ? `. ${duels.left} of ${duels.per} left today` : ''}` : seat.record ? 'Watch how it went' : seat.ended ? 'See what happened' : `High noon at ${clockText(seat.slot)}`;
 }
 function loadJoin() {
   return noonLib || (noonLib = new Promise((ok, bad) => {
@@ -5139,6 +5295,8 @@ function ask(title, lines, buttons) {
   if (!$('noon').open) $('noon').showModal();
 }
 const sorry = err => ask('Not this time', [String(err && err.message || err).slice(0, 200)], [['Close', null, true]]);
+// high noon is not to be had: one line, and the other two ways in right there
+const noonDown = (line, extra = []) => ask('High noon', [line], [['Play now', () => newMatch(side), true], ['Watch a real duel', () => $('watch').onclick()], ...extra, ['Close', null]]);
 
 async function joinPress() {
   if (noonBusy) return;
@@ -5151,22 +5309,27 @@ async function joinPress() {
     const lib = await loadJoin();
     if (seat) { showSeat(); poll(); return; }
     const st = await lib.status();
+    countOf(st);
     // only a match whose seals are already open can be watched
     const recent = (await lib.recent().catch(() => ({ matches: [] }))).matches.find(m => lib.drandTime(m.slot) <= st.now);
     const extra = recent ? [['Watch the last high noon', () => watchLast(recent)]] : [];
-    if (!st.open) return ask('No new high noon now', [st.reason || 'The robot is not taking seats.'], [...extra, ['Close', null, true]]);
+    if (today() && duels.left === 0) return ask('Join high noon', [usedUp(st.now)], [['Practice', () => newMatch(side), true], ...extra, ['Close', null]]);
+    if (!st.open) return noonDown(st.reason || 'The robot is not taking seats.', extra);
     const slot = lib.firstSlot(st.now), minutes = Math.max(1, Math.round((slot + lib.waitAfter - st.now) / 60));
     const when = el('p', 'big', `High noon at ${clockText(slot)}. Result in about ${minutes} minutes.`);
     // where the fans already stand, if the match is open; otherwise they will stand across from you
     const open = await lib.match(slot).catch(() => ({}));
     const fanSide = open.fanSide ?? (side === 'left' ? 1 : 0);
     ask('Join high noon', [when,
+      ...(today() ? [countText()] : []),
+      ...(st.reservedForNew ? ['The last duels of today are kept for people who have played fewer than 2 today.'] : []),
       `You lead ${name(side)}. 3 simulated fans play too, across from the first visitor in.`,
-      'If that is you, your browser makes and seals the fans\u2019 picks, so this browser knows them.',
+      'If that is you, your browser makes and seals the fans\u2019 calls, so this browser knows them.',
       'No wallet, no money. Test network. The robot sees your side and your internet address, never your chambers before high noon.',
+      ...(peekMode() ? ['No unsealed version here: your calls are locked before the robot can read them.'] : []), // peek
       'While you wait you can watch a real duel or practice. Your seat stays.'],
     [['Make my calls', () => { noonSlot = slot; noonLoad(L.CAMPS[fanSide]); }, true], ...extra, ['Not now', null]]);
-  } catch (err) { sorry(err); } finally { noonBusy = false; joinLabel(); }
+  } catch (err) { noonDown(err.status ? String(err.message).slice(0, 200) : 'High noon cannot be reached right now.'); } finally { noonBusy = false; joinLabel(); }
 }
 
 const noonSide = (c, fans) => (c === fans ? '3 simulated fans' : c === camp ? '' : 'visitors');
@@ -5227,6 +5390,7 @@ async function noonSend() {
     showSeat();
     announce(`High noon at ${clockText(slot)}.`);
     poll();
+    recount();
   } catch (err) {
     show('start');
     sorry(new Error(`${err.message} You have no seat in this match.`));
@@ -5325,6 +5489,164 @@ if (HIGH_NOON.robot) {
   joinLabel();
   document.querySelector('#v-start .sub').textContent = 'Practice gangs are simulated fans made by this page. 3 rounds, 100 HP each. No wallet. Nothing is sent unless you press Join high noon.';
 }
+
+/* The peek match ("What if they could see?"): practice only. A rival who sees what your gang loads and loads one
+   chamber before it. Same rules, same odds, same draw as every match; nothing is sealed and nothing is rigged.
+   To remove: delete this file and the lines marked "peek" in app.js and stage.js. */
+/* rival-start */
+// mine: every envelope of your side. Returns the rival's picks, a list per round, and what was read and loaded.
+function peekRival(L, rand, foe, mine) {
+  const camp = L.other(foe), rounds = [], saw = [];
+  for (let r = 1; r <= L.CONFIG.rounds; r++) {
+    const seen = L.tally(mine, L.CONFIG, r)[camp].chamber;
+    const order = { chamber: (seen + L.CONFIG.chambers - 2) % L.CONFIG.chambers + 1 }; // one before; 1 wraps to 6
+    rounds.push([...L.follow(rand, L.leanings(rand, foe), order), { camp: foe, name: 'Rival boss', ...order }]);
+    saw.push(seen);
+  }
+  const entries = L.enlist(rounds);
+  return { entries, saw, loads: saw.map((n, i) => L.tally(entries, L.CONFIG, i + 1)[foe].chamber) };
+}
+/* rival-end */
+
+// The screens of that match. It borrows the page's own steps (app.js) and draws its one extra figure.
+var PeekMode = (() => { // var: app.js may ask for it before this line has run
+  let kind = null, round = 0, caught = null, since = 0, mine = null, stamp = null, offer = null;
+  // one of their gang, behind your fighter, holding a card sharp's mirror up over your shoulder
+  function spy(o) {
+    const { g, size, ground, F, home, time, camp, A } = o, foe = BoomLogic.other(camp), dir = F[camp].dir;
+    const age = o.still ? 9 : (performance.now() - since) / 1000, come = Math.min(1, age / .8), out = kind === 'after' ? Math.max(0, age - 2.4) : 0;
+    if (out > 1) return;
+    const x = Math.max(size * .27, Math.min(o.W - size * .27, home(camp) - dir * size * (.46 + (1 - come) * .7 + out))), h = size * .56, bob = o.still ? 0 : Math.sin(time * 2.4) * size * .008;
+    const y = ground - size * .03;
+    g.save();
+    g.globalAlpha = 1 - out;
+    A.path(g, [x - h * .14, y, x - h * .08, y - h * .34, x + h * .14, y], A.DARK, h * .09);
+    g.translate(0, bob);
+    A.path(g, [x, y - h * .32, x, y - h * .66], A.DARK, h * .16);
+    if (!sprite || sprite.camp !== foe) { sprite = A.spectator(foe, 160, 2); sprite.camp = foe; }
+    g.drawImage(sprite, x - h * .42, y - h * 1.16, h * .84, h * .84);
+    // the arm goes up and in, and the mirror looks down over your shoulder
+    const mx = x + dir * size * .19, my = ground - size * 1.04 + bob;
+    A.path(g, [x, y - h * .56, x + dir * size * .08, y - h * .86, mx - dir * size * .03, my + size * .08], A.DARK, h * .07);
+    const r = Math.max(15, size * .12);
+    A.oval(g, mx, my, r, r, '#d6ecf5', '#c9962e', Math.max(3, r * .18));
+    A.path(g, [mx - r * .5, my - r * .15, mx - r * .15, my - r * .5], '#fff', r * .14);
+    if (caught !== null) { g.fillStyle = A.DARK; g.font = `950 ${Math.round(r * 1.2)}px system-ui,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(caught), mx, my + r * .08); }
+    g.restore();
+  }
+  let sprite = null;
+  function build() {
+    if (stamp) return;
+    document.head.append(el('style', '', `#unsealed{position:absolute;left:50%;bottom:4px;transform:translateX(-50%) rotate(-3deg);margin:0;white-space:nowrap;pointer-events:none;font:950 12px/1 system-ui,sans-serif;letter-spacing:.08em;color:#ffb19c;border:2px solid currentColor;border-radius:6px;padding:3px 8px;background:#1d1210d9}
+#unsealed[hidden],#whatif[hidden]{display:none}.three:has(#whatif:not([hidden])){grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.three:has(#whatif:not([hidden])) button{font-size:.76rem;padding-inline:2px}
+main[data-peek] :is(#howjump,#how,#check,#cheat,#peek1,#resultmore>details){display:none}main[data-peek] .three{grid-template-columns:1fr}main[data-peek] #summary{order:1}main[data-replay] #whatif{display:none}`));
+    stamp = el('p', '', 'NOT SEALED');
+    stamp.id = 'unsealed';
+    $('stage').append(stamp);
+    offer = el('button', '', 'What if they could see?');
+    offer.type = 'button'; offer.id = 'whatif'; offer.hidden = true;
+    offer.onclick = () => { newMatch(camp); set('peek'); };
+    $('again').parentNode.append(offer);
+  }
+  // null: an ordinary match. 'peek': this match. 'after': the sealed match right after it.
+  function set(next) {
+    build();
+    kind = next; round = 0; caught = null; mine = null; since = performance.now();
+    stamp.hidden = kind !== 'peek';
+    offer.hidden = true;
+    $('again').classList.toggle('primary', next === 'peek');
+    if (kind === 'peek') main.dataset.peek = 'on'; else delete main.dataset.peek;
+    $('again').textContent = kind === 'peek' ? 'Now seal it' : 'Play again';
+    BoomStage.prop(kind === 'peek' ? spy : null, camp, kind === 'peek', () => mine && mine.loads[round]);
+    if (kind === 'peek') {
+      update();
+      $('say').textContent = 'Not sealed. One of their gang is behind you with a mirror. They see what your gang loads. Call a chamber for round 1.';
+    }
+  }
+  // the words under the cylinder
+  function hint() {
+    $('leans').textContent = 'Their mirror sees what your gang loads.';
+    if (!picks.includes(null)) $('sealHint').textContent = 'They will see it';
+  }
+  // the normal match afterwards: the mirror gets one look, and finds nothing
+  function look() {
+    if (kind !== 'after') return;
+    since = performance.now(); caught = '?';
+    BoomStage.prop(spy, camp, false);
+    H.line('their mirror: ? (your envelopes are sealed)', undefined, 'big');
+  }
+  async function roll() {
+    if (main.dataset.state !== 'pick' || picks.includes(null)) return;
+    clearTimeout(moving); moving = 0;
+    const foe = L.other(camp);
+    you = { camp, name: 'You', chambers: [...picks] };
+    const gang = [...L.enlist(loading.map((r, i) => L.follow(rand, r.posse, { chamber: picks[i] }))), you];
+    // fixed here, before any random number: nothing is drawn again or nudged afterwards
+    mine = peekRival(L, rand, foe, gang);
+    const entries = [...mine.entries, ...gang];
+    skipping = false; skips = 0;
+    if (cur !== 0) cylinder(0);
+    const box = $('drum').getBoundingClientRect();
+    show('sealed');
+    lockPicks(true);
+    BoomDrum.seal();
+    $('moodline').className = 'sr';
+    $('moodline').textContent = 'Not sealed. They can see.';
+    $('say').textContent = `Not sealed. They saw chamber ${mine.saw[0]} and loaded ${mine.loads[0]}.`;
+    focus($('moodline'));
+    $('loadState').textContent = `Not sealed. They saw chambers ${mine.saw.join(', ')}.`;
+    steps(2);
+    $('sealHint').textContent = 'They can see';
+    H.line('NOT SEALED: no fingerprints in this match', undefined, 'big');
+    mine.saw.forEach((n, i) => { H.line(`rival reads: round ${i + 1} = ${n}`); H.line(`rival loads: ${mine.loads[i]} (one before)`, undefined, 'big'); });
+    await BoomStage.seal(entries, { ...you, chamber: picks[0] });
+    BoomStage.unseal({ [camp]: mine.saw.join(' '), [foe]: mine.loads.join(' ') });
+    caught = mine.saw[0];
+    await BoomStage.sleep(2.2);
+    const rolling = BoomStage.spinUntil(Promise.resolve().then(() => randomHex(32)), { x: box.left + box.width / 2, y: box.top + box.height / 2, R: box.width / 2, turn: picks[0] - 1 });
+    $('drum').style.visibility = 'hidden';
+    const drawNumber = await rolling;
+    record = { match, drawNumber, entries };
+    H.step('DRAW');
+    H.line('random number: made in this browser (practice)', ['roundSeed', 'return']);
+    H.line(` ${H.short(drawNumber)} made after they loaded`);
+    play(L.resolveMatch(record));
+  }
+  // before each round: what was read and what was loaded
+  function seen(i) {
+    round = i;
+    caught = mine.saw[i];
+    return `They saw chamber ${mine.saw[i]} and loaded ${mine.loads[i]}.`;
+  }
+  function finish(m) {
+    result = m;
+    const draw = m.winner === 'draw', won = m.winner === camp;
+    const title = draw ? (m.reason === 'double-ko' ? 'Both coins went down.' : 'A perfect tie.') : `${name(m.winner)} survives!`;
+    const verdict = won ? 'You won, but luck saved you: they saw everything and still lost this one.' : draw ? 'A draw: they saw everything and still could not finish it.' : 'They saw what your gang loaded, and beat you.';
+    $('winTitle').textContent = title;
+    H.flush();
+    H.line(`verdict: ${draw ? 'draw' : `${name(m.winner)} wins`}, HP ${m.hp.left} to ${m.hp.right}. Nothing was sealed.`, undefined, 'big');
+    const lines = m.log.map((r, i) => el('span', 'r', `R${i + 1}: they saw ${mine.saw[i]}, loaded ${mine.loads[i]}.`));
+    $('summary').replaceChildren(el('span', 'r', verdict), ...lines,
+      el('span', 'r why', `In 9,000 simulated matches a rival who sees this wins ${PEEK_WINS}%. Sealed: 50%. Firing one chamber earlier counts double.`));
+    $('summary').hidden = false;
+    $('story').replaceChildren(...story(m));
+    $('proof').hidden = $('proofmore').hidden = true;
+    show('result');
+    $('arena').setAttribute('aria-label', draw ? 'A tie' : `${name(m.winner)} blows the smoke off the gun, ${name(L.other(m.winner))} lost`);
+    $('say').textContent = `${title} ${verdict}`;
+    const text = {};
+    for (const c of L.CAMPS) text[c] = m.log.map(r => r.bullet[c].chamber).join(' ');
+    BoomStage.finale(m.winner, text);
+    focus($('winTitle'));
+  }
+  return {
+    set, roll, seen, finish, hint, look,
+    // an ordinary practice result may offer the peek match
+    offer: () => { build(); offer.hidden = false; },
+    get on() { return kind === 'peek'; },
+  };
+})();
 
 A.recolor();
 refresh();

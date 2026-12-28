@@ -11,7 +11,7 @@ The DUDEBOMB draw engine lets a crowd make a secret choice together and get a re
 3. **Decide.** That number settles everything, step by step: when, what, how big, exactly how much.
 4. **Check.** Anyone can redo the whole draw and catch a cheat.
 
-Meme coin communities plan and vote in the open, so a rival can read the plan and act first. In this demo, a rival boss who sees the other side's sealed pick wins 73% of matches instead of 50%. That gap is what sealing protects. The same four steps fit fan votes, raffles without entry fees, and drop rates in small games.
+Meme coin communities plan and vote in the open, so a rival can read the plan and act first. In this demo, a rival who sees what the other gang loads wins 73% of matches instead of 50%. That gap is what sealing protects. The same four steps fit fan votes, raffles without entry fees, and drop rates in small games.
 
 The demo is a western revolver duel between two coin symbols, for example DUDEBOMB against BITCOIN. **[Play it here](https://rainhardus-cmd.github.io/one-bullet-one-meme/)** or open `index.html`: one file, no network, no wallet. Built for the BNB Privacy Hackathon, Four.meme track "Private Moves, Public Memes".
 
@@ -32,7 +32,7 @@ The demo is a western revolver duel between two coin symbols, for example DUDEBO
 - 100 HP each, up to 3 rounds. You are the boss of one gang of outlaws.
 - Before the match you call a chamber (one of six) for each of the three rounds. A call is one vote, not the loading itself. Keep your calls secret. You see your gang's favourite chamber for every round, and you can change any call until you seal.
 - One seal for the whole match. There is no way back: the three rounds then play straight through. A knockout ends the match and the later bullets stay unused.
-- In each round a gang loads its most-picked chamber for that round (tie: the lower number). About 2 in 3 fans follow the boss; the rest choose alone. Both sides, all three rounds, are decided before sealing.
+- In each round a gang loads its most-called chamber for that round (tie: the lower number). About 2 in 3 fans follow the boss; the rest choose alone. Both sides, all three rounds, are decided before sealing.
 - One spin turns both guns the same way. They pull together, chamber by chamber.
 - When your bullet comes up: fire (two in three) or dodge (one in three). A shot hits unless the target is dodging on that very pull.
 - Being hit does not cost you your turn. A round ends when both bullets have come up, or someone is at 0 HP. At most one shot per side per round.
@@ -44,7 +44,7 @@ The demo is a western revolver duel between two coin symbols, for example DUDEBO
 - Power tiers, each a whole number with both ends included: Pop 20-30 (45%), Bang 31-45 (30%), Boom 46-65 (20%), Big Boom 66-80 (4%), JACKPOT 90-100 (1%). A higher tier starts one above the tier below; the jackpot starts at 90.
 - Damage = power x (50% + 100% x share), share = the percentage of the gang on the chamber (callers / players, no other constant), x2 one pull early, rounded down once. At most 90; only the jackpot may reach 100.
 - A real dodge avoids any power, the jackpot included. Because a side only dodges when its own bullet comes up, this happens only when both bullets are on the same pull.
-- The demo enemy boss picks evenly and never sees your choice. Each round the fans on their own have a random favourite chamber.
+- The demo enemy boss calls evenly and never sees yours. Each round the fans on their own have a random favourite chamber.
 - Each player has one sealed envelope holding the chambers for all three rounds (logic version `one-bullet-one-meme:2`).
 - Numbers are in `CONFIG` inside `<script id="logic">`.
 
@@ -57,10 +57,10 @@ The demo is a western revolver duel between two coin symbols, for example DUDEBO
 | Exactly | A size inside the tier | A number inside the tier |
 | Limit | At most one draw order a day | One sealed envelope a match |
 
-The vault is separate, earlier work and its code is not part of this entry. It has no secret picks; sealing is new here. Damage numbers belong to the game.
+The vault is separate, earlier work and its code is not part of this entry. It has no secret calls; sealing is new here. Damage numbers belong to the game.
 
 ## Tests
-`node tests/checks.cjs` runs 48 logic checks. They cover the spin, outcomes and tier frequencies, hit and dodge rules, quick draw, caps, KO, the per-round seeds, replay and tampering, the waiting scene's time rules, and that recorded matches replay to their on-chain results. Browser runs cover several screen sizes, uploads, long names, a sandboxed frame, keyboard only, reduced motion, and that the other side's later picks change nothing on screen or in the page text during round 1.
+`node tests/checks.cjs` runs 52 logic checks. They cover the spin, outcomes and tier frequencies, hit and dodge rules, quick draw, caps, KO, the per-round seeds, replay and tampering, the waiting scene's time rules, and that recorded matches replay to their on-chain results. Browser runs cover several screen sizes, uploads, long names, a sandboxed frame, keyboard only, reduced motion, and that the other side's later picks change nothing on screen or in the page text during round 1.
 
 ## Any symbol
 A fighter is a round symbol with shared limbs, gun, hat and effects. Pick a built-in (DUDEBOMB, BITCOIN, SOCK, CACTUS, BURNT TOAST) or use an image and a name of up to 12 letters. The image is cropped to a circle in your browser and never uploaded. The Bitcoin symbol is drawn here in SVG; the design is widely described as public domain. Made by DUDEBOMB, not affiliated with any other coin.
@@ -69,20 +69,22 @@ A fighter is a round symbol with shared limbs, gun, hat and effects. Pick a buil
 From loading to the result the street stays on screen: tap your call for each of the three rounds (or drag the cylinder round, or flick it and let it stop; turning never makes a call and never changes a chamber number), "Let's roll!", then the rounds play themselves. Before each round a short scene shows the gang's calls landing on the chambers, the bullet going to the most-called one, and the cylinder spinning with the bullet staying in its own chamber. Then: standoff, pulls, a short beat, the next round. A small town marshal starts each round. "Skip" jumps to the next round, a second one to the result. The winner blows the smoke off the gun; a knocked-out coin gets a tombstone and a ghost; a coin that loses on points kneels with a white flag; after a draw both sigh. A hit is stamped with the share of the gang that called the chamber ("COMMUNITY CALL!!" at 80% or more, "COMMUNITY CALL!" from 60%, "HIT" below). The stamps are display only: the damage rule is the one above. Gun handling and breath sounds are short CC0 recordings inside the page (see [`SOUNDS.md`](SOUNDS.md); `sounds.html` is a listening page to compare cuts); the rest is made in the browser.
 
 ## Under the hood
-A strip under the scene (a side panel on a wide screen) prints what is happening at that moment: fingerprints as picks are sealed, the random number, then each hash, the value it gives and what it decides, and the check of every envelope. Four labels show the step: SEAL, DRAW, DECIDE, CHECK. Beside it is the code that is running, taken from the page's own functions as text; in a real match the matching Solidity lines of the engine and the duel rules are shown where there is one (copied from the source when the page is built). The other side's chamber is not printed before its bullet comes up.
+A strip under the scene (a side panel on a wide screen) prints what is happening at that moment: fingerprints as calls are sealed, the random number, then each hash, the value it gives and what it decides, and the check of every envelope. Four labels show the step: SEAL, DRAW, DECIDE, CHECK. Beside it is the code that is running, taken from the page's own functions as text; in a real match the matching Solidity lines of the engine and the duel rules are shown where there is one (copied from the source when the page is built). The other side's chamber is not printed before its bullet comes up.
 
 **Sound.** Three recorded cuts of each mechanical and breath sound and three shots, picked at random and never the same twice in a row; a harder hit gives a bigger shot. All of it is inside the page; credits in [SOUNDS.md](SOUNDS.md), and `sounds.html` plays each one.
 
-**Watch a real duel.** The start page has two buttons: "Play now" (practice) and "Watch a real duel", a replay of real match 1 on BNB testnet (28 Dec 2026, Chainlink VRF, picks by 12 simulated fans). The page holds the recorded seeds, picks and results, runs them through the same rules and shows the duel. It plays only if every round comes out as recorded. While it plays, the lit steps link to the transactions. After it: the four steps, the transaction links and a link to check the match in the browser. The page itself sends nothing. To add a later match, add one record to `<script id="records">` (same fields: seeds, picks, results, transactions).
+**What if they could see?** A practice match without sealing, offered by one button on a practice result (not in a replay or a live match). One of the rival gang looks over your shoulder with a mirror: the rival boss sees what your gang loads and loads one chamber earlier. Same rules, odds and draw, and the rival's chamber is fixed before the random number. The screen says NOT SEALED, the envelopes are open and nothing is fingerprinted. In 9,000 simulated matches of exactly this mode per case, the rival won 72% to 74% (about 73%; about 52% without the quick-draw double). "Now seal it" then plays an ordinary sealed match.
 
-**Join high noon (switched off).** A live match on the testnet engine through a small robot, see [`../high-noon/`](../high-noon/README.md). The button stays hidden and the page sends nothing while the robot address in `index.html` is empty, as it is now. `join.js` lies next to the page and is loaded only after the button is pressed.
+**Watch a real duel.** The start page has three ways in: "Play now" (practice: now, unlimited), "Join high noon" (below) and "Watch a real duel", a replay of real match 1 on BNB testnet (28 Dec 2026, Chainlink VRF, calls by 12 simulated fans). The page holds the recorded seeds, picks and results, runs them through the same rules and shows the duel. It plays only if every round comes out as recorded. While it plays, the lit steps link to the transactions. After it: the four steps, the transaction links and a link to check the match in the browser. The page itself sends nothing. To add a later match, add one record to `<script id="records">` (same fields: seeds, picks, results, transactions).
+
+**Join high noon.** A live match with a real draw on BNB testnet, run by a small robot. Its source is not in this repository yet. No wallet, no money; 7 to 12 minutes from joining to the result. You seal your calls in the browser; the robot cannot read them before high noon. 3 simulated fans play across from the first visitor. The robot's address is fixed in `index.html`, it answers only the published site, and the page sends nothing until the button is pressed (`join.js`, next to the page, is loaded then). 100 duels a day, the last of them kept for people who opened fewer than 2 that day; the start button and the join screen show how many are left, as the robot's status says. When they are used up, or the robot is off, out of test money or cannot be reached, the page says so in one line, and practice and the recorded duel work as always.
 
 **Waiting for the seals.** A real match waits about four minutes for the sealed envelopes to open. Practice has no wait. Add `?wait=240` to the address to see the waiting scene: a pocket watch counts down between the fighters (`?late=20` also makes the result arrive after the target). It reads the clock, so it is right after a background tab. A real version passes the target time and a ready check to the same scene.
 
 The crowd shows votes, not power: one figure per vote up to about a dozen, then slowly more, at most 40 a side, with the exact number on a counter. Fans arrive while you load; only the count is shown until the envelopes open.
 
 ## Sealing and privacy
-- Each player's three choices are sealed together with SHA-256 and a random 32-byte secret; the random number is made after sealing.
+- Each player's three calls are sealed together with SHA-256 and a random 32-byte secret; the random number is made after sealing.
 - "Check it yourself" needs every envelope on the fingerprint list opened, checks each one, makes the round seeds again from the draw and replays all rounds. "Try to cheat" is caught.
 - The other side cannot see your chamber on screen. Your own followers hear it: in a real version a spy among them could leak it.
 - The check does not prove who the voters were, that nobody was added, or that the list was fixed before the number. A real version must publish the list on chain first.
