@@ -55,3 +55,9 @@ jobs:
         working-directory: engine
       - run: npm test
         working-directory: openfour
+      - name: The published trial page is this code
+        working-directory: openfour
+        run: |
+          npm run build:trial
+          cmp trial/dist/trial.html ../royalty/index.html
+          cmp trial/dist/trial.js ../royalty/trial.js

@@ -6,6 +6,8 @@
   "type": "module",
   "scripts": {
     "test": "forge test && node --test test/open.test.js",
-    "test:fork": "node scripts/fork-run.js"
+    "test:fork": "node scripts/fork-run.js",
+    "build:trial": "forge build && forge build --root trial && node trial/build.js",
+    "test:trial": "npm run build:trial && node --test trial/test/page.test.js && node --test trial/test/recovery.test.js && node --test trial/test/missed.test.js"
   }
 }

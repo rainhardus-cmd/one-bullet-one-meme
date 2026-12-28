@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Try SealedRoyalty on testnet</title>
+<meta name="description" content="One sealed vote on a royalty pot, on BNB testnet, with your own wallet.">
+<style>
+  :root { color-scheme: dark; --bg: #17110d; --card: #241b14; --line: #4a3828; --text: #f7ecdd; --muted: #c5b19a; --hot: #ffb23e; --ok: #9be27a; --bad: #ff8a73 }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.5 system-ui, sans-serif; overflow-wrap: anywhere }
+  main { width: min(680px, 100% - 32px); margin: auto; padding: 28px 0 60px }
+  h1 { font-size: clamp(1.8rem, 7vw, 2.6rem); line-height: 1.08; margin: 0 0 10px; text-wrap: balance }
+  p { margin: 0 0 12px } a { color: var(--hot) }
+  .muted, small { color: var(--muted) }
+  ol { list-style: none; margin: 22px 0; padding: 0; display: grid; gap: 10px }
+  li { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px }
+  li h2 { font-size: 1.05rem; margin: 3px 0 2px } li p { margin: 0; font-size: .93rem; color: var(--muted) }
+  .n { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: #3a2c20; color: var(--muted) }
+  li.now { border-color: var(--hot) } li.now .n { background: var(--hot); color: #2a1700 }
+  li.done .n { background: var(--ok); color: #10260a }
+  button { display: none; margin-top: 10px; min-height: 48px; padding: 0 22px; border: 0; border-radius: 10px; background: var(--hot); color: #2a1700; font: 800 1rem system-ui, sans-serif; cursor: pointer }
+  li.now button { display: block } button:disabled { opacity: .45; cursor: default }
+  button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
+  #message { min-height: 1.5em; font-weight: 650 } #message.bad { color: var(--bad) }
+  #result { display: none; background: var(--card); border: 1px solid var(--ok); border-radius: 14px; padding: 16px } #result.bad { border-color: var(--bad) }
+  #result h2 { margin: 0 0 6px } table { border-collapse: collapse; width: 100%; font-size: .93rem } td, th { text-align: left; padding: 5px 8px 5px 0; border-top: 1px solid var(--line); vertical-align: top }
+  input { width: 100%; margin-top: 8px; min-height: 40px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 0 10px; font: 13px ui-monospace, monospace }
+  .box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 14px 0 } .box[hidden] { display: none }
+  textarea { width: 100%; min-height: 110px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); border-radius: 8px; font: 12px/1.4 ui-monospace, monospace; padding: 8px }
+  .quiet:not([hidden]) { display: inline-block; min-height: 40px; background: none; color: var(--muted); border: 1px solid var(--line); font-weight: 600 }
+</style>
+<main>
+  <h1>One sealed vote, on a public test chain.</h1>
+  <p>You lock some tokens, vote on a small pot with a sealed envelope, and after a set time anyone can open it and settle. If it is opened in time and the payment succeeds, the pot goes to the community address: yours, or a second one you type in step 2.</p>
+  <p class="box"><strong>What is real and what is not.</strong> The token is a <strong>stand-in made for this trial</strong>, with no value. <strong>OpenFour is not part of this public run</strong>; its real contracts were used only on a local copy of the chain. The SealedRoyalty code is the code in the repository, and the draw engine is the one already on BNB testnet.</p>
+  <p>It uses free test BNB only: have about 0.03 tBNB. The page works on testnet only.</p>
+  <p class="muted"><strong>Time: about an hour and a half, mostly waiting.</strong> Vote within 10 minutes after step 3. Come back 25 minutes after step 3 to open (you then have an hour), and 85 minutes after it to settle. You can close the page in between.</p>
+  <p id="message" role="status" aria-live="polite">Loading...</p>
+  <section id="times" class="box" hidden></section>
+  <ol id="steps"></ol>
+  <section id="result" aria-live="polite"></section>
+  <p><button class="quiet" id="again" hidden>Start over with a new trial</button></p>
+  <details><summary class="muted">Record of this trial</summary><textarea id="record" readonly aria-label="Record of this trial"></textarea><p><a id="download" download="sealed-royalty-trial.json" hidden>Download the record</a></p></details>
+</main>
+<script type="module" src="./trial.js"></script>
+</html>

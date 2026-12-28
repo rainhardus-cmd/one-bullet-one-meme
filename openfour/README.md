@@ -125,6 +125,12 @@ That is 50 + 17 = 67 transactions and 2 message signatures, one more for a buy-b
 
 To open the votes, `scripts/open.js` has `openAll(royalty, round, drandSignature)`.
 
+## Trial on the public testnet
+
+[`trial/`](trial/) is a click-through page for one round with one wallet. It uses the same vault code and
+the live engine, with a stand-in token: OpenFour is not part of that run. It has not been run on the
+public testnet yet.
+
 ## Not tested
 
 - four.meme's create page reading `moduleEncodeSchema`.
