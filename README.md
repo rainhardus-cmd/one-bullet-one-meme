@@ -23,10 +23,11 @@ The demo is a western revolver duel between two coin symbols, for example DUDEBO
 | What it hides, and what it does not | [`engine/THREAT-MODEL.md`](engine/THREAT-MODEL.md) | |
 | The demo duel | `index.html` | Playable. Its random number and fans are still simulated in the browser; it is not connected to the engine yet |
 
-## Rules: one bullet, high noon
+## Rules: one bullet a round, high noon
 - 100 HP each, up to 3 rounds. You are the sheriff of one posse.
-- You make one choice: which of the six chambers gets the bullet. Keep it secret.
-- Your posse loads its most-picked chamber (tie: the lower number). About 2 in 3 fans follow the sheriff; the rest choose alone. Both sides are decided before sealing.
+- Before the match you load all three rounds: one bullet in one of six chambers for each. Keep them secret. You see your posse's lean for every round, and you can change any round until you seal.
+- One seal for the whole match. There is no way back: the three rounds then play straight through. A knockout ends the match and the later bullets stay unused.
+- In each round a posse loads its most-picked chamber for that round (tie: the lower number). About 2 in 3 fans follow the sheriff; the rest choose alone. Both sides, all three rounds, are decided before sealing.
 - One spin turns both guns the same way. They pull together, chamber by chamber.
 - When your bullet comes up: fire (two in three) or dodge (one in three). A shot hits unless the target is dodging on that very pull.
 - Being hit does not cost you your turn. A round ends when both bullets have come up, or someone is at 0 HP. At most one shot per side per round.
@@ -34,11 +35,12 @@ The demo is a western revolver duel between two coin symbols, for example DUDEBO
 - After 3 rounds higher HP wins. HP 0 ends the duel.
 
 ## Mechanism and numbers
-- After sealing, one 32-byte random number is made. Separate tagged SHA-256 hashes of it give the spin (1 to 6, shared) and, for each side, fire or dodge, the power tier and the power. Words that would favour low numbers are thrown away, so there is no modulo bias.
+- After sealing, one 32-byte random number is made for the match. This demo makes a separate seed for each round from it (`roundSeed`: SHA-256 of the number and the round). The draw engine gives each round its own seed; `resolveMatch` takes those as `seeds` and the rules stay the same. Separate tagged SHA-256 hashes of a round's seed give the spin (1 to 6, shared) and, for each side, fire or dodge, the power tier and the power. Words that would favour low numbers are thrown away, so there is no modulo bias.
 - Power tiers, each a whole number with both ends included: Pop 20-30 (45%), Bang 31-45 (30%), Boom 46-65 (20%), Big Boom 66-80 (4%), JACKPOT 90-100 (1%). A higher tier starts one above the tier below; the jackpot starts at 90.
 - Damage = power x (50% + 100% x share), share = the percentage of the posse on the chamber (callers / players, no other constant), x2 one pull early, rounded down once. At most 90; only the jackpot may reach 100.
 - A real dodge avoids any power, the jackpot included. Because a side only dodges when its own bullet comes up, this happens only when both bullets are on the same pull.
 - The demo enemy sheriff picks evenly and never sees your choice. Each round the fans on their own have a random favourite chamber.
+- Each player has one sealed envelope holding the chambers for all three rounds (logic version `one-bullet-one-meme:2`).
 - Numbers are in `CONFIG` inside `<script id="logic">`.
 
 ## Same steps as the DUDEBOMB vault
@@ -48,24 +50,24 @@ The demo is a western revolver duel between two coin symbols, for example DUDEBO
 | What | Buy or sell | Fire or dodge |
 | How big | One of 5 size tiers | One of 5 power tiers |
 | Exactly | A size inside the tier | A number inside the tier |
-| Limit | At most one draw order a day | One bullet a round |
+| Limit | At most one draw order a day | One sealed envelope a match |
 
 The vault is separate, earlier work and its code is not part of this entry. It has no secret picks; sealing is new here. Damage numbers belong to the game.
 
 ## Tests
-`node tests/checks.cjs` runs 35 logic checks: they cover the spin, outcomes and tier frequencies, hit and dodge rules, quick draw, caps, KO, replay and tampering. Browser runs cover four screen sizes, uploads, long names, a sandboxed frame, keyboard only and reduced motion.
+`node tests/checks.cjs` runs 39 logic checks. They cover the spin, outcomes and tier frequencies, hit and dodge rules, quick draw, caps, KO, the per-round seeds, replay and tampering. Browser runs cover several screen sizes, uploads, long names, a sandboxed frame, keyboard only, reduced motion, and that the other side's later picks change nothing on screen or in the page text during round 1.
 
 ## Any symbol
 A fighter is a round symbol with shared limbs, gun, hat and effects. Pick a built-in (DUDEBOMB, BITCOIN, SOCK, CACTUS, BURNT TOAST) or use an image and a name of up to 12 letters. The image is cropped to a circle in your browser and never uploaded. The Bitcoin symbol is drawn here in SVG; the design is widely described as public domain. Made by DUDEBOMB, not affiliated with any other coin.
 
 ## One scene
-From loading to the result the street stays on screen: tap a chamber to load your bullet, "Let's roll!" (seal, random number, both cylinders spin into the guns), standoff, pulls, result. Both fighters flinch or dodge with their feet planted. The posses watch from the balconies.
+From loading to the result the street stays on screen: tap a chamber for each of the three rounds, "Let's roll!" (seal, random number, both cylinders spin into the guns), then the rounds play themselves: standoff, pulls, a short beat, the next round. "Skip" jumps to the next round, a second one to the result. Both fighters flinch or dodge with their feet planted and talk bigger than they feel. A hit is stamped with the share of the posse that called the chamber ("COMMUNITY CALL!!" at 60% or more, "COMMUNITY CALL!" from 40%, "HIT" below), and that posse cheers; on a quick draw the number is then shown doubling. The stamps are display only: the damage rule is the one above. All sound is made in the browser from noise and resonances; there are no sound files. The posses watch from the balconies.
 
 The crowd shows votes, not power: one figure per vote up to about a dozen, then slowly more, at most 40 a side, with the exact number on a counter. Fans arrive while you load; only the count is shown until the envelopes open.
 
 ## Sealing and privacy
-- Each choice is sealed with SHA-256 and a random 32-byte secret; the random number is made after sealing.
-- "Check it yourself" needs every envelope on the fingerprint list opened, checks each one, spins the guns again and replays the duel. "Try to cheat" is caught.
+- Each player's three choices are sealed together with SHA-256 and a random 32-byte secret; the random number is made after sealing.
+- "Check it yourself" needs every envelope on the fingerprint list opened, checks each one, makes the round seeds again from the draw and replays all rounds. "Try to cheat" is caught.
 - The other side cannot see your chamber on screen. Your own followers hear it: in a real version a spy among them could leak it.
 - The check does not prove who the voters were, that nobody was added, or that the list was fixed before the number. A real version must publish the list on chain first.
 
@@ -83,7 +85,7 @@ A draw counts as half a win.
 
 So without the double damage, secrecy would hardly matter. About one round in nine has no shot at all.
 
-Small against large posses, both sheriffs picking evenly: 2 fans against 300 wins 54%, 5 against 300 52%, 20 against 300 50%, 150 against 150 50%. A tiny posse is unanimous more often, which helps it a little.
+Small against large posses, both sheriffs picking evenly: 2 fans against 300 wins 53%, 5 against 300 52%, 20 against 300 51%, 150 against 150 50%. A tiny posse is unanimous more often, which helps it a little.
 
 ## Limits
 - Team strength is a percentage, so a posse of one is always 100% agreed. A real event needs a minimum posse size and one vote per person.
