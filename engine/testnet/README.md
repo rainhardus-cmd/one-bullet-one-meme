@@ -16,7 +16,7 @@ Unaudited trial contracts, put there on 2026-12-28. Test money only.
 | Number asked for | `0x11dc55489f4e5975a833cf23f90a4f11cfdd3164b5edb52643f6adc63cda3d6e` |
 | Number received | `0x7ba1ff502b3e699aac18a48f36c704b56f6108bea2287c82e7409e32c199a505` |
 
-Check it yourself against the published result:
+**[Check it in your browser](https://rainhardus-cmd.github.io/one-bullet-one-meme/check/?chainId=97&engine=0xd6DC95e444ddCC2750cAdF3e8B2Ca55e962C45a2&matchId=1&rules=0x6B929286a6CeE05aBDc5f2feC71386d8452400f6)**: no wallet, nothing to install. Or compare it with the published result from a terminal:
 
 ```sh
 npm ci

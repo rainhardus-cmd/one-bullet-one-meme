@@ -48,7 +48,8 @@ try {
   const next = async words => page.waitForFunction(w => document.getElementById('message').textContent.includes(w), words, { timeout: 40_000 });
   await page.goto('http://127.0.0.1:8998/');
   await next('Ready');
-  await press('Connect'); await next('Next: put the engine');
+  await press('Connect'); await next('Next: open a match'); // the live contracts are the default
+  await press('Deploy my own copy instead'); await next('Step 2 now deploys');
   refuse = true; await press('Deploy engine'); await next('You cancelled it');
   await press('Deploy engine'); await next('Next: put the duel rules');
   await page.reload(); await next('Ready'); await press('Connect'); await next('Next: put the duel rules'); // continues after a reload

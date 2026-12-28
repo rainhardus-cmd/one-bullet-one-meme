@@ -1,5 +1,5 @@
 // The browser build of the same library and verifier code.
-import { copyFileSync } from 'node:fs';
+import { copyFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { build } from 'esbuild';
 import { artifact } from './local.js';
 
@@ -26,4 +26,5 @@ const contractCode = {
 await build({ ...common, entryPoints: ['lib-js/index.js'], outfile: 'dist/seal-draw.js' });
 await build({ ...common, entryPoints: ['web/trial.js'], outfile: 'dist/trial.js', plugins: [contractCode] });
 copyFileSync('web/trial.html', 'dist/trial.html');
-console.log('wrote dist/seal-draw.js, dist/trial.js and dist/trial.html');
+writeFileSync('dist/verify.html', readFileSync('web/verify.html', 'utf8').replace('../dist/seal-draw.js', './seal-draw.js'));
+console.log('wrote dist/seal-draw.js, dist/trial.js, dist/trial.html and dist/verify.html');

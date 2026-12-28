@@ -18,7 +18,8 @@ The demo is a western revolver duel between two coin symbols, for example DUDEBO
 | Part | Where | State |
 | --- | --- | --- |
 | The engine | [`engine/`](engine/README.md) | Contracts, library and verifier work on a local chain with real drand data and a mock VRF. [Live on BNB testnet](engine/testnet/README.md) with verified source: a full match ran with the real Chainlink VRF. Not audited |
-| Run it yourself | [`testnet/`](https://rainhardus-cmd.github.io/one-bullet-one-meme/testnet/) | A page that puts the engine on BNB testnet and runs one whole match with your own wallet and free test BNB. Built from `engine/web/trial.js` |
+| Run it yourself | [`testnet/`](https://rainhardus-cmd.github.io/one-bullet-one-meme/testnet/) | Run one whole match on BNB testnet with your own wallet and free test BNB, about 15 minutes. Built from `engine/web/trial.js` |
+| Check the first real match | [`check/`](https://rainhardus-cmd.github.io/one-bullet-one-meme/check/?chainId=97&engine=0xd6DC95e444ddCC2750cAdF3e8B2Ca55e962C45a2&matchId=1&rules=0x6B929286a6CeE05aBDc5f2feC71386d8452400f6) | One click, no wallet: your browser opens the 36 picks and works the result out again |
 | What it hides, and what it does not | [`engine/THREAT-MODEL.md`](engine/THREAT-MODEL.md) | |
 | The demo duel | `index.html` | Playable. Its random number and fans are still simulated in the browser; it is not connected to the engine yet |
 

@@ -5,6 +5,8 @@ import { engineCode, rulesCode } from 'contract-code';
 
 const CHAIN = 97n;
 const RPC = 'https://bsc-testnet-rpc.publicnode.com';
+// the trial contracts recorded in testnet/README.md; anyone may open a match on them
+const LIVE = { engine: '0xd6DC95e444ddCC2750cAdF3e8B2Ca55e962C45a2', rules: '0x6B929286a6CeE05aBDc5f2feC71386d8452400f6' };
 const EXPLORER = 'https://testnet.bscscan.com';
 const GAS_CAP = 3_000_000_000n;
 const SEAL_TIME = 300; // seconds to send the envelopes
@@ -20,6 +22,7 @@ const engineAt = runner => new Contract(saved.engine, ENGINE_ABI, runner);
 const clock = async () => (await read.getBlock('latest')).timestamp;
 const pause = ms => new Promise(r => setTimeout(r, ms));
 const until = seconds => `${Math.max(0, Math.floor(seconds / 60))}:${String(Math.max(0, Math.floor(seconds % 60))).padStart(2, '0')}`;
+if (!saved.engine && !saved.engineTx && !saved.own) save(LIVE);
 let signer;
 let busy = false;
 let skew = null; // chain time minus this computer's time; unknown until the first block is read
@@ -156,7 +159,7 @@ const late = () => skew !== null && !!saved.match && !saved.verdict && ((saved.s
 
 const STEPS = [
   { title: 'Connect your wallet', text: 'Pick the test wallet. The page switches it to BNB testnet.', label: 'Connect', run: connect, done: () => !!signer },
-  { title: 'Put the engine on the chain', text: 'The contract that takes envelopes and asks for the number.', label: 'Deploy engine', run: () => deployed('engine', engineCode, [KNOWN_WRAPPERS[97]]), done: () => saved.engine },
+  { title: 'Put the engine on the chain', text: 'The contract that takes envelopes and asks for the number. Already there, unless you want your own copy.', label: 'Deploy engine', run: () => deployed('engine', engineCode, [KNOWN_WRAPPERS[97]]), done: () => saved.engine },
   { title: 'Put the duel rules on the chain', text: 'The fixed rules that turn a number into a duel.', label: 'Deploy rules', run: () => deployed('rules', rulesCode, []), done: () => saved.rules },
   { title: 'Open a match', text: 'Three rounds, one draw. This starts the clock: 5 minutes to send the envelopes.', label: 'Open match', run: open, done: () => saved.match },
   { title: 'Send the sealed picks', text: 'Your browser seals 36 picks of 12 simulated fans. Nobody can read them yet, not even you.', label: 'Seal and send', run: seal, done: () => saved.sealed || saved.verdict, wait: () => now() >= saved.closeAt ? 'late' : 0 },
@@ -187,6 +190,7 @@ function render() {
   });
   $('close').hidden = !late() || !signer;
   $('close').disabled = busy;
+  $('own').hidden = saved.engine !== LIVE.engine || !!saved.match || !!saved.openTx || busy;
   $('again').hidden = !saved.match || busy;
   const { engine, rules, match, first, engineTx, rulesTx, openTx, sealTx, drawTx, voidTx, refundTx, verdict, report } = saved;
   $('record').value = JSON.stringify({ chain: 97, engine, rules, match, firstRound: first, engineTx, rulesTx, openTx, sealTx, drawTx, voidTx, refundTx, verdict, report, earlier: saved.earlier }, null, 1);
@@ -243,6 +247,7 @@ async function act(run, connecting = false) {
   } catch (err) { console.warn(err); say(plain(err), true); }
   busy = false; render();
 }
+$('own').onclick = () => { save({ engine: undefined, rules: undefined, own: true }); say('Step 2 now deploys your own copy.'); render(); };
 $('close').onclick = () => act(closeMatch);
 
 for (const [i, step] of STEPS.entries()) {
@@ -259,7 +264,7 @@ for (const [i, step] of STEPS.entries()) {
 $('again').onclick = () => {
   const { engine, rules, engineTx, rulesTx, engineTxFrom, rulesTxFrom, match, earlier = [] } = saved;
   if (!saved.verdict && !confirm('Start another match? This one stays on the chain without a result here.')) return;
-  localStorage.setItem(KEY, JSON.stringify({ engine, rules, engineTx, rulesTx, engineTxFrom, rulesTxFrom, earlier: [...earlier, { match, verdict: saved.verdict ?? null, drawTx: saved.drawTx }] }));
+  localStorage.setItem(KEY, JSON.stringify({ engine, rules, own: saved.own, engineTx, rulesTx, engineTxFrom, rulesTxFrom, earlier: [...earlier, { match, verdict: saved.verdict ?? null, drawTx: saved.drawTx }] }));
   location.reload();
 };
 window.ethereum?.on?.('accountsChanged', () => { signer = undefined; render(); });
