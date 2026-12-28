@@ -128,10 +128,22 @@ To open the votes, `scripts/open.js` has `openAll(royalty, round, drandSignature
 ## Trial on the public testnet
 
 [`trial/`](trial/) is a click-through page for one round with one wallet. It uses the same vault code and
-the live engine, with a stand-in token: OpenFour is not part of that run. It has not been run on the
-public testnet yet.
+the live engine, with a stand-in token: OpenFour is not part of that run.
+
+It ran on the public testnet on 28 December 2026, one round from start to end, with drand's live signature:
+
+| Step | UTC | Transaction | Gas |
+| --- | --- | --- | --- |
+| Set up | 14:24 | [`0x45e77d64`](https://testnet.bscscan.com/tx/0x45e77d6458a8375ea34d95cf95ec4a07fe4135970aeb584d3e85a4a06a124c3b) | 3,714,351 |
+| Start | 14:24 | [`0xd7293152`](https://testnet.bscscan.com/tx/0xd72931529dbd2e4b47abe59666cfa41a8585a673fcb5ca7777ac6e67aa9c1d86) | 333,831 |
+| Sealed vote | 14:25 | [`0x2ce2fed4`](https://testnet.bscscan.com/tx/0x2ce2fed478b44728b2abd8edebf13cc5fa6416769b2811966d71b8a825e16db5) | 261,427 |
+| Opened on chain | 14:51 | [`0x5a29ca71`](https://testnet.bscscan.com/tx/0x5a29ca719194c7a3d4649d97270ab9a222cc421965e0dcc5b9a25d385252ff99) | 96,033 |
+| Settled, pot paid | 17:01 | [`0x618bd04d`](https://testnet.bscscan.com/tx/0x618bd04d118496a628f0b95022aec3e93f8d4225b30f840834f5eed89cd9ecb4) | 56,834 |
+
+One person and one wallet, so it shows that the steps work, not that a crowd used it. To check it:
+`node trial/check.js 0x45e77d6458a8375ea34d95cf95ec4a07fe4135970aeb584d3e85a4a06a124c3b` (ten checks, verdict OK).
 
 ## Not tested
 
 - four.meme's create page reading `moduleEncodeSchema`.
-- A round on a public network, and opening with a live drand signature from end to end.
+- A round on a public network with OpenFour's own token and vault, or with more than one voter.
