@@ -150,7 +150,7 @@ So the path is:
 ## Status and limits
 
 - Works on a local chain with a **mock** VRF and real drand data. The end-to-end run sets the chain clock two hours back so the drand rounds are already out; the live test covers real waiting.
-- The real Chainlink wrapper was tried only on a local fork of BNB testnet. **Nothing is deployed.** Not audited.
+- One match has run on BNB testnet with the real Chainlink VRF: see [`testnet/`](testnet/README.md). Not on any mainnet. Not audited.
 - The demo game still simulates its draw in the browser; it is not yet connected to this engine.
 - There is no hosted relayer: `submitBatches` is the whole job, and you run it.
 - A voter list limits keys, not people. The operator can delay or drop envelopes. See the threat model.
