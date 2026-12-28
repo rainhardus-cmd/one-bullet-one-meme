@@ -15,7 +15,11 @@ Meme coin communities plan and vote in the open, so a rival can read the plan an
 
 The demo is a western revolver duel between two coin symbols, for example DUDEBOMB against BITCOIN. **[Play it here](https://rainhardus-cmd.github.io/one-bullet-one-meme/)** or open `index.html`: one file, no network, no wallet. Built for the BNB Privacy Hackathon, Four.meme track "Private Moves, Public Memes".
 
-**Status: the random number and the fans are simulated in the browser.** Sealing on chain and Chainlink VRF on BNB testnet come next.
+| Part | Where | State |
+| --- | --- | --- |
+| The engine | [`engine/`](engine/README.md) | Contracts, library and verifier work on a local chain with real drand data and a mock VRF. The real Chainlink wrapper was tried on a local fork of BNB testnet. Not deployed yet, not audited |
+| What it hides, and what it does not | [`engine/THREAT-MODEL.md`](engine/THREAT-MODEL.md) | |
+| The demo duel | `index.html` | Playable. Its random number and fans are still simulated in the browser; it is not connected to the engine yet |
 
 ## Rules: one bullet, high noon
 - 100 HP each, up to 3 rounds. You are the sheriff of one posse.
@@ -83,15 +87,15 @@ Small against large posses, both sheriffs picking evenly: 2 fans against 300 win
 - Team strength is a percentage, so a posse of one is always 100% agreed. A real event needs a minimum posse size and one vote per person.
 - One browser. Fans are simulated by the page, so developer tools can read or change what it decides.
 - The random number is made in your browser; nothing proves when envelopes were sealed.
-- A real version must also handle players who never open their envelope.
+- The page still seals with SHA-256 fingerprints. The engine uses time-lock encryption instead, so nobody has to come back to open an envelope.
 - Frame times were measured in a headless browser, not on a real phone.
 
 ## Misuse and planned defences (not built)
 - Fake accounts can steer a posse. Planned: one vote per wallet from a holder list fixed before the duel.
-- Hiding a losing pick. Planned: a reveal window that closes before the random number is requested.
+- Hiding a losing pick. Answered in the engine: there is no reveal step, every envelope opens by itself at a set time.
 - Offensive or borrowed images. Planned: real communities join only with their team's permission, with review.
 - Wallet pop-up fatigue. Planned: no pop-up each round.
-- Planned: fingerprints recorded on BNB testnet, random number from Chainlink VRF.
+- Planned: connect this page to the engine on BNB testnet.
 
 ## Prior work and what is new
 Prior work: the DUDEBOMB character and its daily random draws. New here: the duel, the posse and sheriff rules, the any-symbol fighter and the arena. Built with AI coding tools.

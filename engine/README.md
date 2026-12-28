@@ -1,0 +1,113 @@
+# Seal Draw Engine
+
+**A crowd seals choices in secret, then gets a draw that anyone can check.** For BNB Chain meme communities and small games. Built by DUDEBOMB for the BNB Privacy Hackathon, Four.meme track "Private Moves, Public Memes".
+
+Meme communities plan and vote in the open, so a rival can read the plan and act first. Four steps fix that:
+
+1. **Seal.** The browser encrypts each choice to a future [drand](https://drand.love) round with time-lock encryption. Nobody can read it before that time. After it, every single choice is public, next to the key that sealed it. There is no reveal step, so nobody can back out of a losing choice. Which side you joined and how many joined are visible at once.
+2. **Draw.** After envelopes close, the contract asks Chainlink VRF for one number. Once per round.
+3. **Decide.** After round R anyone opens the envelopes off chain, counts them and gives the counts and the number to a small rules module (a view function on chain, with the same code in JavaScript). The result is not stored on chain.
+4. **Check.** Anyone reruns everything from the chain and drand.
+
+Players need no wallet and no BNB: the browser makes a throwaway key that signs each choice, and whoever runs the relayer pays the gas to send the envelopes in batches. Any other account can send a signed envelope too. There are no stakes, prizes, entry fees or tokens in the contracts.
+
+## Quick start
+
+Needs Node 20.19+ and Foundry. The end-to-end run and the live test also need the public drand API.
+
+```sh
+npm ci
+npm test            # Solidity tests, browser build, JavaScript tests (offline, recorded drand data)
+npm run test:live   # seals to a future round on the public drand network, waits, opens
+npm run e2e         # local chain: two teams, three rounds; a copied envelope, a forged report and a
+                    # hidden envelope are all caught
+npm run gas         # gas and cost table
+npm run test:fork   # read-only: the real Chainlink wrapper on a local fork of BNB testnet
+```
+
+Check any round:
+
+```sh
+node bin/verify.js <chainId> <engine> <roundId> --rpc <url> [--claim report.json] [--rules 0x...]
+```
+
+It prints `OK`, `MISMATCH` with the first difference, or `NOT READY`. `--claim` also compares a published result file, field by field. `--rules` fails unless the match uses the rules contract you expect. In a browser: `npm run build`, serve this folder over HTTP and open `web/verify.html` (same code).
+
+## Use it in your meme community or game
+
+On the page that takes the choice:
+
+```js
+import { sealEnvelope } from './lib-js/index.js'; // bundle it, with ethers, into your page
+import { Wallet } from 'ethers';
+
+// read from the contract; index is the round number inside the match
+const context = { chainId: 97, engine, matchId, roundId, index, drandRound };
+// side: the team, public. option: the choice, sealed.
+const envelope = await sealEnvelope({ context, signer: Wallet.createRandom(), side: 0, option: 3 });
+// send `envelope` to your relayer; it calls submitBatches({ signer, engine, roundId, envelopes })
+```
+
+To open a match, call `openMatch(rules, voterRoot, [(openAt, closeAt, drandRound)])` with BNB for the VRF fees. `voterRoot` is 0 for anyone, or `voterTree([[keyAddress, side], ...]).root` for a fixed list, such as fresh keys registered by holders (not their wallet addresses, which would link choices to wallets).
+
+To write your own game, implement `IRules` (`kind`, `shape` and `resolve`). Keep it free of changeable state. The checker then uses your contract; add a JavaScript copy to `verify.js` if you want a second opinion. Two are included:
+
+| Module | What it does |
+| --- | --- |
+| `DuelRules` | "One Bullet. One Meme.", a two-team western duel (the separate demo web game of this entry): six chambers, three rounds, same numbers |
+| `VoteRules` | Sealed fan vote; a tie is drawn among the tied options |
+
+The same pattern fits a drop-rate draw in a gacha or enhancement game: players seal what they try, the number decides, anyone checks the rates.
+
+## Parts
+
+| Path | What |
+| --- | --- |
+| `src/SealDrawEngine.sol` | Envelopes, one VRF number per round, void rules. No owner |
+| `src/rules/` | Rules modules |
+| `lib-js/` | Seal, relay, verify. Runs in Node and the browser |
+| `bin/verify.js`, `web/verify.html` | The checker |
+| `scripts/` | Local demo, gas table, build, testnet helper |
+| `test/` | Foundry and Node tests, recorded vectors |
+
+An envelope on chain is 160 bytes: 32 bytes of content (version, side, choice, salt, and a tag that ties it to voter, round, match, contract and chain) plus what time-lock encryption adds. Details and limits: [THREAT-MODEL.md](THREAT-MODEL.md).
+
+## Cost
+
+Measured on a local chain, one duel round, voter list off, relayer pays. VRF fee from Chainlink's BNB testnet wrapper on 2026-12-28.
+
+| Envelopes | Transactions | Total gas | BNB at 0.05 gwei | BNB at 1 gwei |
+| --- | --- | --- | --- | --- |
+| 10 | open, 1 batch, draw | 0.80M | 0.000056 | 0.0011 |
+| 100 | open, 1 batch, draw | 4.18M | 0.000225 | 0.0045 |
+| 500 | open, 5 batches, draw | 19.5M | 0.00099 | 0.020 |
+
+About 38,000 gas per envelope in full batches, about 46,000 to 50,000 in small batches or with a voter list. VRF fee per round: 0.0000167 BNB at 0.05 gwei, 0.00033 BNB at 1 gwei. Runtime size: engine 8,013 bytes, `DuelRules` 4,614, `VoteRules` 1,976.
+
+## Four.meme and OpenFour
+
+The engine is **not** an OpenFour module today. What OpenFour's public documentation supports:
+
+- A preset is a set of modules (token, vault, curve, trade, migrate, optional custom data). A custom data module can store per-token state and receives Core's `afterHook` and `onMigrate` calls.
+- Modules and presets are registered by OpenFour officials or governance after a submission and review. Developers cannot register them alone.
+
+So the path is:
+
+1. **Now, no registration.** A token launched on Four.meme is an ordinary token to this engine. Its team collects envelope keys from holders, fixes them as the match's voter list, and runs fan votes or games next to the token. Nothing touches trading.
+2. **Later, with review.** A small custom data module could record which matches belong to a token, so pages can find them on chain. It is not written.
+
+## Status and limits
+
+- Works on a local chain with a **mock** VRF and real drand data. The end-to-end run sets the chain clock two hours back so the drand rounds are already out; the live test covers real waiting.
+- The real Chainlink wrapper was tried only on a local fork of BNB testnet. **Nothing is deployed.** Not audited.
+- The demo game still simulates its draw in the browser; it is not yet connected to this engine.
+- There is no hosted relayer: `submitBatches` is the whole job, and you run it.
+- A voter list limits keys, not people. The operator can delay or drop envelopes. See the threat model.
+
+## Prior work
+
+The DUDEBOMB character and a DUDEBOMB vault with daily random draws exist separately. The vault's code is **not** included here. New in this entry: time-locked sealed choices, the engine, the rules modules, the verifier and the duel.
+
+## License
+
+MIT, see [LICENSE](LICENSE). Dependencies: [DEPENDENCIES.md](DEPENDENCIES.md).
