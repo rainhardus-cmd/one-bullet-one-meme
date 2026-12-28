@@ -2,6 +2,11 @@
 
 Nothing here has been deployed. Every transaction below is signed by a person with a test wallet. Never use a wallet that holds real funds, and never put a private key in a file.
 
+## With a browser wallet
+`npm run build` writes `dist/trial.html` and `dist/trial.js`. The page walks a person through all of it with MetaMask: engine, rules, one match of three rounds with 36 sealed picks of 12 simulated fans, the draw, the check and the refund. The same page is live at <https://rainhardus-cmd.github.io/one-bullet-one-meme/testnet/>. It holds no wallet key and refuses every chain but 97. `npm run test:page` clicks through it on a private chain (needs Playwright).
+
+The rest of this file does the same from a terminal, with one round.
+
 ## Before
 1. `npm ci && forge build && npm test`
 2. Make a test wallet and store it encrypted: `cast wallet new`, then `cast wallet import deployer --interactive`.

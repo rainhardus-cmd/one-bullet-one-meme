@@ -31,6 +31,8 @@ jobs:
         with: { version: v1.7.1 }
       - run: npm ci
       - run: npm test
+      - name: The published testnet page is this code
+        run: cmp dist/trial.js ../testnet/trial.js && cmp dist/trial.html ../testnet/index.html
       - name: Longer random search
         run: forge test --fuzz-runs 5000
       - name: Known problems in dependencies

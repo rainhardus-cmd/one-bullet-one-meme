@@ -18,6 +18,7 @@ The demo is a western revolver duel between two coin symbols, for example DUDEBO
 | Part | Where | State |
 | --- | --- | --- |
 | The engine | [`engine/`](engine/README.md) | Contracts, library and verifier work on a local chain with real drand data and a mock VRF. The real Chainlink wrapper was tried on a local fork of BNB testnet. Not deployed yet, not audited |
+| Run it yourself | [`testnet/`](https://rainhardus-cmd.github.io/one-bullet-one-meme/testnet/) | A page that puts the engine on BNB testnet and runs one whole match with your own wallet and free test BNB. Built from `engine/web/trial.js` |
 | What it hides, and what it does not | [`engine/THREAT-MODEL.md`](engine/THREAT-MODEL.md) | |
 | The demo duel | `index.html` | Playable. Its random number and fans are still simulated in the browser; it is not connected to the engine yet |
 

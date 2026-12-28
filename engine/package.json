@@ -13,6 +13,7 @@
     "test:live": "LIVE=1 node --test test/js/live.test.js",
     "test:fork": "FORK=1 forge test --match-contract Fork -vv",
     "e2e": "forge build && node scripts/e2e.js",
+    "test:page": "npm run build && node scripts/trial-page.js",
     "gas": "forge build && node scripts/gas.js"
   },
   "dependencies": {

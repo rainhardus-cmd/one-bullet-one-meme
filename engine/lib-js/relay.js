@@ -16,6 +16,12 @@ export async function matchContexts({ provider, engine, matchId }) {
 
 const asCalldata = e => ({ ...e, ciphertext: hexlify(e.ciphertext) });
 
+/** The two arguments of submitMany for envelopes as sealMatch returns them. */
+export function submitArgs(sealed) {
+  const rounds = Map.groupBy(sealed, s => s.roundId);
+  return [[...rounds.keys()], [...rounds.values()].map(list => list.map(s => asCalldata(s.envelope)))];
+}
+
 /**
  * Send envelopes of several rounds, as sealMatch returns them (from any number of players), with at most
  * batchSize envelopes in a transaction. The rounds must all be open, as rounds sharing a window are.
@@ -24,8 +30,7 @@ export async function submitMatch({ signer, engine, sealed, batchSize = 100 }) {
   const contract = new Contract(engine, ENGINE_ABI, signer);
   const receipts = [];
   for (let i = 0; i < sealed.length; i += batchSize) {
-    const rounds = Map.groupBy(sealed.slice(i, i + batchSize), s => s.roundId);
-    const tx = await contract.submitMany([...rounds.keys()], [...rounds.values()].map(list => list.map(s => asCalldata(s.envelope))));
+    const tx = await contract.submitMany(...submitArgs(sealed.slice(i, i + batchSize)));
     receipts.push(await tx.wait());
   }
   return receipts;
