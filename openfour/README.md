@@ -4,7 +4,7 @@ Private moves, public memes. Holders of a meme token decide what happens to its 
 vote. Nobody can read a choice while voting is open. After that, anyone can open every honest vote
 on chain and check the result.
 
-Not audited. Not deployed. Tested only locally.
+Not audited, not on mainnet. Tested with OpenFour's own kit on a local copy of BNB testnet; [one round](#trial-on-the-public-testnet) ran on the public testnet with a stand-in token.
 
 ## Where it attaches to OpenFour
 

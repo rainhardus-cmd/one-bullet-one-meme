@@ -28,6 +28,29 @@ The demo is a western revolver duel between two coin symbols, for example DUDEBO
 ## In one line
 **You call** a chamber. **Your gang loads** the most-called one. **Luck decides** the rest: which chamber comes up first, fire or dodge, and the power.
 
+## For four.meme communities
+A four.meme token has a crowd that decides things in the open: what to do with its royalty, whom to raid, when to act. Whoever reads the chat first can act first. This project gives that crowd a sealed decision that anyone can check afterwards. The users are token communities and the people who launch tokens for them.
+
+- **For the token:** [`openfour/`](openfour/README.md) is a tax vault template for OpenFour's "Unverified Royalty" slot. Holders decide by sealed vote what happens to the royalty. It ran with OpenFour's own kit on a local copy of BNB testnet, and one round ran on the public testnet with a stand-in token.
+- **For the crowd:** the duel is the same sealed vote as a game between two memes.
+- **For builders:** [`engine/`](engine/README.md) is MIT and holds no game rules; fair launches, raffles without entry fees or drop rates can use it.
+
+We are not affiliated with four.meme, and OpenFour has not reviewed the template.
+
+## Who can see what
+For a live match (high noon, or your own through `testnet/`). In practice mode everything stays in your browser.
+
+| Information | Before the closing time | After it |
+| --- | --- | --- |
+| Which chamber you called | Only your browser. On chain it is a time-locked envelope | Everyone: any envelope can be opened with drand's public signature |
+| That an address voted, and for which side | Everyone | Everyone |
+| Your internet address | The high noon robot, as with any website. It keeps a salted hash for the daily limit | The same |
+| The random number | Nobody: it is asked for only after the envelopes are closed | Everyone, with Chainlink's proof checked on chain |
+
+What has to be trusted: that a threshold of drand's members do not open envelopes early together, that Chainlink VRF answers, and that the page you use is the one published here. In a high noon match the first visitor's browser makes the simulated fans' calls, so that browser knows them.
+
+How others verify: the envelopes, the random number and the result are on chain. [`check/`](https://rainhardus-cmd.github.io/one-bullet-one-meme/check/?chainId=97&engine=0xd6DC95e444ddCC2750cAdF3e8B2Ca55e962C45a2&matchId=1&rules=0x6B929286a6CeE05aBDc5f2feC71386d8452400f6) works the match out again in your own browser.
+
 ## Rules: one bullet a round, high noon
 - 100 HP each, up to 3 rounds. You are the boss of one gang of outlaws.
 - Before the match you call a chamber (one of six) for each of the three rounds. A call is one vote, not the loading itself. Keep your calls secret. You see your gang's favourite chamber for every round, and you can change any call until you seal.
@@ -87,7 +110,7 @@ The crowd shows votes, not power: one figure per vote up to about a dozen, then 
 - Each player's three calls are sealed together with SHA-256 and a random 32-byte secret; the random number is made after sealing.
 - "Check it yourself" needs every envelope on the fingerprint list opened, checks each one, makes the round seeds again from the draw and replays all rounds. "Try to cheat" is caught.
 - The other side cannot see your chamber on screen. Your own followers hear it: in a real version a spy among them could leak it.
-- The check does not prove who the voters were, that nobody was added, or that the list was fixed before the number. A real version must publish the list on chain first.
+- The practice check does not prove who the voters were, that nobody was added, or that the list was fixed before the number. A real version must publish the list on chain first.
 
 ## Simulation (9,000 matches per case, real logic script, you against the demo boss)
 Run it with `node tests/sim.cjs even 9000`. Other cases: `always1`, `noorder`, `copy`, `peek`.
@@ -106,10 +129,11 @@ So without the double damage, secrecy would hardly matter. About one round in ni
 Small against large gangs, both bosses picking evenly: 2 fans against 300 wins 53%, 5 against 300 52%, 20 against 300 51%, 150 against 150 50%. A tiny gang is unanimous more often, which helps it a little.
 
 ## Limits
+Lines that say "practice" do not apply to live matches; those use the engine and its own [limits](engine/README.md).
 - Team strength is a percentage, so a gang of one is always 100% agreed. A real event needs a minimum gang size and one vote per person.
-- One browser. Fans are simulated by the page, so developer tools can read or change what it decides.
-- The random number is made in your browser; nothing proves when envelopes were sealed.
-- The page still seals with SHA-256 fingerprints. The engine uses time-lock encryption instead, so nobody has to come back to open an envelope.
+- Practice runs in one browser. Its fans are simulated by the page, so developer tools can read or change what it decides.
+- In practice the random number is made in your browser; nothing proves when envelopes were sealed.
+- Practice seals with SHA-256 fingerprints. The engine uses time-lock encryption instead, so nobody has to come back to open an envelope.
 - Frame times were measured in a headless browser, not on a real phone.
 
 ## Misuse and planned defences (not built)
@@ -117,7 +141,9 @@ Small against large gangs, both bosses picking evenly: 2 fans against 300 wins 5
 - Hiding a losing pick. Answered in the engine: there is no reveal step, every envelope opens by itself at a set time.
 - Offensive or borrowed images. Planned: real communities join only with their team's permission, with review.
 - Wallet pop-up fatigue. Planned: no pop-up each round.
-- Planned: connect this page to the engine on BNB testnet.
+
+## Next milestone
+One duel between two real token communities, with their consent: a holder list for each side fixed on chain before the match (the engine already takes one, `voterRoot`), and the winner decided by holders instead of simulated fans. Before anything holds real value: an outside audit of the engine and the royalty template.
 
 ## Prior work and what is new
 Prior work: the DUDEBOMB character and its daily random draws. New here: the duel, the gang and boss rules, the any-symbol fighter and the arena. Built with AI coding tools.
