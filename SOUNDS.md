@@ -1,12 +1,32 @@
 # Sounds
 
-The mechanical and breath sounds and the hits of two of the three shots are real recordings from freesound.org. Each one was checked on its own page as CC0 1.0 (public domain, no credit required). We credit them anyway. They were cut short, cleaned of hum and hiss, levelled and saved as small mono MP3 inside the page; the page loads nothing from the network.
+The mechanical and breath sounds and the hits of two of the three shots are real recordings from freesound.org. Each one was checked on its own page as CC0 1.0 (public domain, no credit required). We credit them anyway. They were cut short, cleaned of hum and hiss, levelled and saved as small mono MP3 inside the page; the page loads none of these from the network.
 
 **In the game** all three cuts A, B and C of every mechanical and breath sound are used, at random (a shuffle bag: never the same one twice in a row), at the same loudness to the ear. The hammer falls with the same cut it was cocked with.
 
-**The shot** is one of three, again from a shuffle bag, and two guns on the same pull are always different: (1) our own synthesised shot with the body of the .44 recording under it, (2) the .357 recording, (3) the revolver recording by Nox_Sound. All three get the same deep body, crack and long canyon echo, made in the browser; a weak hit, a strong hit and x2 differ in loudness, low end and tail. The other effects and the short stings are made in the browser.
+**The shot** is one of three, again from a shuffle bag, and two guns on the same pull are always different: (1) our own synthesised shot with the body of the .44 recording under it, (2) the .357 recording, (3) the revolver recording by Nox_Sound. All three get the same deep body, crack and long canyon echo, made in the browser; a weak hit, a strong hit and x2 differ in loudness, low end and tail. The other effects are made in the browser.
 
-**The music** is ours: four short pieces (a slow whistle, a gallop, a saloon piano and a stand-off) written for this game and played by the page's own code. No recording and no samples. It falls silent around every shot. The note button turns it off.
+**The clock** is a real pocket watch, and the bell at noon is a real church bell (both CC0, below).
+
+**The music** lies in `music/` and is fetched from the same site after the first tap; without it the game plays on in silence. It is silent during the fight itself. The note button turns it off.
+
+- `band.mp3` was written and arranged for this game with recorded instruments: the nylon guitar and the electric guitar are [FreePats](https://freepats.zenvoid.org/) sample sets (CC0); trumpets, bass, strings and percussion are from FluidR3 GM by Frank Wen (MIT licence).
+- The others are recordings of people playing, from freesound.org, each checked on its own page as CC0 1.0. They were cut, faded and levelled.
+
+| ID | Title | Author | Licence | Use |
+| --- | --- | --- | --- | --- |
+| [671901](https://freesound.org/s/671901/) | Western electric Guitar Riff | Bertsz | CC0 | `riff.mp3`: the start page |
+| [404952](https://freesound.org/s/404952/) | Spanishy Guitar Thing.wav | TheScriabin | CC0 | `cantina.mp3`: after a match, long waits |
+| [699254](https://freesound.org/s/699254/) | THE WHISTLE.wav | beautifuldaymonster1968 | CC0 | `noon.mp3`: the duel begins |
+| [172951](https://freesound.org/s/172951/) | The Only Harmonica in The West | IrishCinema | CC0 | `lose.mp3`: your side falls |
+| [47635](https://freesound.org/s/47635/) | Tremolo and twang guitar #6.wav | Sub-d | CC0 | `win1.mp3`: your side wins |
+| [47633](https://freesound.org/s/47633/) | Tremolo and twang guitar #4.wav | Sub-d | CC0 | `win2.mp3` |
+| [47632](https://freesound.org/s/47632/) | Tremolo & twang guitar #3.wav | Sub-d | CC0 | `win3.mp3` |
+| [874974](https://freesound.org/s/874974/) | Pocket Watch Ticking Loop | Robo9418 | CC0 | the pocket watch (inside the page) |
+| [378799](https://freesound.org/s/378799/) | BELL.wav | kgeshev | CC0 | the bell (inside the page) |
+
+The mechanical sounds and the shots:
+
 
 "Cut" names the letter on the listening page `sounds.html`.
 

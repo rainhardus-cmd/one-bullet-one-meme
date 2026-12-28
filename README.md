@@ -13,7 +13,7 @@ The DUDEBOMB draw engine lets a crowd make a secret choice together and get a re
 
 Meme coin communities plan and vote in the open, so a rival can read the plan and act first. In this demo, a rival who sees what the other gang loads wins 73% of matches instead of 50%. That gap is what sealing protects. The same four steps fit fan votes, raffles without entry fees, and drop rates in small games.
 
-The demo is a western revolver duel between two coin symbols, for example DUDEBOMB against BITCOIN. **[Play it here](https://rainhardus-cmd.github.io/one-bullet-one-meme/)** or open `index.html`: one file, no wallet; practice and the recorded duel need no network. Built for the BNB Privacy Hackathon, Four.meme track "Private Moves, Public Memes".
+The demo is a western revolver duel between two coin symbols, for example DUDEBOMB against BITCOIN. **[Play it here](https://rainhardus-cmd.github.io/one-bullet-one-meme/)** or open `index.html`: one file, no wallet; practice and the recorded duel need no network (only the background music, in `music/`, is fetched from the same site). Built for the BNB Privacy Hackathon, Four.meme track "Private Moves, Public Memes".
 
 | Part | Where | State |
 | --- | --- | --- |
