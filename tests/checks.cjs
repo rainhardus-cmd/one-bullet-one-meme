@@ -1,6 +1,6 @@
 // Logic unit checks for the one-choice rules (one-bullet-one-meme:1). usage: node checks.cjs
 const fs=require('fs'),crypto=require('crypto'),assert=require('assert');
-const html=fs.readFileSync(__dirname+'/../index.html','utf8');
+const html=fs.readFileSync(__dirname+'/index.html','utf8');
 const src=html.match(/<script id="logic">([\s\S]*?)<\/script>/)[1];
 const L=new Function(src+';return BoomLogic')();const C=L.CONFIG;let n=0;const ok=(name,f)=>{f();n++;console.log('ok',name)};
 const h=s=>crypto.createHash('sha256').update(s).digest('hex');
@@ -68,4 +68,12 @@ ok('one draw, a seed of its own for every round, resolved by resolveRound',()=>{
  assert.deepEqual(L.resolveMatch({seeds,entries:rec.entries}),m);const engine=[1,2,3].map(r=>h('engine'+r)),e={entries:rec.entries,seeds:engine},x=L.resolveMatch(e);x.log.forEach((r,i)=>assert.equal(r.drawNumber,engine[i]));const real={...rec,seeds:engine,claimed:x};delete real.drawNumber;assert(L.verifyMatch(real).ok,'engine seeds');assert.deepEqual(L.resolveMatch({seeds:engine.map(q=>'0x'+q),entries:rec.entries}),x,'0x seeds as the engine returns them');assert(!L.verifyMatch({...rec,seeds:engine,claimed:x}).ok,'seeds cannot override the draw')});
 ok('enlist keeps every player and each round in order',()=>{const rounds=[1,2,3].map(()=>L.leanings(rand,'left'));const out=L.enlist(rounds);assert.equal(out.length,24);out.forEach((p,i)=>assert.deepEqual(p.chambers,rounds.map(r=>r[i].chamber)))});
 ok('knockout: later rounds are never resolved, their picks stay unused',()=>{let found;for(let i=0;!found;i++){const d={drawNumber:h('ko'+i),entries:[E('left','a',[1,2,3]),E('right','b',[4,5,6])]};const x=L.resolveMatch(d,{...C,hp:20});if(x.log.length===1)found=x}assert(found.finished&&found.reason!=='hp'&&found.log[0].ko)});
+// the waiting scene: time comes from the clock, never from counted ticks
+const W_=new Function(html.match(/<script id="wait">([\s\S]*?)const BoomWatch/)[1]+';return BoomWait')();
+ok('?wait and ?late are read, cleaned and capped',()=>{assert.deepEqual(W_.params('?wait=240'),{wait:240,late:0});assert.deepEqual(W_.params(''),{wait:0,late:0});assert.deepEqual(W_.params('?wait=-5&late=abc'),{wait:0,late:0});assert.deepEqual(W_.params('?wait=999999&late=2.9'),{wait:3600,late:2})});
+ok('remaining time follows the clock and never goes below zero',()=>{const t=1000000;assert.equal(W_.remaining(t-240000,t),240);assert.equal(W_.remaining(t-59001,t),60);assert.equal(W_.remaining(t-1,t),1);assert.equal(W_.remaining(t,t),0);assert.equal(W_.remaining(t+90000,t),0);assert.equal(W_.format(240),'4:00');assert.equal(W_.format(9),'0:09')});
+ok('counting, late and done',()=>{assert.equal(W_.phase(0,10,true),'count');assert.equal(W_.phase(10,10,false),'late');assert.equal(W_.phase(99,10,false),'late');assert.equal(W_.phase(10,10,true),'done')});
+ok('one beat a minute, and no burst after a sleeping tab',()=>{let seen=[];for(let s=240,b=241;s>=0;b=s,s--){const m=W_.beat(b,s);if(m)seen.push(m)}assert.deepEqual(seen,[180,120,60]);assert.equal(W_.beat(200,45),60);assert.equal(W_.beat(200,0),0);assert.equal(W_.beat(60,59),0)});
+ok('tension rises each minute',()=>assert.deepEqual([240,181,180,121,120,61,60,1].map(W_.tension),[0,0,1,1,2,2,3,3]));
+ok('at most four lines, spread out, none in a very short wait',()=>{assert.deepEqual(W_.lineTimes(240),[210,150,90,30]);assert.equal(W_.lineTimes(3600).length,4);assert.equal(W_.lineTimes(10).length,0);assert(W_.lineDue([30],31,30));assert(!W_.lineDue([30],30,29));assert(!W_.lineDue([30],40,0))});
 console.log(n,'checks passed');

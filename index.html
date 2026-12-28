@@ -170,8 +170,11 @@ body:has(main:not([data-state=start])) .wordmark small{display:none}
 /* fight */
 .talk{flex:1;min-height:2.5em;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:clamp(1.1rem,5vw,1.6rem);line-height:1.2;text-wrap:balance}
 .myorder{font-weight:850;font-size:.9rem;color:var(--camp);border:2px dashed var(--camp);border-radius:10px;padding:2px 14px;align-self:center}
+main[data-wait] .controls,main[data-wait] #drawline{display:none}
 .controls{display:grid;grid-template-columns:2fr 1fr;gap:8px}
 .panel .controls button{min-height:56px;font-size:1.05rem;white-space:nowrap}
+.panel .controls.end{grid-template-columns:minmax(0,2fr) minmax(max-content,1fr)}
+.panel .controls.end #speed{padding-inline:14px}
 .drawline{font-size:.66rem;color:var(--muted);line-height:1.2}
 @media(max-height:600px){#drawline{display:none}#talk{font-size:.82rem;line-height:1.2}}
 
@@ -1519,6 +1522,8 @@ const BoomLines = {
   empty: [['I meant that.', ''], ['Just checking the spring.', 'And my pulse.'], ['Ha. Never flinched.', 'Flinched.'], ['That was a stretch.', 'Very athletic.'], ['Warming up the gun.', ''], ['I heard it was empty.', 'From nobody.'],
     ['Saved it for later.', ''], ['Scared? Of a click?', 'Yes.'], ['My boot had a pebble.', ''], ['I was fixing my posture.', ''], ['Suspense. I planned it.', ''], ['Cute noise.', 'Do not repeat it.'],
     ['Did you hear something?', 'My stomach.'], ['Still pretty.', 'Still alive. Wow.'], ['Too easy.', 'My heart disagrees.'], ['That all the gun has?', 'Good. Good good.'], ['I blinked on purpose.', ''], ['A warning shot. Silent.', '']],
+  wait: [['I ain\u2019t nervous.', 'My hat is sweating.'], ['Take your time.', 'I got all noon.'], ['I could do this all day.', 'Please, not all day.'], ['Nice watch.', 'Slow watch?'],
+    ['My finger is bored.', 'Or shaking. Bored.'], ['I napped through worse.', 'No I did not.'], ['Tick all you like.', 'Tock less.'], ['Still pretty as a penny.', 'A damp penny.']],
   hit: [['That tickled.', 'It did not.'], ['Seen worse.', 'I have not.'], ['That all you got?', 'Please be all.'], ['Good. Now I am angry.', 'And leaky.'], ['I let you have that one.', ''], ['Just a scratch.', 'A deep, large scratch.'],
     ['My lawyer saw that.', ''], ['It adds character.', 'Too much character.'], ['I wanted a dent there.', ''], ['Ow is a cowboy word.', 'Ow ow ow.']],
   miss: [['I meant to miss.', ''], ['Consider yourself warned.', 'I have no more.'], ['The wind took it.', 'There is no wind.'], ['I shot your shadow.', 'It had it coming.'], ['The wall was rude to me.', ''], ['Fancy footwork.', 'Feet never moved.'],
@@ -1634,6 +1639,12 @@ const BoomSynth = (() => {
       for (const [t, g] of [[.27, .32], [.52, .2], [.86, .11]]) b.noise(t, .3, g, 'band', 700, 320, .9, .02); // the canyon answers
     }],
     roar: [1.6, .55, .4, b => { b.voices(0, 1.45, .9, 520, 780, 9); b.voices(.12, 1.2, .5, 660, 900, 6); b.noise(0, 1.4, .3, 'band', 1100, 1500, .7, .25); for (let i = 0; i < 14; i++) b.noise(.1 + b.rnd() * 1.1, .02, .35, 'band', 1800 + b.rnd() * 1400, 0, 2); }], // a posse on its feet
+    // the wait: a soft tick, a small music box as the lid opens, two notes each minute, a low toll, the lid shutting
+    tick: [.12, .16, .08, b => { b.noise(0, .006, 1, 'band', 3800, 0, 3); b.metal(.001, b.jitter(2100, .04), .25, .035, [1, 1.7]); }],
+    music: [2.6, .3, .45, b => { [[0, 587], [.24, 880], [.48, 784], [.84, 659], [1.08, 988], [1.44, 740]].forEach(([t, f]) => b.metal(t, f, .55, .9, [1, 3.01, 5.2])); b.noise(0, .02, .4, 'high', 3000); }],
+    chime: [1.8, .3, .45, b => { b.metal(.001, 740, .6, 1.3, [1, 2.76, 5.4]); b.metal(.36, 554, .6, 1.4, [1, 2.76, 5.4]); }],
+    toll: [2.4, .4, .5, b => { b.noise(0, .03, .4, 'band', 1400); b.metal(.001, 262, .55, 2, [1, 2.02, 2.41, 3.01, 4.17]); b.metal(.001, 131, .25, 1.5, [1, 1.19, 1.5]); }],
+    snap: [.4, .7, .14, b => { b.noise(0, .012, 1.2, 'high', 2500); b.metal(.001, 1650, .5, .09); b.thud(0, 180, .8, .08); }],
     // a quick draw: two cracks almost on top of each other and a struck anvil, nothing else sounds like it
     quick: [1.3, .9, .3, b => { for (const [t, g] of [[0, .8], [.09, 1.2]]) { b.noise(t, .02, g, 'high', 2600); b.thud(t, 150, g * .8, .12); } b.metal(.092, 830, .75, .9, [1, 2.76, 5.4, 8.9]); b.metal(.092, 1245, .3, .7, [1, 2.76]); }],
     ricochet: [1, .5, .35, b => {
@@ -1662,7 +1673,7 @@ const BoomSynth = (() => {
   // Only the sounds that repeat back to back get more than one take; pitch and level vary at every hit anyway.
   const VARIANTS = { shot: 2, spin: 3, dry: 2, cock: 2 };
   // Sounds with little above 10 kHz are built at half rate: half the work on a slow phone.
-  const HALF = new Set(['roar', 'shot', 'body', 'hat', 'creak', 'crow', 'wind', 'bell', 'heart', 'murmur', 'gasp', 'hush', 'sting_win', 'sting_lose']);
+  const HALF = new Set(['music', 'chime', 'toll', 'roar', 'shot', 'body', 'hat', 'creak', 'crow', 'wind', 'bell', 'heart', 'murmur', 'gasp', 'hush', 'sting_win', 'sting_lose']);
   // The finished samples of one variant: trimmed, set to its level, edges faded.
   function make(name, variant = 0, sr = 44100) {
     const [seconds, level, , recipe] = RECIPES[name];
@@ -1782,6 +1793,90 @@ const BoomAudio = (() => {
     return on;
   }
   return { unlock, play, render, log, setClock: f => { clock = f; }, toggle, get state() { return ctx ? ctx.state : 'none'; } };
+})();
+</script>
+
+<script id="wait">
+'use strict';
+/* ---------- waiting for the seals: the time rules, and the pocket watch ---------- */
+// Pure: everything comes from the clock, so a tab that slept shows the right time at once.
+const BoomWait = (() => {
+  const MARKS = [180, 120, 60];
+  // ?wait=240 waits that long before the duel; ?late=5 makes the result that much later still (for trying it out)
+  function params(search) {
+    const q = new URLSearchParams(search), num = k => Math.min(3600, Math.max(0, Math.floor(Number(q.get(k)) || 0)));
+    return { wait: num('wait'), late: num('late') };
+  }
+  const remaining = (now, target) => Math.max(0, Math.ceil((target - now) / 1000));
+  const phase = (now, target, ready) => (now < target ? 'count' : ready ? 'done' : 'late');
+  const format = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  // how tense they are: 0 lazy, 1 fingers tapping, 2 a sweat drop, 3 the last minute
+  const tension = s => (s > 180 ? 0 : s > 120 ? 1 : s > 60 ? 2 : 3);
+  // the full minute passed between two looks at the clock; only the latest one, never a burst
+  const beat = (before, now) => MARKS.filter(m => before > m && now <= m && now > 0).pop() || 0;
+  // at most four lines in the whole wait, evenly spread
+  function lineTimes(total) {
+    const n = Math.min(4, Math.floor(total / 20));
+    return Array.from({ length: n }, (_, i) => Math.round(total * (1 - (i + .5) / n)));
+  }
+  const lineDue = (times, before, now) => times.some(t => before > t && now <= t && now > 0);
+  return { MARKS, params, remaining, phase, format, tension, beat, lineTimes, lineDue };
+})();
+
+const BoomWatch = (() => {
+  const DARK = '#1b1512', ROMAN = ['XII', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+  let face = null, lid = null, size = 0;
+  const brass = (g, r) => {
+    const f = g.createLinearGradient(-r, -r, r, r);
+    for (const [at, c] of [[0, '#fbe3a0'], [.35, '#c99a3c'], [.55, '#f4d27c'], [1, '#7d5a1e']]) f.addColorStop(at, c);
+    return f;
+  };
+  const disc = (g, r, fill, line = 0) => { g.beginPath(); g.arc(0, 0, r, 0, 6.2832); g.fillStyle = fill; g.fill(); if (line) { g.lineWidth = line; g.strokeStyle = DARK; g.stroke(); } };
+  // the two still parts are painted once for each size
+  function paint(R, ratio) {
+    size = R * ratio;
+    const sheet = draw => {
+      const c = document.createElement('canvas'), w = Math.ceil((R * 2 + 8) * ratio);
+      c.width = c.height = w;
+      const g = c.getContext('2d'); g.setTransform(ratio, 0, 0, ratio, w / 2, w / 2); draw(g); return c;
+    };
+    face = sheet(g => {
+      disc(g, R, brass(g, R), 2.5); disc(g, R * .86, '#f6ecd2', 1.2);
+      g.strokeStyle = DARK;
+      for (let i = 0; i < 60; i++) { const a = i * Math.PI / 30, big = i % 5 === 0; g.lineWidth = big ? 1.4 : .6; g.beginPath(); g.moveTo(Math.sin(a) * R * .84, -Math.cos(a) * R * .84); g.lineTo(Math.sin(a) * R * (big ? .77 : .8), -Math.cos(a) * R * (big ? .77 : .8)); g.stroke(); }
+      g.fillStyle = DARK; g.font = `900 ${Math.max(7, R * .14)}px Georgia, serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+      ROMAN.forEach((n, i) => { const a = i * Math.PI / 6; g.fillText(n, Math.sin(a) * R * .63, -Math.cos(a) * R * .63); });
+    });
+    lid = sheet(g => { // engraved: rings, a rosette and a star
+      disc(g, R, brass(g, R), 2.5);
+      g.strokeStyle = '#6b4a16'; g.lineWidth = 1.1;
+      for (const r of [.86, .8, .42]) { g.beginPath(); g.arc(0, 0, R * r, 0, 6.2832); g.stroke(); }
+      for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8; g.beginPath(); g.ellipse(Math.cos(a) * R * .61, Math.sin(a) * R * .61, R * .18, R * .07, a, 0, 6.2832); g.stroke(); }
+      g.beginPath();
+      for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, r = R * (i % 2 ? .13 : .3); g[i ? 'lineTo' : 'moveTo'](Math.sin(a) * r, -Math.cos(a) * r); }
+      g.closePath(); g.fillStyle = '#8a6422'; g.fill(); g.stroke();
+    });
+  }
+  // open: 0 shut, 1 the lid right back. rem: whole seconds left; notch: the second hand's place when the seal is late.
+  function draw(g, x, y, R, ratio, { open, rem, notch }) {
+    if (size !== R * ratio) paint(R, ratio);
+    const w = R * 2 + 8, put = img => g.drawImage(img, -w / 2, -w / 2, w, w);
+    g.save(); g.translate(x, y);
+    // the crown and its ring
+    g.lineWidth = 4; g.strokeStyle = DARK; g.beginPath(); g.arc(0, -R - 11, 7, 0, 6.2832); g.stroke(); g.lineWidth = 2; g.strokeStyle = '#d8ae52'; g.stroke();
+    g.fillStyle = '#c99a3c'; g.fillRect(-5, -R - 6, 10, 7); g.lineWidth = 1.5; g.strokeStyle = DARK; g.strokeRect(-5, -R - 6, 10, 7);
+    // the lid swung back to the left, narrow as it turns
+    if (open > .02) { g.save(); g.translate(-R * (.1 + 1.3 * open), 0); g.scale(Math.max(.12, 1 - .58 * open), 1); put(lid); g.restore(); }
+    put(face);
+    const hand = (a, len, width, color) => { g.strokeStyle = color; g.lineWidth = width; g.lineCap = 'round'; g.beginPath(); g.moveTo(-Math.sin(a) * R * .14, Math.cos(a) * R * .14); g.lineTo(Math.sin(a) * len, -Math.cos(a) * len); g.stroke(); };
+    // short hand: minutes left. Red hand: the seconds left, running back to twelve.
+    hand(rem / 60 / 12 * 6.2832, R * .42, 3.5, DARK); // at four minutes it points at IV
+    hand(((notch ?? rem) % 60) / 60 * 6.2832, R * .74, 1.6, '#a5231c');
+    disc(g, R * .06, '#c99a3c', 1);
+    if (open < 1) { g.save(); g.translate(-R * 1.4 * open, 0); g.scale(Math.max(.12, 1 - .58 * open), 1); g.globalAlpha = 1 - open * .2; put(lid); g.restore(); }
+    g.restore();
+  }
+  return { draw };
 })();
 </script>
 
@@ -2372,7 +2467,7 @@ const BoomStage = (() => {
       const x = b.c === 'left' ? clamp(hx - w / 2, 4, half - w - 3) : clamp(hx - w / 2, half + 3, W - w - 4);
       // over the hat where there is room under the cylinders and the clock; otherwise down over its own boots.
       // Never on a face.
-      const roof = phase === 'fight' ? Math.max(cylR * 2 + 16, clockR() * 2 + 30) : cyl.show > 0 ? cylR * 2 + 16 : 50;
+      const roof = phase === 'wait' ? watchSpot()[1] + watchSpot()[2] + 34 : phase === 'fight' ? Math.max(cylR * 2 + 16, clockR() * 2 + 30) : cyl.show > 0 ? cylR * 2 + 16 : 50;
       const above = ground - size * 1.03 - hh - 8, high = above >= roof;
       const y = high ? above : Math.min(H - hh - 3, ground - size * .2);
       const pop = calm.matches ? 1 : outBack(Math.min(1, b.age / .16));
@@ -2510,8 +2605,10 @@ const BoomStage = (() => {
   function tick(stamp) {
     if (!running) return;
     frame = requestAnimationFrame(tick);
-    const dtReal = last ? Math.min(.1, (stamp - last) / 1000) : 0;
-    watchSpeed(dtReal);
+    let dtReal = last ? Math.min(.1, (stamp - last) / 1000) : 0;
+    const resting = waiting && waiting.rem > 10;
+    if (resting && last && stamp - last < 30) return; // about thirty pictures a second while waiting
+    if (!resting) watchSpeed(dtReal);
     last = stamp;
     const started = performance.now();
     update(dtReal);
@@ -2570,6 +2667,7 @@ const BoomStage = (() => {
     keepOnStreet();
     arrive(dtReal * speed);
     idle(dt);
+    if (waiting) waitStep(dtReal);
     dim += ((dimTarget || (danger ? .16 : 0)) - dim) * Math.min(1, dtReal * 8);
     if (danger && phase === 'fight' && !skipping && (heartT -= dtReal * speed) <= 0) { heartT = 1.05; BoomAudio.play('heart', 1); }
     if (hooks.frame) hooks.frame(dt, dtReal);
@@ -2591,6 +2689,7 @@ const BoomStage = (() => {
     for (const s of marksOnGround) oval(g, s.x, s.y, s.r, s.r * .2, 'rgba(30,12,5,.4)');
     drawShadows();
     for (const c of CAMPS) A.draw(g, F[c], home(c), ground, size, time, hp[c]);
+    if (waiting && waiting.tense < 2) for (const c of CAMPS) matchstick(c);
     drawProps();
     for (const p of pool) {
       if (p.life <= 0) continue;
@@ -2610,6 +2709,7 @@ const BoomStage = (() => {
     drawCounts();
     drawRoll(worldDt);
     drawClock(worldDt);
+    if (waiting) drawWait();
     drawBubbles(dtFrame);
     drawCloseup(dtFrame * speed);
     drawWords(true, worldDt);
@@ -2677,7 +2777,10 @@ const BoomStage = (() => {
       cheer(c, .3);
     }
     hp = { ...after };
-    hooks.hp(after);
+    // on a quick draw the bars and the words show the number before it doubles
+    const shown = { ...after };
+    for (const h of hits) if (h.quick) { shown[h.c] += Math.max(0, h.damage - h.quick.base); h.quick.after = after; h.quick.hooks = hooks; }
+    hooks.hp(shown);
     shake(T.shake, hits.length === 1 ? -F[worst.c].dir : 0, .3);
     hitstop(T.stop);
     doFlash(tier === 'small' ? .3 : tier === 'big' ? .5 : .7);
@@ -2689,8 +2792,8 @@ const BoomStage = (() => {
   }
   // Who called it: the shooter's posse, how much of it agreed (the real share, nothing new), and its crowd up.
   const CALLS = [
-    { from: 60, text: 'COMMUNITY CALL!!', px: 34, jump: 1.5, shake: 6, roar: 1 },
-    { from: 40, text: 'COMMUNITY CALL!', px: 27, jump: .9, shake: 0, roar: .5 },
+    { from: 80, text: 'COMMUNITY CALL!!', px: 34, jump: 1.5, shake: 6, roar: 1 },
+    { from: 60, text: 'COMMUNITY CALL!', px: 27, jump: .9, shake: 0, roar: .5 },
     { from: 0, text: 'HIT', px: 22, jump: 0, shake: 0, roar: 0 },
   ];
   const STAMP = () => cylR * 2 + 56, NUMBER = rows => STAMP() + 64 + (rows - 1) * 62;
@@ -2713,7 +2816,9 @@ const BoomStage = (() => {
     if (i < 0) return;
     sleep(.75).then(() => {
       const h = hits[i], num = numbers[i], twice = h.quick.twice > h.quick.base;
+      h.quick.hooks.hp(h.quick.after); // also after a skip, so the bars never stay behind
       if (skipping || !num) return;
+      talk(h.quick.said);
       words = words.filter(w => !w.plate && !w.stamp);
       word({ t: .2, x: W / 2, y: STAMP(), px: Math.min(46, W * .105), color: '#ffe25a', rot: -.07, text: `QUICK DRAW \u00d7${BoomLogic.CONFIG.quickDraw}`, sec: 1.1, stamp: true });
       Object.assign(num, { t: .2, sec: 1.3, popped: 0, y: NUMBER(1), px: clamp(30 + h.damage * .3, 40, 54), text: twice ? `${h.quick.base} \u2192 ${h.quick.twice}` : `-${h.damage}` });
@@ -2776,6 +2881,81 @@ const BoomStage = (() => {
     await sleep(.65);
     drop(ring);
     dimTarget = 0;
+  }
+
+  /* ----- waiting for the seals: a pocket watch between them ----- */
+  // Mostly quiet. One small beat a minute; the only strong moment is the last ten seconds.
+  let waiting = null;
+  const WAIT_ACTS = [['brim', 'nails'], ['drum', 'tap'], ['glance', 'wipe'], ['gulp', 'knee']];
+  // o: {target (ms, like Date.now), ready() -> has the result come, say(text) for screen readers}
+  function wait(o) {
+    reset(); phase = 'wait'; cyl.show = 0; trays = trays || { t: 9, open: null, text: null };
+    for (const c of CAMPS) { const f = F[c]; f.gunHeld = false; f.lean = 0; f.twist = 0; A.pose(f, 'idle', 0); f.act = null; f.sweat = 0; }
+    const now = Date.now(), rem = BoomWait.remaining(now, o.target);
+    sound('music', 1);
+    return new Promise(done => {
+      waiting = { ...o, done, rem, tense: BoomWait.tension(rem), times: BoomWait.lineTimes(rem), open: calm.matches ? 1 : 0, actT: 3, turn: 0, shut: null, glare: 0, notch: 0, lateT: 0 };
+    });
+  }
+  function waitStep(dt) {
+    const w = waiting, now = Date.now(), rem = BoomWait.remaining(now, w.target), before = w.rem, phaseNow = BoomWait.phase(now, w.target, w.ready());
+    if (w.shut !== null) { // the lid is shut: half a second of nothing, then on with it
+      w.shut += dt; w.open = Math.max(0, 1 - w.shut / .15); w.glare = Math.max(0, w.glare - dt * 1.5);
+      if (w.shut >= .65) { waiting = null; w.done(); }
+      return;
+    }
+    w.open = Math.min(1, w.open + dt * 1.6);
+    w.rem = rem; w.tense = BoomWait.tension(rem);
+    if (phaseNow === 'done') { w.shut = 0; sound('snap', 1); w.say(''); return; }
+    if (phaseNow === 'late') { // never a frozen 0:00: the hand goes on, slowly
+      if ((w.lateT -= dt) <= 0) { w.lateT = 2; w.notch = (w.notch + 1) % 60; sound('tick', .7); if (w.notch === 1) w.say('Waiting for the seal.'); }
+    } else if (rem !== before) {
+      if (before - rem === 1) sound('tick', rem <= 60 ? 1.2 : .7); // after a sleeping tab: no burst
+      const mark = BoomWait.beat(before, rem);
+      if (mark) {
+        w.say(`${mark / 60} minute${mark > 60 ? 's' : ''} left.`);
+        sound(mark === 180 ? 'chime' : mark === 120 ? 'wind' : 'toll', mark === 120 ? .7 : 1);
+        if (mark === 180) for (const c of CAMPS) smoke(home(c), ground - 4, 5, size * .18, '#e8c79a');
+        if (mark === 120) smoke(W / 2, ground - 4, 6, W * .2, '#e8c79a');
+      }
+      if (rem <= 10 && rem > 0) sound('heart', 1);
+      if (rem === 10) w.say('Ten seconds.');
+      if (BoomWait.lineDue(w.times, before, rem)) say(any(CAMPS), 'wait', true);
+    }
+    const last = phaseNow === 'count' && rem <= 10;
+    w.glare += ((last ? (11 - rem) / 10 : 0) - w.glare) * Math.min(1, dt * 4);
+    // fear shows a little more each minute, one fighter at a time, and they cover it up
+    if ((w.actT -= dt) <= 0) {
+      w.actT = rnd(5, 8);
+      const c = CAMPS[w.turn++ % 2], f = F[c], list = WAIT_ACTS[w.tense];
+      if (w.tense === 0 && w.turn % 3 === 0) A.pose(f, 'tip', .8); else A.act(f, list[Math.floor(w.turn / 2) % list.length]);
+      if (w.tense === 2) { f.sweat = 1.4; sleep(.5).then(() => { if (waiting) lean(foe(c), { lean: -.16, twist: .14 }, .3, ease).then(() => sleep(.9)).then(() => straighten(foe(c), .3)); }); }
+      if (w.tense === 3) sleep(1.1).then(() => { if (waiting) { f.vsq = 5; A.pose(f, 'ready', 1.2); } }); // chest out again
+    }
+  }
+  // a match to chew on while there is all the time in the world
+  function matchstick(c) {
+    const [x, y] = at(c, 14, -68), d = F[c].dir, s = k(), bob = calm.matches ? 0 : Math.sin(time * 5 + (d > 0 ? 0 : 2)) * 2 * s;
+    path(g, [x, y, x + d * 30 * s, y - 7 * s + bob], DARK, 4.5 * s); path(g, [x, y, x + d * 30 * s, y - 7 * s + bob], '#e9c78a', 2.2 * s);
+    oval(g, x + d * 31 * s, y - 7.3 * s + bob, 3.6 * s, 3.6 * s, '#c5362a', DARK, 1.4 * s);
+  }
+  const watchSpot = () => { const R = clamp(Math.min(W * .15, (ground - size * 1.03 - 62) / 2), 30, 84); return [W / 2 + R * .35, R + 24, R]; };
+  function drawWait() {
+    const w = waiting, [x0, y, R] = watchSpot(), tense = w.shut === null && w.rem <= 60 && w.rem > 0 && !calm.matches;
+    const x = x0 + (tense ? Math.sin(real * 47) * (w.rem <= 10 ? 1.6 : .7) : 0);
+    if (w.glare > .01) { // noon glare drains the light
+      const f = g.createRadialGradient(W / 2, 0, 0, W / 2, 0, H * 1.1);
+      f.addColorStop(0, `rgba(255,252,232,${w.glare * .8})`); f.addColorStop(1, `rgba(236,214,160,${w.glare * .42})`);
+      g.fillStyle = f; g.fillRect(0, 0, W, H);
+    }
+    const late = w.shut === null && w.rem === 0;
+    BoomWatch.draw(g, x, y, R, dpr, { open: w.open, rem: w.rem, notch: late ? w.notch : null });
+    const text = late ? 'Waiting for the seal' : BoomWait.format(w.rem), px = late ? 15 : 19;
+    g.font = `900 ${px}px ${FONT}`;
+    const half = g.measureText(text).width / 2 + 10, ty = y + R + 19;
+    g.fillStyle = 'rgba(27,21,18,.86)'; g.fillRect(x - half, ty - px * .75, half * 2, px * 1.5);
+    g.fillStyle = '#ffe9b0'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, x, ty);
+    if (w.shut === null && w.rem <= 10 && w.rem > 0) comic(String(w.rem), W / 2, ty + 58, 56, '#fff'); // one big number a second
   }
 
   /* ----- high noon ----- */
@@ -2884,14 +3064,14 @@ const BoomStage = (() => {
     if (hits.length) {
       const tier = impact(hits.map(c => ({ c: foe(c), damage: shots[c].done, share: shareOf(r, c), tierName: BoomLogic.CONFIG.tiers[r.bullet[c].tier].name.toUpperCase(),
         called: c === cyl.you && r.bullet[c].chamber === cyl.order,
-        quick: shots[c].quick && { base: BoomLogic.damage(r.bullet[c].power, r.tally[c].callers, r.tally[c].players, false, r.bullet[c].tier), twice: shots[c].damage } })), step.hp);
+        quick: shots[c].quick && { said: `${name(c)} hits for ${shots[c].done}, a quick draw!`, base: BoomLogic.damage(r.bullet[c].power, r.tally[c].callers, r.tally[c].players, false, r.bullet[c].tier), twice: shots[c].damage } })), step.hp);
     }
     // the same in words, for those who cannot see the stamp
-    const calls = hits.map(c => `${shareOf(r, c) >= 40 ? ' Community call' : ' Hit'}, ${shareOf(r, c)}%.${c === cyl.you && r.bullet[c].chamber === cyl.order ? ' You called it.' : ''}`).join('');
+    const calls = hits.map(c => `${shareOf(r, c) >= 60 ? ' Community call' : ' Hit'}, ${shareOf(r, c)}%.${c === cyl.you && r.bullet[c].chamber === cyl.order ? ' You called it.' : ''}`).join('');
     talk((jackpot ? `THE JACKPOT! And ${name(foe(jackpot))} dodged it!`
       : missed.length ? `${name(foe(missed[0]))} dodged ${name(missed[0])}'s shot!`
       : hits.length === 2 ? 'Same pull! Both hit at once!'
-      : hits.length ? `${name(hits[0])} hits for ${shots[hits[0]].done}${shots[hits[0]].quick ? ', a quick draw!' : '!'}`
+      : hits.length ? `${name(hits[0])} hits${shots[hits[0]].quick ? ', a quick draw!' : ` for ${shots[hits[0]].done}!`}`
       : dodging.length === 2 ? 'Two grand dodges. Zero bullets.'
       : fill(WASTED[wasted++ % WASTED.length], dodging[0], foe(dodging[0]))));
     if (calls && !skipping && hooks.call) hooks.call(calls.trim());
@@ -2986,7 +3166,7 @@ const BoomStage = (() => {
 
   function reset() {
     timers = []; tweens = []; closing = null; skipping = false; slow = 1; slowLeft = 0; freeze = 0; flash = 0; dim = 0; dimTarget = 0;
-    words = []; props = []; bubbles = [];
+    words = []; props = []; bubbles = []; waiting = null;
     Object.assign(clock, { pull: 0, known: false, pop: 0 });
     endRoll();
   }
@@ -3093,7 +3273,7 @@ const BoomStage = (() => {
   }
   // Between shots the street stays alive: the swagger and what leaks through it.
   const idle = dt => leaks(dt);
-  function stop() { running = false; cancelAnimationFrame(frame); endRoll(); }
+  function stop() { running = false; waiting = null; cancelAnimationFrame(frame); endRoll(); }
   // Jump to the end of a round, also after a skip.
   function settle(r) {
     hp = { ...r.hp }; unzoom(); props = []; words = []; bubbles = []; dimTarget = 0; cyl.show = 1;
@@ -3106,11 +3286,12 @@ const BoomStage = (() => {
     if (r.steps.length) cyl.at = r.steps[r.steps.length - 1].chamber;
   }
   return {
-    open, order, seal, fight, spinUntil, rest, between, finale, standoff, playRound, ko, skip, stop, settle, sleep, stats,
+    open, order, seal, fight, wait, spinUntil, rest, between, finale, standoff, playRound, ko, skip, stop, settle, sleep, stats,
     crowdInfo: () => Object.fromEntries(CAMPS.map(c => [c, { votes: votes[c] && votes[c].now, figures: crowd[c].length }])),
     setSpeed: v => { speed = v; },
     get time() { return real; },
     get closing() { return !!closing; },
+    get waiting() { return waiting && { rem: waiting.rem, shut: waiting.shut, open: waiting.open, watch: watchSpot() }; },
     get bubble() { return bubbles[0] || null; },
     measure: () => {
       const st = stands(), tip = c => home(c) + F[c].dir * (40 + A.GUN_TIP) * k();
@@ -3315,6 +3496,7 @@ function el(tag, className, text) {
 
 function show(state) {
   main.dataset.state = state;
+  if (state !== 'fight') delete main.dataset.wait;
   $('v-start').hidden = state !== 'start';
   $('v-duel').hidden = state === 'start';
   if (state === 'start') BoomStage.stop();
@@ -3447,7 +3629,7 @@ function newMatch(chosen) {
   show('pick');
   BoomStage.open({ you: camp, hp,
     // screen readers hear only the boast that opens a round and the one that closes it
-    quip: (pool, who, text, small) => { if (pool === 'start' || pool === 'winning' || pool === 'losing') $('quip').textContent = `${who}: ${text}${small ? ` (${small})` : ''}`; } });
+    quip: (pool, who, text, small) => { if (pool === 'start' || pool === 'wait' || pool === 'winning' || pool === 'losing') $('quip').textContent = `${who}: ${text}${small ? ` (${small})` : ''}`; } });
   buildHp();
   lockPicks(false);
   $('moodline').className = `moodline c${SIDE[camp]}`;
@@ -3624,8 +3806,29 @@ $('seal').onclick = async () => {
   const drawNumber = await rolling;
   // The list of fingerprints was fixed before this; the check later needs every one of them opened.
   record = { match, drawNumber, committed: entries.map(e => e.fingerprint), entries, mine: you };
-  play(L.resolveMatch(record));
+  const match_ = L.resolveMatch(record);
+  await waitForSeals();
+  play(match_);
 };
+
+// A real match waits about four minutes for the seals to open. Practice here has no wait, unless the
+// address asks for one (?wait=240). A real version passes the on-chain target time and result instead.
+async function waitForSeals() {
+  const { wait, late } = BoomWait.params(location.search);
+  if (!wait) return;
+  const target = Date.now() + wait * 1000, mine = match;
+  show('fight');
+  main.dataset.wait = 'on';
+  resetMeters({ left: C.hp, right: C.hp });
+  $('arena').setAttribute('aria-label', `A pocket watch between ${name('left')} and ${name('right')} counts down until the seals open.`);
+  $('talk').textContent = 'Sealed. Waiting for the seals to open.';
+  $('myorder').textContent = `Your bullets: chambers ${you.chambers.join(', ')}`;
+  $('myorder').className = `myorder c${SIDE[camp]}`;
+  $('talk').tabIndex = -1;
+  focus($('talk'));
+  await BoomStage.wait({ target, ready: () => Date.now() >= target + late * 1000, say: text => { $('quip').textContent = text; } });
+  if (mine === match) delete main.dataset.wait;
+}
 
 // The sealed duel plays itself: round after round, no button in between.
 async function play(m) {
