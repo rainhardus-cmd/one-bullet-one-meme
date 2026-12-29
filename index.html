@@ -2986,15 +2986,21 @@ const BoomStage = (() => {
   }
 
   /* ----- the two cylinders: the main progress display ----- */
+  // The gang's colour (or, without one, the shadow) follows the cylinder's own cog shape and turns with it.
+  function cog(x, R, angle, color, drop = 0, width = 2.5) {
+    x.save(); x.translate(0, drop); x.rotate(angle); BoomIron.outline(x, R);
+    if (color) { x.strokeStyle = color; x.lineWidth = width; x.lineJoin = 'round'; x.stroke(); } else { x.fillStyle = 'rgba(0,0,0,.3)'; x.fill(); }
+    x.restore();
+  }
   const cylAt = c => [c === 'left' ? cylR + 6 : W - cylR - 6, cylR + 11];
   function drawCylinder(c) {
-    const [x, y] = cylAt(c), R = cylR * (1 + cyl.pop * .09), color = A.camps[c].color;
-    g.save(); g.translate(x, y);
-    oval(g, 0, 3, R, R, 'rgba(0,0,0,.3)');
+    const [x, y] = cylAt(c), pop = 1 + cyl.pop * .09, R = cylR, color = A.camps[c].color;
+    g.save(); g.translate(x, y); g.scale(pop, pop);
     // the same machined cylinder as in the dock, made once per size and turned
     const turn = (1 - cyl.at) * 1.0472;
-    BoomIron.paintBody(g, cylR, c, turn, dpr);
-    oval(g, 0, 0, R - 3, R - 3, null, color, 2.5);
+    cog(g, R, turn, null, 3);
+    BoomIron.paintBody(g, R, c, turn, dpr);
+    cog(g, R - 3.5, turn, color);
     // Clicked chambers are empty. A bullet shows when it booms or the round ends; yours you can always see.
     for (let i = 1; i <= 6; i++) {
       const a = -1.5708 + (i - cyl.at) * 1.0472, cx = Math.cos(a) * R * .6, cy = Math.sin(a) * R * .6, r = R * .27;
@@ -3015,7 +3021,7 @@ const BoomStage = (() => {
     g.restore();
     // hammer above the top hole
     const hit = cyl.hammer[c];
-    g.save(); g.translate(x, y - R - 1); g.rotate((c === 'left' ? -1 : 1) * (hit > 0 ? 0 : .5));
+    g.save(); g.translate(x, y - R * pop - 1); g.rotate((c === 'left' ? -1 : 1) * (hit > 0 ? 0 : .5));
     g.fillStyle = '#ffd45a'; g.strokeStyle = DARK; g.lineWidth = 2.5; g.lineJoin = 'round';
     g.beginPath(); g.moveTo(-7, -9); g.lineTo(7, -9); g.lineTo(0, 7 + (hit > 0 ? 4 : 0)); g.closePath(); g.fill(); g.stroke();
     g.restore();
@@ -3038,7 +3044,7 @@ const BoomStage = (() => {
     }
     if (blur > .25) for (let i = 0; i < 3; i++) { const a = angle * .6 + i * 2.1; x.strokeStyle = `rgba(255,255,255,${.7 * blur})`; x.lineWidth = Math.max(1.5, B * .035); x.beginPath(); x.arc(0, 0, B * (.45 + i * .2), a, a + 1.4); x.stroke(); }
     x.restore();
-    oval(x, 0, 0, R - 2, R - 2, null, color, Math.max(1.5, R * .04));
+    cog(x, R * .95, angle, color, 0, Math.max(1.5, R * .04));
   }
   // Where the cylinder goes: the fighter's gun, in street coordinates.
   const gunAt = c => at(c, F[c].front[0] + 4, F[c].front[1] - 6);
