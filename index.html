@@ -90,6 +90,7 @@ dialog::backdrop{background:#000a}
 .filebtn input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer}
 .filebtn:focus-within{outline:3px solid var(--gold);outline-offset:2px}
 .bring{display:flex;gap:6px;align-items:end}.bring .field{flex:1;min-width:0;display:block}.bring .field input{display:block;width:100%;margin:4px 0 0}.bring button{min-height:46px;flex:none}
+.cheers{max-width:640px;margin:6px auto;padding:12px 16px;border:1px solid var(--rule);border-radius:12px;text-align:center;line-height:1.45;font-size:.9rem}.cheers b{display:block;color:var(--gold);margin-bottom:4px}
 .royal{display:block;padding:10px 12px;border:2px solid var(--gold);border-radius:12px;color:var(--text);text-decoration:none;line-height:1.35}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -431,6 +432,7 @@ main[data-noon] #drawline{display:block}
     </ul>
     <p class="sub center">The gangs are simulated fans made by this page. 3 rounds, 100 HP each. No wallet. Practice sends nothing anywhere.</p>
     <p class="sub center">Have a four.meme token? Press "Change symbol" and paste its address.</p>
+    <aside class="cheers"><b>To everyone who entered the hackathon</b>While we all wait for the results, come and have a duel, just for fun. Whatever the result: well done, all of you. Good luck with the contest, with your project, and with everything that comes after.</aside>
     <details class="same">
       <summary>The duel is the demo. The engine is the point.</summary>
       <ol>
@@ -5685,7 +5687,7 @@ $('noonWatch').onclick = () => { show('start'); watch(noonLast || BoomRecords[Bo
 if (HIGH_NOON.robot) {
   $('join').hidden = false;
   joinLabel();
-  document.querySelector('#v-start .sub').textContent = 'Practice gangs are simulated fans made by this page. 3 rounds, 100 HP each. No wallet. Nothing is sent unless you press Join high noon.';
+  document.querySelector('#v-start .sub').textContent = 'Practice gangs are simulated fans made by this page. 3 rounds, 100 HP each. No wallet. Nothing is sent unless you press Join high noon or look up a token.';
 }
 
 /* The peek match ("What if they could see?"): practice only. A rival who sees what your gang loads and loads one

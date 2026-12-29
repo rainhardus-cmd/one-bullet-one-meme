@@ -25,6 +25,8 @@ The demo is a western revolver duel between two coin symbols, for example DUDEBO
 | What it hides, and what it does not | [`engine/THREAT-MODEL.md`](engine/THREAT-MODEL.md) | The threat model of the engine: who could cheat, how, and what is left open |
 | The demo duel | `index.html` | Three buttons. "Play now" is practice: its random number and fans are simulated in the browser. "Watch a real duel" replays real match 1 from BNB testnet with its recorded seeds and picks. "Join high noon" plays a live match on BNB testnet, without a wallet |
 
+> **To everyone who entered the hackathon.** While we all wait for the results, come and have a duel, just for fun. Whatever the result: well done, all of you. Good luck with the contest, with your project, and with everything that comes after.
+
 ## In one line
 **You call** a chamber. **Your gang loads** the most-called one. **Luck decides** the rest: which chamber comes up first, fire or dodge, and the power.
 
