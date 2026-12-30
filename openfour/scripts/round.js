@@ -66,11 +66,12 @@ async function step(name, make) {
   return receipt;
 }
 const chainTime = async () => (await provider.getBlock('latest')).timestamp;
-async function until(time) {
+async function until(when) {
+  const time = Number(when);
   if (live) {
     for (let now; (now = await chainTime()) < time;) await sleep(Math.min(20, time - now));
   } else if (await chainTime() < time) {
-    await provider.send('evm_setNextBlockTimestamp', [Number(time)]);
+    await provider.send('evm_setNextBlockTimestamp', [time]);
     await provider.send('evm_mine', []);
   }
 }

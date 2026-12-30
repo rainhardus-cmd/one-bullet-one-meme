@@ -96,6 +96,9 @@ const keccakWords = (list) =>
   BigInt('0x' + Array.from(keccak_256(bytesOf(list.map(word).join(''))), (v) => v.toString(16).padStart(2, '0')).join(''));
 const mask = (k, context) => Number(keccakWords([...k, context]) & 3n);
 
+/** The fingerprint of a ballot that the vault stores. */
+export const ballotId = ({ u, c }) => keccakWords([...u.map(BigInt), BigInt(c)]);
+
 /** Same as SlowFuse.context(n, voter). */
 export function context({ chainId, vault, n, voter }) {
   const kind = BigInt('0x' + Array.from(new TextEncoder().encode('slow-fuse.v1'), (v) => v.toString(16)).join('').padEnd(64, '0'));
