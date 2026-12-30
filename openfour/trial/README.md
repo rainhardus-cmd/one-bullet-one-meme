@@ -1,6 +1,6 @@
 # Trial page: one sealed vote on BNB testnet
 
-One person with one browser wallet and about 0.03 tBNB runs a whole SealedRoyalty round on a public
+One person with one browser wallet and about 0.03 tBNB runs a whole Slow Fuse (`SealedRoyalty`) round on a public
 test chain, and opens the envelope with drand's live signature.
 
 **What is real and what is not.** The token is a stand-in made for this trial (`src/TrialSetup.sol`),

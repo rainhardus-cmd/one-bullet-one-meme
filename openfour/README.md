@@ -1,4 +1,6 @@
-# SealedRoyalty
+# Slow Fuse
+
+The contract is called `SealedRoyalty`; Slow Fuse is the name of the module.
 
 Private moves, public memes. Holders of a meme token decide what happens to its royalty by sealed
 vote. Nobody can read a choice while voting is open. After that, anyone can open every honest vote
