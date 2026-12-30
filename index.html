@@ -240,6 +240,7 @@ pre#bigcode{max-height:28dvh}
 .start button small{display:block;font-size:.66rem;font-weight:700;opacity:.8}
 .vs button.lead[aria-pressed=false]{background:var(--paper)}
 .real{font-size:.8rem;font-weight:800;color:var(--gold);text-align:center;line-height:1.25}
+.dare{display:grid;gap:4px;margin-top:8px}.dare .note{margin:0;text-align:center;overflow-wrap:anywhere;user-select:text}.dare .note:empty{display:none}
 .checklink{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:var(--gold);color:var(--ink);font-weight:900;text-decoration:none}
 #how{display:flex;flex-direction:column;gap:8px}
 #how[hidden],#checklink[hidden]{display:none}
@@ -432,6 +433,7 @@ main[data-noon] #drawline{display:block}
     </ul>
     <p class="sub center">The gangs are simulated fans made by this page. 3 rounds, 100 HP each. No wallet. Practice sends nothing anywhere.</p>
     <p class="sub center">Have a four.meme token? Press "Change symbol" and paste its address.</p>
+    <div class="dare"><button type="button" id="dareStart">Challenge another coin</button><p class="note" id="dareStartNote" role="status"></p></div>
     <aside class="cheers"><b>To everyone who entered the hackathon</b>While we all wait for the results, come and have a duel, just for fun. Whatever the result: well done, all of you. Good luck with the contest, with your project, and with everything that comes after.</aside>
     <details class="same">
       <summary>The duel is the demo. The engine is the point.</summary>
@@ -515,6 +517,7 @@ main[data-noon] #drawline{display:block}
               <button type="button" class="danger" id="cheat">Try to cheat</button>
               <button type="button" id="again">Play again</button>
             </div>
+            <div class="dare"><button type="button" id="dare">Challenge another coin</button><p class="note" id="dareNote" role="status"></p></div>
           </div>
         </div>
       </div>
@@ -4729,7 +4732,7 @@ for (const key of Object.keys(A.BUILTIN)) {
   const img = el('img');
   img.alt = '';
   b.append(img, A.BUILTIN[key].name);
-  b.onclick = () => { A.choose(editing, key); A.camps[editing].typed = ''; $('fname').value = ''; changed(); };
+  b.onclick = () => { A.choose(editing, key); A.camps[editing].address = null; A.camps[editing].typed = ''; $('fname').value = ''; changed(); };
   $('symbols').append(b);
 }
 $('file').onchange = async () => {
@@ -4738,11 +4741,17 @@ $('file').onchange = async () => {
   const c = editing;
   try {
     await A.useFile(c, file);
+    A.camps[c].address = null;
     $('fileNote').textContent = '';
     changed();
   } catch (err) { $('fileNote').textContent = 'That file could not be read as an image.'; }
   $('file').value = '';
 };
+async function bringIn(c, t) {
+  await A.useFile(c, await BoomToken.face(t.symbol, t.address));
+  A.camps[c].address = t.address;
+  A.camps[c].typed = t.symbol.slice(0, 12);
+}
 $('tload').onclick = async () => {
   const c = editing, note = $('fileNote');
   $('tload').disabled = true;
@@ -4750,9 +4759,8 @@ $('tload').onclick = async () => {
   try {
     const t = await BoomToken.read($('taddr').value);
     if (editing !== c || !$('sheet').open) return; // the sheet was closed meanwhile
-    await A.useFile(c, await BoomToken.face(t.symbol, t.address));
-    $('fname').value = t.symbol.slice(0, 12);
-    A.camps[c].typed = $('fname').value;
+    await bringIn(c, t);
+    $('fname').value = A.camps[c].typed;
     changed();
     note.textContent = `${name(c)} is in. ${t.four ? 'Launched on four.meme ✓' : 'Not launched on four.meme.'} Its logo is not on the chain; add it with "Use an image".`;
   } catch (err) {
@@ -4761,7 +4769,7 @@ $('tload').onclick = async () => {
 };
 $('taddr').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('tload').click(); } };
 $('fname').oninput = () => rename(editing, $('fname').value);
-$('reset').onclick = () => { A.choose(editing, A.defaults[editing]); A.camps[editing].typed = ''; $('fname').value = ''; $('fileNote').textContent = ''; changed(); };
+$('reset').onclick = () => { A.choose(editing, A.defaults[editing]); A.camps[editing].address = null; A.camps[editing].typed = ''; $('fname').value = ''; $('fileNote').textContent = ''; changed(); };
 $('done').onclick = () => $('sheet').close();
 $('changeL').onclick = () => openSheet('left');
 $('changeR').onclick = () => openSheet('right');
@@ -4819,7 +4827,7 @@ function watch(rec) {
   if (problems.length) { $('startNote').textContent = 'This recording does not match its replay, so it is not shown.'; return; }
   kept = { left: { ...A.camps.left }, right: { ...A.camps.right } };
   // your own match keeps your symbols
-  if (!rec.mine) for (const c of L.CAMPS) { A.choose(c, A.defaults[c]); A.camps[c].typed = ''; }
+  if (!rec.mine) for (const c of L.CAMPS) { A.choose(c, A.defaults[c]); A.camps[c].address = null; A.camps[c].typed = ''; }
   refresh();
   delete main.dataset.noon;
   delete main.dataset.wait;
@@ -5355,6 +5363,8 @@ function finish(m) {
   howItWasDecided(null);
   $('how').hidden = false;
   if (peekMode()) peekMode().offer(); // peek
+  main.dataset.won = m.winner;
+  $('dareNote').textContent = '';
   show('result');
   $('arena').setAttribute('aria-label', draw ? 'A tie' : `${name(m.winner)} blows the smoke off the gun, ${name(L.other(m.winner))} lost`);
   $('say').textContent = `${title} ${mine}`;
@@ -5381,6 +5391,8 @@ function finishReplay(m, title) {
   $('story').replaceChildren(...story(m));
   $('proof').hidden = $('proofmore').hidden = true;
   $('again').textContent = 'Back to start';
+  $('dareNote').textContent = '';
+  main.dataset.won = m.winner;
   show('result');
   $('arena').setAttribute('aria-label', m.winner === 'draw' ? 'A tie' : `${name(m.winner)} blows the smoke off the gun, ${name(L.other(m.winner))} lost`);
   $('say').textContent = `${title} ${realLine(replay)}`;
@@ -5693,7 +5705,46 @@ $('noonWatch').onclick = () => { show('start'); watch(noonLast || BoomRecords[Bo
 if (HIGH_NOON.robot) {
   $('join').hidden = false;
   joinLabel();
-  document.querySelector('#v-start .sub').textContent = 'Practice gangs are simulated fans made by this page. 3 rounds, 100 HP each. No wallet. Nothing is sent unless you press Join high noon or look up a token.';
+  document.querySelector('#v-start .sub').textContent = 'Practice gangs are simulated fans made by this page. 3 rounds, 100 HP each. No wallet. Nothing is sent unless you press Join high noon, look up a token or open a challenge with a token in it.';
+}
+
+/* ---------- a challenge: a link that brings two coins into the ring ---------- */
+// Only built-in symbols and token addresses travel in a link. Pictures and typed names stay in this browser.
+const RING = 'https://rainhardus-cmd.github.io/one-bullet-one-meme/';
+const seatKey = c => A.camps[c].address || (A.camps[c].image ? A.defaults[c] : A.camps[c].key);
+const dareUrl = () => `${RING}?${new URLSearchParams({ left: seatKey('left'), right: seatKey('right') })}`;
+async function dare(note, text) {
+  const url = dareUrl();
+  const own = L.CAMPS.some(c => A.camps[c].image && !A.camps[c].address) ? ' Your own picture stays here; the link shows a built-in coin instead.' : '';
+  if (navigator.share && matchMedia('(pointer: coarse)').matches) {
+    try { await navigator.share({ text, url }); note.textContent = own.trim(); return; } catch (err) { if (err.name === 'AbortError') return; }
+  }
+  try { await navigator.clipboard.writeText(`${text} ${url}`); note.textContent = `Link copied. Paste it anywhere.${own}`; }
+  catch (err) { note.textContent = `Copy this link: ${url}${own}`; }
+}
+$('dareStart').onclick = () => dare($('dareStartNote'), `${name('left')} vs ${name('right')}. High noon. Which gang do you lead?`);
+$('dare').onclick = () => {
+  const won = main.dataset.won;
+  dare($('dareNote'), won === 'draw' || !won ? `${name('left')} and ${name('right')} are still standing. Settle it:` : `${name(won)} just beat ${name(L.other(won))}. Think your gang can do better?`);
+};
+async function takeDare() {
+  const asked = new URLSearchParams(location.search), note = $('startNote');
+  if (!asked.has('left') && !asked.has('right')) return;
+  const missing = [];
+  for (const c of L.CAMPS) {
+    const want = asked.get(c);
+    if (!want) continue;
+    if (Object.hasOwn(A.BUILTIN, want)) { A.choose(c, want); A.camps[c].address = null; rename(c, ''); continue; }
+    if (!/^0x[0-9a-f]{40}$/i.test(want)) continue;
+    note.textContent = 'A challenger is riding in…';
+    try {
+      const t = await BoomToken.read(want);
+      if (main.dataset.state !== 'start') return; // a duel has begun without waiting
+      await bringIn(c, t);
+      rename(c, A.camps[c].typed);
+    } catch (err) { missing.push(want); }
+  }
+  if (main.dataset.state === 'start') note.textContent = missing.length ? 'One challenger could not be found on BNB Chain, so another coin stands in.' : `A challenge: ${name('left')} vs ${name('right')}. Which gang do you lead?`;
 }
 
 /* The peek match ("What if they could see?"): practice only. A rival who sees what your gang loads and loads one
@@ -5859,6 +5910,7 @@ refresh();
 A.ready.then(() => {
   for (const b of $('symbols').children) b.firstElementChild.src = A.dataUrl(b.dataset.key);
   requestAnimationFrame(idle);
+  takeDare();
 });
 })();
 </script>
