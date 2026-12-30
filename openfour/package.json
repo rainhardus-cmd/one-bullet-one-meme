@@ -1,15 +1,17 @@
 {
-  "name": "sealed-royalty",
-  "version": "0.1.0",
+  "name": "slow-fuse",
+  "version": "0.2.0",
   "private": true,
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "forge test && node --test test/open.test.js",
-    "test:fork": "node scripts/fork-run.js",
-    "build:trial": "forge build && forge build --root trial && node trial/build.js",
-    "build:crowd": "forge build && forge build --root trial && node crowd/build.js",
-    "test:crowd": "npm run build:crowd && node --test crowd/test/crowd.test.js",
-    "test:trial": "npm run build:trial && node --test trial/test/page.test.js && node --test trial/test/recovery.test.js && node --test trial/test/missed.test.js"
+    "test": "forge test && node --test test/seal.test.js",
+    "round": "forge build && node scripts/round.js",
+    "build:demo": "node demo/build.js",
+    "vectors": "node scripts/vectors.js"
+  },
+  "dependencies": {
+    "@noble/curves": "1.9.7",
+    "@noble/hashes": "1.8.0"
   }
 }

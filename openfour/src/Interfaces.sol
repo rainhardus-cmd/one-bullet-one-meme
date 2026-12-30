@@ -1,72 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.30;
 
-// The parts of SealDrawEngine, PancakeSwap V2 and OpenFour that SealedRoyalty uses.
-
-interface IEngine {
-    enum State {
-        None,
-        Scheduled,
-        Requested,
-        Drawn,
-        Void
-    }
-
-    struct Schedule {
-        uint40 openAt;
-        uint40 closeAt;
-        uint64 drandRound;
-    }
-
-    struct Envelope {
-        address voter;
-        uint8 side;
-        bytes ciphertext;
-        bytes signature;
-        bytes32[] proof;
-    }
-
-    struct Match {
-        address funder;
-        uint8 rounds;
-        uint8 sides;
-        uint8 options;
-        uint64 maxGasPrice;
-        address rules;
-        bytes32 voterRoot;
-        uint256 firstRound;
-        uint256 balance;
-    }
-
-    struct Round {
-        uint64 matchId;
-        uint8 index;
-        uint8 lead;
-        State state;
-        uint40 openAt;
-        uint40 closeAt;
-        uint40 requestedAt;
-        uint40 answeredAt;
-        uint64 drandRound;
-        uint64 firstBlock;
-        uint64 lastBlock;
-        bytes32 envelopeHash;
-        uint256 counts;
-        uint256 word;
-    }
-
-    function DRAND_GENESIS() external view returns (uint256);
-    function drandTime(uint64 round) external view returns (uint256);
-    function openMatch(address rules, bytes32 voterRoot, uint64 maxGasPrice, Schedule[] calldata schedule)
-        external
-        payable
-        returns (uint256);
-    function getMatch(uint256 matchId) external view returns (Match memory);
-    function getRound(uint256 roundId) external view returns (Round memory);
-    function submit(uint256 roundId, Envelope[] calldata envelopes) external returns (uint256);
-    function hasSealed(uint256 roundId, address voter) external view returns (bool);
-    function vrfSeed(uint256 roundId) external view returns (bytes32);
-}
+// The parts of PancakeSwap V2 and OpenFour that SlowFuse uses.
 
 interface IRouter {
     function WETH() external view returns (address);

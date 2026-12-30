@@ -53,14 +53,13 @@ jobs:
         with: { version: v1.7.1 }
       - run: npm ci
         working-directory: engine
+      - run: npm ci
+        working-directory: openfour
       - run: npm test
         working-directory: openfour
-      - name: The published trial page is this code
+      - name: The published page is this code
         working-directory: openfour
         run: |
-          npm run build:trial
-          cmp trial/dist/trial.html ../royalty/index.html
-          cmp trial/dist/trial.js ../royalty/trial.js
-          npm run build:crowd
-          cmp crowd/dist/crowd.html ../crowd/index.html
-          cmp crowd/dist/crowd.js ../crowd/crowd.js
+          npm run build:demo
+          cmp demo/dist/index.html ../vote/index.html
+          cmp demo/dist/vote.js ../vote/vote.js

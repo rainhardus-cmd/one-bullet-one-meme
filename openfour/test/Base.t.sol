@@ -2,53 +2,51 @@
 pragma solidity 0.8.30;
 
 import {Test} from "forge-std/Test.sol";
-import {SealDrawEngine} from "engine/src/SealDrawEngine.sol";
-import {MockVRFWrapper} from "engine/test/mocks/MockVRFWrapper.sol";
-import {SealedRoyalty} from "../src/SealedRoyalty.sol";
-import {IEngine, IRouter} from "../src/Interfaces.sol";
+import {SlowFuse} from "../src/SlowFuse.sol";
+import {Seal} from "../src/Seal.sol";
+import {Pairing} from "../src/Pairing.sol";
+import {IRouter} from "../src/Interfaces.sol";
 import {MockToken, MockPancake} from "./Mocks.sol";
 
-// Real: SealDrawEngine, SealedRoyalty, the BLS12-381 precompile. Mocked: token, pool, router, VRF wrapper.
+// Real: SlowFuse and all its cryptography. Mocked: token, pool, router. The beacon has a test key, so that the
+// tests can sign any round; Seal.t.sol uses drand's own key and a real round.
 abstract contract Base is Test {
-    uint256 constant ORDER = 0x73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001;
+    receive() external payable {} // opening fees
+
     uint256 constant SUPPLY = 1_000_000 ether;
 
-    MockVRFWrapper wrapper;
-    SealDrawEngine engine;
     MockToken token;
     MockPancake pancake;
-    SealedRoyalty template;
-    SealedRoyalty royalty;
+    SlowFuse template;
+    SlowFuse vault;
     address community = makeAddr("community");
-
-    struct Sealed {
-        address voter;
-        uint256 key;
-        bytes ciphertext;
-        bytes32 sigma;
-        bytes signature;
-    }
+    uint256 secret;
+    uint256[4] drandKey;
+    uint256[] points; // eight ballots' U, used in turn
+    uint256 used;
 
     function setUp() public virtual {
         vm.warp(1_800_000_000);
-        vm.txGasPrice(1 gwei);
-        wrapper = new MockVRFWrapper();
-        engine = new SealDrawEngine(address(wrapper));
+        string memory json = vm.readFile("test/seal.json");
+        secret = vm.parseJsonUint(json, ".testSecret");
+        uint256[] memory k = vm.parseJsonUintArray(json, ".testKey");
+        drandKey = [k[0], k[1], k[2], k[3]];
+        points = vm.parseJsonUintArray(json, ".testPoints");
         token = new MockToken();
         pancake = new MockPancake();
-        template = new SealedRoyalty(IEngine(address(engine)), IRouter(address(pancake)));
-        royalty = clone();
-        royalty.initialize(address(token), pancake.WETH(), address(0), new address[](0), params());
+        template = new SlowFuse(IRouter(address(pancake)), drandKey);
+        vault = clone();
+        vault.initialize(address(token), pancake.WETH(), address(0), new address[](0), params());
         token.mint(address(0xbeef), SUPPLY - 100_000 ether);
         vm.deal(address(this), 1000 ether);
     }
 
     function params() internal view returns (bytes memory) {
-        return abi.encode(community, uint32(1 days), uint32(1 hours));
+        return abi.encode(community, uint32(1 days));
     }
 
     /// EIP-1167, as ForwardVault does it
-    function clone() internal returns (SealedRoyalty) {
+    function clone() internal returns (SlowFuse) {
         bytes memory code = abi.encodePacked(
             hex"3d602d80600a3d3981f3363d3d373d3d3d363d73", address(template), hex"5af43d82803e903d91602b57fd5bf3"
         );
@@ -56,125 +54,53 @@ abstract contract Base is Test {
         assembly {
             a := create(0, add(code, 32), mload(code))
         }
-        return SealedRoyalty(payable(a));
+        return SlowFuse(payable(a));
     }
 
     function fundPot(uint256 amount) internal {
-        (bool ok,) = address(royalty).call{value: amount}("");
+        (bool ok,) = address(vault).call{value: amount}("");
         assertTrue(ok);
     }
 
     function start() internal returns (uint256) {
-        return royalty.startRound{value: 0.01 ether}();
+        return vault.startRound();
     }
 
-    /// k times the G2 generator, compressed
-    function g2(uint256 k) internal view returns (bytes memory) {
-        (bool ok, bytes memory out) = address(0x0e)
-            .staticcall(
-                abi.encodePacked(
-                    abi.encode(
-                        0x00000000000000000000000000000000024aa2b2f08f0a91260805272dc51051,
-                        0xc6e47ad4fa403b02b4510b647ae3d1770bac0326a805bbefd48056c8c121bdb8,
-                        0x0000000000000000000000000000000013e02b6052719f607dacd3a088274f65,
-                        0x596bd0d09920b61ab5da61bbdc7f5049334cf11213945d57e5ac7d055d042b7e
-                    ),
-                    abi.encode(
-                        0x000000000000000000000000000000000ce5d527727d6e118cc9cdc6da2e351a,
-                        0xadfd9baa8cbdd3a76d429a695160d12c923ac9cc3baca289e193548608b82801,
-                        0x000000000000000000000000000000000606c4a02ea734cc32acd2b02bc28b99,
-                        0xcb3e287e85a763af267492ab572e99ab3f370d275cec1da1aaa9075ff05f79be
-                    ),
-                    k
-                )
-            );
+    function sign(uint256 round) internal view returns (uint256[2] memory s) {
+        (uint256 x, uint256 y) = Seal.hashToPoint(round);
+        (bool ok, bytes memory out) = address(7).staticcall(abi.encode(x, y, secret));
         assertTrue(ok);
-        uint256[8] memory p = abi.decode(out, (uint256[8]));
-        (uint256 hi, uint256 lo) = p[6] == 0 && p[7] == 0 ? (p[4], p[5]) : (p[6], p[7]);
-        bool big = hi > 0x0d0088f51cbff34d258dd3db21a5d66b
-            || (hi == 0x0d0088f51cbff34d258dd3db21a5d66b
-                && lo > 0xb23ba5c279c2895fb39869507b587b120f55ffff58a9ffffdcff7fffffffd555);
-        return abi.encodePacked(uint128(p[2] | (uint256(big ? 0xa0 : 0x80) << 120)), p[3], uint128(p[0]), p[1]);
+        s = abi.decode(out, (uint256[2]));
     }
 
-    function scalar(bytes32 sigma, bytes32 message) internal pure returns (uint256 k) {
-        bytes32 h = sha256(abi.encodePacked("IBE-H3", sigma, message));
-        for (uint256 i = 1;; ++i) {
-            uint256 d = uint256(sha256(abi.encodePacked(uint8(i), uint8(0), h)));
-            k = (d & type(uint248).max) | ((d >> 249) << 248);
-            if (k < ORDER) return k;
-        }
+    /// The test knows the beacon's key, so it can seal without r: K = e(S, U)
+    function seal(string memory name, uint8 option) internal returns (SlowFuse.Ballot memory b) {
+        uint256 n = vault.roundCount();
+        uint256 i = used++ % 8 * 4;
+        b.voter = makeAddr(name);
+        b.u = [points[i], points[i + 1], points[i + 2], points[i + 3]];
+        b.c = uint8(Seal.open(sign(vault.getRound(n).drandRound), b.u, option, vault.context(n, b.voter)));
     }
 
-    /// A sender's side of tlock, without V (which the contract never reads).
-    function encrypt(bytes32 message, bytes32 sigma) internal view returns (bytes memory) {
-        return abi.encodePacked(
-            g2(scalar(sigma, message)), keccak256("V"), message ^ sha256(abi.encodePacked("IBE-H4", sigma))
-        );
-    }
-
-    function plaintext(uint256 n, address voter, uint8 option) internal view returns (bytes32) {
-        SealedRoyalty.Round memory r = royalty.getRound(n);
-        bytes32 tag = keccak256(
-            abi.encode(
-                keccak256("SealDrawEngine.bind.v1"),
-                block.chainid,
-                address(engine),
-                r.matchId,
-                r.engineRound,
-                uint8(1),
-                r.drandRound,
-                uint8(0),
-                voter
-            )
-        );
-        return bytes32(uint256(0x01) << 248 | uint256(option) << 232 | uint256(tag >> 128));
-    }
-
-    function seal(string memory name, uint8 option) internal returns (Sealed memory s) {
-        (s.voter, s.key) = makeAddrAndKey(name);
-        uint256 n = royalty.roundCount();
-        s.sigma = keccak256(abi.encode(name, n, option));
-        s.ciphertext = encrypt(plaintext(n, s.voter, option), s.sigma);
-        s.signature = sign(s.key, royalty.getRound(n).engineRound, s.ciphertext);
-    }
-
-    function sign(uint256 key, uint256 roundId, bytes memory c) internal view returns (bytes memory) {
-        bytes32 digest = keccak256(
-            abi.encodePacked(
-                "\x19\x01",
-                engine.domainSeparator(),
-                keccak256(
-                    abi.encode(
-                        keccak256("Envelope(uint256 roundId,uint8 side,bytes32 ciphertextHash)"),
-                        roundId,
-                        uint8(0),
-                        keccak256(c)
-                    )
-                )
-            )
-        );
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(key, digest);
-        return abi.encodePacked(r, s, v);
-    }
-
-    function cast_(Sealed memory s, uint256 amount) internal {
-        token.mint(s.voter, amount);
-        vm.startPrank(s.voter);
-        token.approve(address(royalty), amount);
-        royalty.vote(s.ciphertext, amount, s.signature);
+    function cast_(SlowFuse.Ballot memory b, uint256 amount) internal {
+        token.mint(b.voter, amount);
+        vm.deal(b.voter, b.voter.balance + 0.0004 ether);
+        vm.startPrank(b.voter);
+        token.approve(address(vault), amount);
+        vault.vote{value: 0.0004 ether}(b.u, b.c, amount);
         vm.stopPrank();
     }
 
-    function open(uint256 n, Sealed memory s) internal {
-        royalty.open(n, s.voter, s.ciphertext, s.sigma);
-    }
-
     function toOpening(uint256 n) internal {
-        vm.warp(royalty.getRound(n).openFrom);
+        vm.warp(vault.getRound(n).openFrom);
     }
 
-    function toSettle(uint256 n) internal {
-        vm.warp(royalty.getRound(n).openUntil);
+    function one(SlowFuse.Ballot memory b) internal pure returns (SlowFuse.Ballot[] memory l) {
+        l = new SlowFuse.Ballot[](1);
+        l[0] = b;
+    }
+
+    function open(uint256 n, SlowFuse.Ballot memory b) internal {
+        vault.lightAndOpen(n, sign(vault.getRound(n).drandRound), one(b));
     }
 }
