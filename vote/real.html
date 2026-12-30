@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slow Fuse: check a real round</title>
+<meta name="description" content="A sealed royalty vote that ran on BNB testnet. Your browser opens the ballots again and compares the count with the chain.">
+<link rel="stylesheet" href="./style.css">
+<main>
+  <h1>Check a real round.</h1>
+  <p id="intro"></p>
+  <div class="row"><button id="check" type="button">Open the ballots again</button></div>
+  <p id="status" role="status" aria-live="polite"></p>
+  <section id="result" class="box" hidden></section>
+  <ul id="ballots" aria-label="Ballots"></ul>
+  <details><summary>What is checked, and by whom?</summary>
+    <ol style="margin-top:10px">
+      <li>The key comes from <a href="https://drand.love">drand</a>, not from us or the chain. Your browser checks drand's signature.</li>
+      <li>A public BNB testnet node gives the fingerprint of every ballot the contract stored. Your browser compares it with the ballot on this page.</li>
+      <li>Your browser opens every ballot with the key and adds up the weights.</li>
+      <li>The count must equal the one the contract made.</li>
+    </ol>
+    <p>The page trusts the public node for what is on the chain. The explorer links show the same.</p></details>
+  <details><summary>Transactions</summary><ul id="steps"></ul></details>
+  <p class="muted"><a href="./">Try to hide your vote</a> · <a href="https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/main/openfour">How it works, the contract and its tests</a></p>
+</main>
+<script type="module" src="./real.js"></script>
+</html>

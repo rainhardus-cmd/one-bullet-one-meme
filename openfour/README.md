@@ -2,7 +2,7 @@
 
 A tax vault template for OpenFour. Holders of a meme token decide by sealed vote what happens to its royalty. [Try the idea in a minute](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/), without a wallet.
 
-Not audited, not on mainnet. Tested with OpenFour's own kit on a local copy of BNB testnet.
+Not audited, not on mainnet. One whole round ran on BNB testnet, with a token made by OpenFour's own code: [check it in your browser](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/real.html).
 
 ## Where it attaches to OpenFour
 
@@ -98,7 +98,7 @@ KIT=<openfour-docs>/developer/fork-deploy npm run round
 
 The invariants, over random calls in any order: BNB leaves only by a decided option or as an opening fee, the fees held are those of the closed ballots, locked tokens are present, and the count is what the voters chose.
 
-`npm run round` is the whole life of a token on a local copy of chain 97. It deploys a new OpenFour set with its `fork-deploy` kit, creates a tax token with this vault, buys it to the pool, runs one round with eight wallets, settles, buys back and burns, and returns the tokens. Not real there: balances, the clock, and drand's key, because drand has not signed the future yet (a test key does). All eight wallets follow a script, so it tests the machine, not a crowd. It changes two things in its copy of the kit: the token pays holders too (80/20, 5% tax), and how the RPC client polls.
+`npm run round` is the whole life of a token on a local copy of chain 97. With `LIVE=1` it runs on BNB testnet itself, see [below](#the-public-round). It deploys a new OpenFour set with its `fork-deploy` kit, creates a tax token with this vault, buys it to the pool, runs one round with eight wallets, settles, buys back and burns, and returns the tokens. Not real on the local copy: balances, the clock, and drand's key, because drand has not signed the future yet (a test key does). All eight wallets follow a script, so it tests the machine, not a crowd. It changes two things in its copy of the kit: the token pays holders too (80/20, 5% tax), and how the RPC client polls.
 
 ## Gas (local copy of chain 97, with OpenFour's token)
 
@@ -115,9 +115,29 @@ The invariants, over random calls in any order: BNB leaves only by a decided opt
 
 At 0.1 gwei, opening a ballot costs about 0.00039 BNB.
 
+## The public round
+
+30 December 2026, BNB testnet, `LIVE=1 npm run round`. A fresh set of proxies of OpenFour's testnet code came first (50 transactions), then this:
+
+| | |
+| --- | --- |
+| Template, [exact source match](https://repo.sourcify.dev/97/0x292974193528c13462B964f4d63cD9F0F6341D49) | [`0x2929…1D49`](https://testnet.bscscan.com/address/0x292974193528c13462B964f4d63cD9F0F6341D49), [5,168,367 gas](https://testnet.bscscan.com/tx/0x3c9a19b7227b7cdfb81da13854e7882729bca1e74aae049c5935a429b0e59ee4) |
+| The token's vault | [`0xf4D8…1D4C`](https://testnet.bscscan.com/address/0xf4D8311eC398521138D02609ddbd092f1CBa1D4C) |
+| The token | [`0x657F…B65D`](https://testnet.bscscan.com/token/0x657F60c4A5c4c47D346a2f0BF683c2700283B65D) |
+| 15:18:51 UTC, the round starts | [113,439 gas](https://testnet.bscscan.com/tx/0xcdc9fd22fc179e939c19cf0b4f3b9d15528502f86106fdcd9ab9af34fea96ce9) |
+| 15:18:56, eight sealed ballots | about 349,000 gas each |
+| 15:33:54, drand's key | [212,108 gas](https://testnet.bscscan.com/tx/0xda94406d28b2f202aece5d62c49d006ca32ba88e9e7ae5ee2c690b827adaa6c0) |
+| 15:33:56, all ballots opened by one wallet | [15,565,010 gas](https://testnet.bscscan.com/tx/0x17fe5e615e64f3bcf24698820a757991b0e0b4a227de20c3cd33904229e598b7), [15,569,774 gas](https://testnet.bscscan.com/tx/0x31b1d26831667f8048347a53fb35b31a4ab2ad395c1c0bd5e8803e11d7f32136) |
+| 15:33:59, the result | [173,315 gas](https://testnet.bscscan.com/tx/0x0faf4d57339691e4b6e0739f83a648e93a5897ef5ecf1fc316d1e2b343e00e2c) |
+| 16:04:05, buy back and burn | [323,122 gas](https://testnet.bscscan.com/tx/0xf3f79eadf9b7744bb9f7f8a0e931ab10d4d2f9b57a5f173165c9583c1ef5bdf7), 18,774,629 tokens |
+
+The count: keep 120M, buy and burn 680M, holders 510M, community 90M. "Sly" had 200M on each of two sides, and both counted. "Copycat" sent Ava's ballot ("buy and burn") as its own, and it opened as "holders".
+
+What this does not show: all eight wallets were ours and followed a script. Most of the pot was our own top-up of 0.01 BNB; the token's tax gave 0.0004. The script stopped once while it waited for the key, because of a mistake in the script, and went on with the same round after a fix.
+
 ## Not tested
 
 - four.meme's create page reading `moduleEncodeSchema`.
-- This version on a public network. [The first version](https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/882547c/openfour#trial-on-the-public-testnet) ran there on 28 December 2026 with one voter and a stand-in token.
+- Voters who are not us.
 
 MIT.

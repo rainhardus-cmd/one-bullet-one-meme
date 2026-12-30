@@ -1,0 +1,28 @@
+:root { color-scheme: dark; --bg: #17110d; --card: #241b14; --line: #4a3828; --text: #f7ecdd; --muted: #c5b19a; --hot: #ffb23e; --ok: #9be27a; --bad: #ff8a73 }
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.5 system-ui, sans-serif; overflow-wrap: anywhere }
+main { width: min(720px, 100% - 32px); margin: auto; padding: 28px 0 60px }
+h1 { font-size: clamp(1.9rem, 8vw, 2.9rem); line-height: 1.05; margin: 0 0 12px; text-wrap: balance }
+h2 { font-size: 1.2rem; margin: 0 0 8px } p { margin: 0 0 12px } a { color: var(--hot) }
+.muted { color: var(--muted) } [hidden] { display: none !important }
+button { min-height: 52px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--hot); color: #2a1700; font: 800 1.02rem system-ui, sans-serif; cursor: pointer }
+button:disabled { opacity: .5; cursor: default } button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #fff; outline-offset: 3px }
+.quiet { background: none; color: var(--text); border: 1px solid var(--line); font-weight: 650 }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 }
+#options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+#options button { min-height: 76px; text-align: left; background: var(--card); color: var(--text); border: 1px solid var(--line); padding: 10px 14px }
+#options button:hover { border-color: var(--hot) } #options small { display: block; font-weight: 400; color: var(--muted); font-size: .86rem; line-height: 1.3 }
+#fuse { height: 26px; position: relative; margin: 18px 0 8px }
+#fuse::before { content: ""; position: absolute; inset: 11px 0 11px 0; border-radius: 2px; background: #3a2b1f }
+#rope { position: absolute; top: 10px; bottom: 10px; right: 0; width: 100%; border-radius: 3px; background: repeating-linear-gradient(115deg, #b98a4e 0 6px, #7d5a30 6px 11px) }
+#spark { position: absolute; left: -11px; top: -8px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, var(--hot) 40%, transparent 70%) }
+#status { font-weight: 700; min-height: 1.5em } #reply { min-height: 3em }
+#ballots { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 8px }
+#ballots li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px }
+#ballots .you { border-color: var(--hot) } #ballots .opened { border-color: var(--ok) } #ballots .choice { font-weight: 800; text-align: right; color: var(--muted) } #ballots .opened .choice { color: var(--ok) }
+#ballots small { grid-column: 1 / -1; color: var(--muted); font-size: .86rem } code { font: .82rem/1.4 ui-monospace, monospace }
+.bar { display: grid; grid-template-columns: 8.2em minmax(0, 1fr) 3em; gap: 10px; align-items: center; margin: 6px 0; font-size: .95rem }
+.bar i { display: block; height: 14px; border-radius: 7px; background: #6b543f; min-width: 2px } .bar.win { font-weight: 800 } .bar.win i { background: var(--ok) }
+.box { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin: 14px 0 }
+.bad { color: var(--bad) } details { margin: 14px 0 } summary { cursor: pointer; color: var(--muted) }
+@media (max-width: 420px) { .bar { grid-template-columns: 6.6em minmax(0, 1fr) 3em; font-size: .88rem } }

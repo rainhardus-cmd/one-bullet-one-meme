@@ -61,5 +61,4 @@ jobs:
         working-directory: openfour
         run: |
           npm run build:demo
-          cmp demo/dist/index.html ../vote/index.html
-          cmp demo/dist/vote.js ../vote/vote.js
+          diff -r demo/dist ../vote

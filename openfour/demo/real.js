@@ -6,7 +6,7 @@ const NODES = ['https://bsc-testnet-rpc.publicnode.com', 'https://data-seed-preb
 const EXPLORER = 'https://testnet.bscscan.com';
 const $ = (id) => document.getElementById(id);
 const word = (v) => BigInt(v).toString(16).padStart(64, '0');
-const millions = (weight) => `${Number(weight / 10n ** 18n) / 1e6} M`;
+const millions = (weight) => `${Number(weight / 10n ** 18n) / 1e6}M`;
 
 function element(tag, text, className) {
   const e = document.createElement(tag);

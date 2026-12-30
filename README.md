@@ -2,7 +2,7 @@
 
 **A meme token's holders vote in secret on its royalty. When the fuse burns down anyone can open every ballot, so nobody can hide theirs.**
 
-**[Try to hide your vote](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/)**: one minute, no wallet, a real public timer.
+**[Try to hide your vote](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/)**: one minute, no wallet, a real public timer. Or [check a real round](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/real.html) that ran on BNB testnet.
 
 Entry *One Bullet. One Meme.* for the BNB Privacy Hackathon, Four.meme track "Private Moves, Public Memes". Built by one person with AI coding tools. BNB testnet only, not audited.
 
@@ -36,8 +36,8 @@ Here a ballot is only a point on a curve and a number from 0 to 3. Every such pa
 | The sealing is real | [The one-minute page](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/) seals five ballots to a drand round about 20 seconds ahead and opens them with drand's live key |
 | The contract reads what was sealed | 47 contract tests, 6 for the browser side and 4 rules over random calls, [in `openfour/test/`](openfour/README.md#tests). The pairing agrees with noble-curves on 100 inputs, and a real drand key opens real ballots |
 | The tests would notice a mistake | `scripts/mutate.py` breaks the contracts in 160 small ways, one at a time. The tests catch 153; the other 7 cannot change a result and are listed in the script with the reason |
-| It works with OpenFour | `scripts/round.js` puts up an OpenFour set with OpenFour's own kit, launches a tax token with this vault, sells it out to the pool, runs a vote of eight wallets (two bet on both sides, one copies a ballot), then buys back and burns. It passes on a local copy of BNB testnet |
-| It runs on a public network | Not yet for this version. The first version did, [step by step](https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/882547c/openfour#trial-on-the-public-testnet), with one voter |
+| It works with OpenFour | `scripts/round.js` puts up an OpenFour set with OpenFour's own kit, launches a tax token with this vault, sells it out to the pool, runs a vote of eight wallets (one person bets on both sides from two of them, another copies a ballot), then buys back and burns. It passes on a local copy of BNB testnet and on BNB testnet itself |
+| It runs on a public network | [Check the real round](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/real.html): on 30 December 2026 it ran on BNB testnet. Your browser gets the key from drand, opens the eight ballots again and compares the count with the chain. The eight wallets were ours, following a script. [Contracts and transactions](openfour/README.md#the-public-round) |
 
 ## What stays public, and what you trust
 
