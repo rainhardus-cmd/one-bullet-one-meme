@@ -12,7 +12,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 const UPSTREAM = process.env.FORK_RPC || RPC;
 export const PAGE = 'https://trial.test/';
 
-export async function start(port) {
+export async function start(port, { dist = '../dist/', files = ['trial.html', 'trial.js'] } = {}) {
   const upstream = new JsonRpcProvider(UPSTREAM, CHAIN, { staticNetwork: true });
   const block = await upstream.getBlockNumber() - 6000;
   upstream.destroy();
@@ -36,9 +36,9 @@ export async function start(port) {
     const wallet = { refuse: false, replace: null, sent: 0, signed: 0 };
     const context = await browser.newContext({ viewport: { width: 390, height: 844 }, ignoreHTTPSErrors: true });
     await context.route(`${PAGE}**`, route => {
-      const file = new URL(route.request().url()).pathname.slice(1) || 'trial.html';
-      if (!['trial.html', 'trial.js'].includes(file)) return route.fulfill({ status: 404, body: '' });
-      return route.fulfill({ contentType: file.endsWith('js') ? 'text/javascript' : 'text/html', body: readFileSync(new URL(`../dist/${file}`, import.meta.url)) });
+      const file = new URL(route.request().url()).pathname.slice(1) || files[0];
+      if (!files.includes(file)) return route.fulfill({ status: 404, body: '' });
+      return route.fulfill({ contentType: file.endsWith('js') ? 'text/javascript' : 'text/html', body: readFileSync(new URL(`${dist}${file}`, import.meta.url)) });
     });
     await context.route(`${RPC}/**`, async r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: await rpc(r.request().postData()) }));
     await context.exposeFunction('walletCall', async (method, params = []) => {

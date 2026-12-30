@@ -61,3 +61,6 @@ jobs:
           npm run build:trial
           cmp trial/dist/trial.html ../royalty/index.html
           cmp trial/dist/trial.js ../royalty/trial.js
+          npm run build:crowd
+          cmp crowd/dist/crowd.html ../crowd/index.html
+          cmp crowd/dist/crowd.js ../crowd/crowd.js

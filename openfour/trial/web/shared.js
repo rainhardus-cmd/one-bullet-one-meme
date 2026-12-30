@@ -39,7 +39,7 @@ export const TOKEN_ABI = [
 ];
 
 /** Logs of one address over any range, in pieces a public node accepts. */
-async function logs(read, address, from, to) {
+export async function logs(read, address, from, to) {
   const out = [];
   for (let a = from; a <= to; a += 5000) out.push(...await read.getLogs({ address, fromBlock: a, toBlock: Math.min(a + 4999, to) }));
   return out;
@@ -132,7 +132,7 @@ export async function recordOf(read, setupTx, beacon) {
 }
 
 /** The code of the deployed template with the constructor's immutable values blanked, as the compiler leaves it. */
-function blank(code, references) {
+export function blank(code, references) {
   const chars = code.slice(2).split('');
   for (const spots of Object.values(references)) for (const { start, length } of spots) chars.fill('0', 2 * start, 2 * (start + length));
   return chars.join('');

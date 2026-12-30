@@ -145,6 +145,13 @@ It ran on the public testnet on 28 December 2026, one round from start to end, w
 One person and one wallet, so it shows that the steps work, not that a crowd used it. To check it:
 `node trial/check.js 0x45e77d6458a8375ea34d95cf95ec4a07fe4135970aeb584d3e85a4a06a124c3b` (ten checks, verdict OK).
 
+## Six voters, two of them cheating
+
+[`crowd/`](crowd/) runs a round with six wallets from one confirmation: four honest votes with different weights, one
+envelope damaged on purpose and one copied from another voter. The whole page passes on a local copy of BNB testnet.
+It has not run on the public testnet yet. All six wallets belong to one person and follow a script, so it tests the
+machine, not a crowd.
+
 ## Not tested
 
 - four.meme's create page reading `moduleEncodeSchema`.
