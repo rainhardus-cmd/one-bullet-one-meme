@@ -91,7 +91,7 @@ dialog::backdrop{background:#000a}
 .filebtn:focus-within{outline:3px solid var(--gold);outline-offset:2px}
 .bring{display:flex;gap:6px;align-items:end}.bring .field{flex:1;min-width:0;display:block}.bring .field input{display:block;width:100%;margin:4px 0 0}.bring button{min-height:46px;flex:none}
 .cheers{max-width:640px;margin:6px auto;padding:12px 16px;border:1px solid var(--rule);border-radius:12px;text-align:center;line-height:1.45;font-size:.9rem}.cheers b{display:block;color:var(--gold);margin-bottom:4px}
-.royal{display:block;padding:10px 12px;border:2px solid var(--gold);border-radius:12px;color:var(--text);text-decoration:none;line-height:1.35}
+.royal#fuselink{margin:10px 0 0;font-size:.95rem}.royal{display:block;padding:10px 12px;border:2px solid var(--gold);border-radius:12px;color:var(--text);text-decoration:none;line-height:1.35}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 label.field{display:flex;align-items:center;gap:10px;font-size:.88rem;color:var(--muted)}
@@ -420,6 +420,7 @@ main[data-noon] #drawline{display:block}
       <button type="button" id="watch">Watch a real duel<small>Real testnet draw, 1 min</small></button>
       <button type="button" id="join" hidden>Join high noon<small id="joinHint">A live match on BNB testnet</small></button>
     </div>
+    <a class="royal" id="fuselink" href="https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/"><b>Slow Fuse: the sealed vote for four.meme tokens.</b> Try to hide your vote, one minute, no wallet&nbsp;→</a>
     <p class="hush" id="hush" hidden>No sound? Turn off Silent Mode on your iPhone.</p>
     <p class="note" id="startNote" role="alert"></p>
     <label class="field">Your nickname <input id="nick" maxlength="16" value="Boss" autocomplete="off" spellcheck="false"></label>

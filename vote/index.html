@@ -6,6 +6,7 @@
 <meta name="description" content="A meme token's holders vote in secret on its royalty pot. Seal a ballot, then try to hide it. One minute, no wallet.">
 <link rel="stylesheet" href="./style.css">
 <main>
+  <nav><a href="./" aria-current="page">Try it</a><a href="./real.html">Real round on testnet</a><a href="../">The duel</a></nav>
   <h1>Seal your vote. Then try to hide it.</h1>
   <p>A meme token has 2.4 BNB of royalty in its pot. Its holders vote in secret on what happens to it. You hold 30 votes.</p>
   <section id="pick"><h2>What should happen to the pot?</h2><div id="options"></div></section>
@@ -21,7 +22,7 @@
   <details><summary>What is real here?</summary>
     <p style="margin-top:10px"><strong>Real:</strong> the sealing, and the timer. Your ballot is locked with <a href="https://drand.love">drand</a>, a public clock run by many organisations. Nobody has the key until drand publishes it, not even this page. The code is the one the contract's tests use.</p>
     <p><strong>Not real:</strong> the pot and the four other holders. They are made up in your browser, and nothing goes to a blockchain. No wallet, no money. <a href="./real.html">Here is a round that did run on BNB testnet.</a></p></details>
-  <p class="muted"><a href="./real.html">Check a real round</a> · <a href="https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/main/openfour">How it works, the contract and its tests</a> · <a href="../">The duel</a></p>
+  <p class="muted"><a href="https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/main/openfour">How it works, the contract and its tests</a></p>
 </main>
 <script type="module" src="./vote.js"></script>
 </html>

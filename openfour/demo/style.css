@@ -1,7 +1,11 @@
 :root { color-scheme: dark; --bg: #17110d; --card: #241b14; --line: #4a3828; --text: #f7ecdd; --muted: #c5b19a; --hot: #ffb23e; --ok: #9be27a; --bad: #ff8a73 }
 * { box-sizing: border-box }
 body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.5 system-ui, sans-serif; overflow-wrap: anywhere }
-main { width: min(720px, 100% - 32px); margin: auto; padding: 28px 0 60px }
+main { width: min(720px, 100% - 32px); margin: auto; padding: 16px 0 60px }
+nav { display: flex; gap: 6px; margin: 0 0 24px; padding: 5px; border: 1px solid var(--line); border-radius: 14px; background: var(--card) }
+nav a { flex: 1 1 auto; min-height: 44px; display: grid; place-items: center; padding: 4px 10px; border-radius: 10px; color: var(--text); font-size: .95rem; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none }
+nav a[aria-current] { background: var(--hot); color: #2a1700 }
+.next { display: block; margin-top: 14px; padding: 12px 14px; border: 2px solid var(--hot); border-radius: 12px; color: var(--text); font-weight: 700; text-decoration: none }
 h1 { font-size: clamp(1.9rem, 8vw, 2.9rem); line-height: 1.05; margin: 0 0 12px; text-wrap: balance }
 h2 { font-size: 1.2rem; margin: 0 0 8px } p { margin: 0 0 12px } a { color: var(--hot) }
 .muted { color: var(--muted) } [hidden] { display: none !important }
