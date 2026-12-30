@@ -4,8 +4,12 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=20.19" },
-  "bin": { "seal-draw-verify": "bin/verify.js" },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "bin": {
+    "seal-draw-verify": "bin/verify.js"
+  },
   "scripts": {
     "compile": "forge build",
     "build": "node scripts/build.js",
@@ -24,5 +28,8 @@
   "devDependencies": {
     "esbuild": "0.25.10",
     "forge-std": "https://codeload.github.com/foundry-rs/forge-std/tar.gz/77041d2ce690e692d6e03cc812b57d1ddaa4d505"
+  },
+  "overrides": {
+    "ws": "8.23.4"
   }
 }
