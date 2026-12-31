@@ -10,10 +10,18 @@ const STEPS = ['Find a round', 'Seal the ballot in this browser', 'Borrow test t
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 async function robot(path, body) {
-  const answer = await fetch(ROBOT + path, { signal: AbortSignal.timeout(15000), ...(body && { method: 'POST', body: JSON.stringify(body) }) });
-  const out = await answer.json();
-  if (!answer.ok) throw Object.assign(new Error(out.error), { told: true });
-  return out;
+  for (let i = 0; ; i++) {
+    try {
+      const answer = await fetch(ROBOT + path, { signal: AbortSignal.timeout(15000), ...(body && { method: 'POST', body: JSON.stringify(body) }) });
+      const out = await answer.json();
+      if (answer.ok) return out;
+      // 502: the robot itself got no answer from the chain. Everything else is its decision.
+      throw Object.assign(new Error(out.error), { told: answer.status !== 502 });
+    } catch (error) {
+      if (error.told || i === 3) throw error;
+      await sleep(1.5);
+    }
+  }
 }
 
 let info; // the robot's last status

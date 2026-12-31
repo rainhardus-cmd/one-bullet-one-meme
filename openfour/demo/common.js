@@ -1,6 +1,6 @@
 // What the pages of /vote/ share.
 export const OPTIONS = ['Keep it', 'Buy and burn', 'Pay holders', 'Community'];
-const NODES = ['https://bsc-testnet-rpc.publicnode.com', 'https://data-seed-prebsc-1-s1.bnbchain.org:8545', 'https://bsc-testnet.drpc.org'];
+const NODES = ['https://bsc-testnet-rpc.publicnode.com', 'https://bsc-prebsc-dataseed.bnbchain.org', 'https://bsc-testnet-dataseed.bnbchain.org'];
 const SETTLED = '0xe1e7ef9222a888d0cfedc9080a55b9f4e539ad02b19f43d9dcd125d505a91928'; // Settled(uint256,uint8,uint256,bool)
 const EXPLORER = 'https://testnet.bscscan.com';
 export const $ = (id) => document.getElementById(id);
