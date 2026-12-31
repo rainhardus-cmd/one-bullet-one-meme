@@ -10,6 +10,8 @@ Entry *One Bullet. One Meme.* for the BNB Privacy Hackathon, Four.meme track "Pr
 
 A four.meme token earns a royalty on its trades. What to do with that money (keep it, buy back and burn, pay holders, fund the community) is argued in the open. Whoever sees the count can trade ahead of it, copy it, or wait and vote last.
 
+How much money is that? We read every royalty coin of four.meme that reached PancakeSwap V2 and trades against BNB. By 31 December 2026, 827 of them had paid **21,637 BNB** to founder addresses, and 706 of those 827 pay an ordinary wallet, where one key decides. [Look up a coin](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/coins.html), or see [how it was counted](openfour/README.md#who-gets-the-royalty-today).
+
 Sealed votes fix half of that. In the usual design each voter comes back to open their own ballot. A voter who sees they are losing just does not come back. With tokens in two wallets, they seal two opposite ballots and open only the one that suits them.
 
 ## What Slow Fuse does
@@ -34,9 +36,10 @@ Here a ballot is only a point on a curve and a number from 0 to 3. Every such pa
 | Claim | Check |
 | --- | --- |
 | The sealing is real | [The one-minute page](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/) seals five ballots to a drand round about 20 seconds ahead and opens them with drand's live key |
-| The contract reads what was sealed | 47 contract tests, 6 for the browser side and 4 rules over random calls, [in `openfour/test/`](openfour/README.md#tests). The pairing agrees with noble-curves on 100 inputs, and a real drand key opens real ballots |
+| The contract reads what was sealed | 50 contract tests, 6 for the browser side and 4 rules over random calls, [in `openfour/test/`](openfour/README.md#tests). The pairing agrees with noble-curves on 100 inputs, and a real drand key opens real ballots |
 | The tests would notice a mistake | `scripts/mutate.py` breaks the contracts in 160 small ways, one at a time. The tests catch 153; the other 7 cannot change a result and are listed in the script with the reason |
 | It works with OpenFour | `scripts/round.js` puts up an OpenFour set with OpenFour's own kit, launches a tax token with this vault, sells it out to the pool, runs a vote of eight wallets (one person bets on both sides from two of them, another copies a ballot), then buys back and burns. It passes on a local copy of BNB testnet and on BNB testnet itself |
+| Many small ballots cannot block it | [250 ballots](openfour/README.md#250-ballots) in one round: a one-ballot lead gets all of them opened and paid for, and an attacker's 240 dust ballots need no opening at all |
 | It runs on a public network | [Check the real round](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/real.html): on 30 December 2026 it ran on BNB testnet. Your browser gets the key from drand, opens the eight ballots again and compares the count with the chain. The eight wallets were ours, following a script. [Contracts and transactions](openfour/README.md#the-public-round) |
 
 ## What stays public, and what you trust

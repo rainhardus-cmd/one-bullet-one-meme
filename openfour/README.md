@@ -45,6 +45,25 @@ It uses drand's `evmnet` beacon: BN254, a new key every 3 seconds. Every key is 
 
 The precompile at `0x08` only says whether pairings multiply to one. [`Pairing.sol`](src/Pairing.sol) computes the full result in the contract. [`Seal.sol`](src/Seal.sol) computes `H(round)` and checks drand's key. [`lib/seal.js`](lib/seal.js) is the browser side.
 
+## Who gets the royalty today
+
+[`royalties/count.py`](royalties/count.py) goes through all 4.16 million PancakeSwap V2 pools on BNB Chain with read-only calls, keeps the tokens that four.meme's or OpenFour's own contracts know and that have a royalty, and reads whom they pay. On 31 December 2026, at block 142,511,150:
+
+| | |
+| --- | --- |
+| Royalty coins found | 1,329, of which 969 trade against BNB |
+| Of those, with a founder share | 827 (670 send everything to the founder, 40 are from OpenFour) |
+| Paid to founder addresses | 21,637 BNB: 702 coins paid 1 BNB or more, 354 paid 10 or more, 47 paid 100 or more |
+| The receiver is an ordinary wallet | 706 coins, 470 different wallets, 18,847 BNB |
+| Traded in the last 7 days | 201 |
+
+[The list](royalties/coins.csv), and [a page to look up any coin](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/coins.html).
+
+- The amounts are the tokens' own counters. For six coins from the older launcher we compared one payout with the BNB or WBNB that really moved, and it was the same. For OpenFour's tokens we rely on their source.
+- Not counted: coins still in their launch phase, coins on other exchanges or pool types, and royalties paid in other tokens.
+- It shows where the money goes, not what it was used for. A founder may spend it on the community.
+- Slow Fuse helps new OpenFour coins only. A coin that already trades keeps its founder address.
+
 ## Who could cheat, and how
 
 | Who | What they try | What happens |
@@ -52,7 +71,7 @@ The precompile at `0x08` only says whether pairings multiply to one. [`Pairing.s
 | A voter | hides a ballot after seeing the others | Anyone opens it. A ballot that could change the result holds the result back until it is open |
 | A voter | seals two opposite ballots from two wallets, to pick one later | Both open, both count |
 | A voter | sends a damaged ballot | `vote` refuses it, or it opens as one of the four choices |
-| A voter | splits tokens into hundreds of ballots, so that opening costs too much | Each ballot has paid for its own opening, at up to 0.1 gwei |
+| A voter | splits tokens into hundreds of ballots, so that opening costs too much | Small ballots cannot change the result, so nobody has to open them ([250 ballots](#250-ballots)). Each one has also paid for its own opening, at up to 0.1 gwei |
 | A watcher | copies someone's ballot | The copy says something else (or the same, by a 1 in 4 chance) |
 | Anyone | brings a wrong key, or claims a wrong choice | Refused. The contract works both out itself |
 | The caller of `settle` | settles too early, or picks the moment | Refused while closed ballots could change the result. After that every moment gives the same result |
@@ -92,6 +111,7 @@ KIT=<openfour-docs>/developer/fork-deploy npm run round
 | `Seal.t.sol`, 7 tests | The pairing equals noble-curves on 100 inputs, `H(round)` on 100 rounds, and a real drand key opens 12 real ballots. Points off the curve, outside the group, zero or written another way are refused |
 | `SlowFuse.t.sol`, 31 tests | The table of cheats above, ties, early results, fees, locks, failed payments, buy-backs. Token and pool are stand-ins here |
 | `Edges.t.sol`, 9 tests | Exact borders, calls from inside a payment, what the log says. Written for what `mutate.py` first got past |
+| `Load.t.sol`, 3 tests | 250 ballots in one round, [below](#250-ballots) |
 | `Invariant.t.sol`, 4 rules | 16,384 random calls each |
 | `seal.test.js`, 6 tests | The browser side |
 | `scripts/mutate.py` | 160 small changes to the contracts, one at a time: the tests catch 153, the other 7 cannot change a result (listed in the script with the reason) |
@@ -114,6 +134,18 @@ The invariants, over random calls in any order: BNB leaves only by a decided opt
 | unlock | 222,000, sometimes 580,000 when the tax token does its own work |
 
 At 0.1 gwei, opening a ballot costs about 0.00039 BNB.
+
+## 250 ballots
+
+`Load.t.sol` runs three rounds with 250 voters. A BNB Chain transaction may use 16,777,216 gas, so four ballots are opened at a time.
+
+| Round | What had to be opened |
+| --- | --- |
+| Equal weights, the lead is one ballot. The worst case | All 251 ballots: 64 transactions, 974 M gas. The 251 opening fees pay for that up to 0.103 gwei |
+| Uneven weights (the second voter has half of the first, the third a third, and so on), largest opened first | 36 ballots: 9 transactions, 140 M gas. The other 214 could not change the result |
+| Ten holders, and an attacker's 240 ballots of one token each | 6 ballots: 24 M gas. None of the attacker's |
+
+These are Foundry tests with stand-ins for token and pool, not a run on a public network. At 80 M gas a block the worst case fills about 13 blocks if nobody else uses the chain.
 
 ## The public round
 

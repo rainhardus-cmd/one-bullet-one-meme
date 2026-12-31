@@ -1,0 +1,18 @@
+{
+ "block": 142511150,
+ "time": 1798698287,
+ "coins": 1329,
+ "inBnb": 969,
+ "withFounder": 827,
+ "allToFounder": 670,
+ "toWallet": 706,
+ "wallets": 470,
+ "paid": 21637.1,
+ "paidToWallets": 18847.5,
+ "over1": 702,
+ "over10": 354,
+ "over100": 47,
+ "traded7": 201,
+ "openfour": 40,
+ "example": "0x600279998c094840b133b70a517efac4ade2ffff"
+}

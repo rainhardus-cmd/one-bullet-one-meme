@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slow Fuse: who gets a coin's royalty?</title>
+<meta name="description" content="Paste a four.meme coin and see where its royalty goes. Read live from BNB Chain, no wallet.">
+<link rel="stylesheet" href="./style.css">
+<main>
+  <nav><a href="./">Try it</a><a href="./coins.html" aria-current="page">Real coins</a><a href="./real.html">Real round</a><a href="../">The duel</a></nav>
+  <h1>Who gets a coin's royalty?</h1>
+  <p>Some four.meme coins take a royalty on every trade. We read every such coin that reached PancakeSwap V2 and trades against BNB.</p>
+  <ul id="facts"></ul>
+  <form id="form" class="box">
+    <h2><label for="address">Look up a coin</label></h2>
+    <input id="address" autocomplete="off" spellcheck="false" placeholder="0x… address of a four.meme coin">
+    <div class="row"><button id="go" type="submit">Show its royalty</button><button id="example" type="button" class="quiet">Show me one</button></div>
+    <p id="status" role="status" aria-live="polite"></p>
+  </form>
+  <section id="answer" class="box" aria-live="polite" hidden></section>
+  <p>A new OpenFour coin can name Slow Fuse instead. Its royalty then goes to a contract, and only the holders' sealed vote can move it. Coins that already trade keep the address they were made with.</p>
+  <a class="next" href="./">Seal a vote and try to hide it</a>
+  <details><summary>How was this counted?</summary>
+    <p style="margin-top:10px">A script went through every PancakeSwap V2 pool on BNB Chain and kept the tokens that four.meme's or OpenFour's own contracts know and that have a royalty. The amounts are the tokens' own counters. For six coins we compared one payout with the BNB that really moved, and it was the same. <span id="asof"></span></p>
+    <p>Not counted: coins still in their launch phase, coins on other exchanges, and royalties paid in other tokens. A founder may well spend the money on the community. The chain does not say.</p>
+    <p><a href="https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/main/openfour/royalties">The script and the list</a></p></details>
+</main>
+<script type="module" src="./coin.js"></script>
+</html>
