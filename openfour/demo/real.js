@@ -1,41 +1,6 @@
 import record from './round.json';
 import { ballotId, context, fetchSignature, read } from '../lib/seal.js';
-
-const OPTIONS = ['Keep it', 'Buy and burn', 'Pay holders', 'Community'];
-const NODES = ['https://bsc-testnet-rpc.publicnode.com', 'https://data-seed-prebsc-1-s1.bnbchain.org:8545', 'https://bsc-testnet.drpc.org'];
-const EXPLORER = 'https://testnet.bscscan.com';
-const $ = (id) => document.getElementById(id);
-const word = (v) => BigInt(v).toString(16).padStart(64, '0');
-const millions = (weight) => `${Number(weight / 10n ** 18n) / 1e6}M`;
-
-function element(tag, text, className) {
-  const e = document.createElement(tag);
-  if (text !== undefined) e.textContent = text;
-  if (className) e.className = className;
-  return e;
-}
-function link(text, path) {
-  const a = element('a', text);
-  a.href = `${EXPLORER}/${path}`;
-  return a;
-}
-
-/** The words that the vault answers to a call. */
-async function ask(data) {
-  let failure;
-  for (const node of NODES) {
-    try {
-      const answer = await fetch(node, {
-        method: 'POST', headers: { 'content-type': 'application/json' }, signal: AbortSignal.timeout(8000),
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'eth_call', params: [{ to: record.vault, data }, 'latest'] }),
-      });
-      const { result } = await answer.json();
-      if (!result || result === '0x') throw new Error('no answer');
-      return result.slice(2).match(/.{64}/g).map((w) => BigInt(`0x${w}`));
-    } catch (error) { failure = error; }
-  }
-  throw failure;
-}
+import { $, OPTIONS, bars, element, getRound, getVote, link, millions } from './common.js';
 
 function show(results = []) {
   $('ballots').replaceChildren(...record.ballots.map((b, i) => {
@@ -59,8 +24,8 @@ async function check() {
     $('status').textContent = 'Asking drand for the key, and the chain for the ballots…';
     const [signature, round, ...votes] = await Promise.all([
       fetchSignature(record.drandRound),
-      ask(`0x8f1327c0${word(record.n)}`), // getRound(n)
-      ...record.ballots.map((b) => ask(`0xd23254b4${word(record.n)}${word(b.voter)}`)), // votes(n, voter)
+      getRound(record.vault, record.n),
+      ...record.ballots.map((b) => getVote(record.vault, record.n, b.voter)),
     ]);
     if (round[0] !== BigInt(record.drandRound)) throw new Error('The chain names another drand round.');
     if (round[10] !== signature[0] || round[11] !== signature[1]) throw new Error('The contract used another key than drand published.');
@@ -89,16 +54,9 @@ async function check() {
 
 function finish(counts) {
   const most = counts.reduce((a, b) => (a > b ? a : b));
-  const all = counts.reduce((a, b) => a + b);
   const box = $('result');
   box.replaceChildren(element('h2', 'Your count is the chain’s count.'));
-  counts.forEach((w, i) => {
-    const bar = element('div', undefined, w === most ? 'bar win' : 'bar');
-    const line = element('i');
-    line.style.width = `${Number(100n * w / all)}%`;
-    bar.append(element('span', OPTIONS[i]), line, element('span', millions(w)));
-    box.append(bar);
-  });
+  box.append(...bars(counts, counts.indexOf(most)));
   const p = element('p', `${OPTIONS[counts.indexOf(most)]} won. The vault then bought back and burned ${Math.round(Number(record.burned)).toLocaleString('en')} tokens. `);
   p.style.marginTop = '12px';
   p.append(link('See it', `tx/${record.steps.at(-1).hash}`));

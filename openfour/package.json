@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "forge test && node --test test/seal.test.js",
+    "test": "forge test && node --test test/seal.test.js test/wallet.test.js",
     "round": "forge build && node scripts/round.js",
     "build:demo": "node demo/build.js",
     "vectors": "node scripts/vectors.js"

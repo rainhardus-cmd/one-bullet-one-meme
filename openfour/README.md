@@ -2,7 +2,7 @@
 
 A tax vault template for OpenFour. Holders of a meme token decide by sealed vote what happens to its royalty. [Try the idea in a minute](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/), without a wallet.
 
-Not audited, not on mainnet. One whole round ran on BNB testnet, with a token made by OpenFour's own code: [check it in your browser](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/real.html).
+Not audited, not on mainnet. One whole round ran on BNB testnet, with a token made by OpenFour's own code: [check it in your browser](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/real.html). Or [cast a real ballot yourself](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html), also without a wallet.
 
 ## Where it attaches to OpenFour
 
