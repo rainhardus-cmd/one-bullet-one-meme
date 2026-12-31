@@ -21,7 +21,7 @@ Sealed votes fix half of that. In the usual design each voter comes back to open
 3. **Open.** drand publishes one key. With it, anyone can open any ballot, and the contract itself reads the choice. The voter is not asked.
 4. **Settle.** The result stands as soon as the ballots still closed could not change it. The money goes where the vote says.
 
-It plugs into four.meme's OpenFour as a tax vault template ("Unverified Royalty"): a new token names it, and its royalty flows in. No owner, no upgrade, and no way to the pot except the vote.
+It plugs into four.meme's OpenFour as a tax vault template ("Unverified Royalty"): a new token names it, and its royalty flows in. No owner, no upgrade, and no way to the pot except the vote. The template on testnet has [verified source](https://repo.sourcify.dev/97/0x292974193528c13462B964f4d63cD9F0F6341D49), and every vault is a small clone that runs that code.
 
 ## Why nobody can hide a ballot
 

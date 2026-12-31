@@ -154,7 +154,7 @@ These are Foundry tests with stand-ins for token and pool, not a run on a public
 | | |
 | --- | --- |
 | Template, [exact source match](https://repo.sourcify.dev/97/0x292974193528c13462B964f4d63cD9F0F6341D49) | [`0x2929…1D49`](https://testnet.bscscan.com/address/0x292974193528c13462B964f4d63cD9F0F6341D49), [5,168,367 gas](https://testnet.bscscan.com/tx/0x3c9a19b7227b7cdfb81da13854e7882729bca1e74aae049c5935a429b0e59ee4) |
-| The token's vault | [`0xf4D8…1D4C`](https://testnet.bscscan.com/address/0xf4D8311eC398521138D02609ddbd092f1CBa1D4C) |
+| The token's vault, a minimal clone that runs the template's verified code | [`0xf4D8…1D4C`](https://testnet.bscscan.com/address/0xf4D8311eC398521138D02609ddbd092f1CBa1D4C) |
 | The token | [`0x657F…B65D`](https://testnet.bscscan.com/token/0x657F60c4A5c4c47D346a2f0BF683c2700283B65D) |
 | 15:18:51 UTC, the round starts | [113,439 gas](https://testnet.bscscan.com/tx/0xcdc9fd22fc179e939c19cf0b4f3b9d15528502f86106fdcd9ab9af34fea96ce9) |
 | 15:18:56, eight sealed ballots | about 349,000 gas each |
