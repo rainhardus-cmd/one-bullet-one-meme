@@ -54,7 +54,8 @@ Here a ballot is only a point on a curve and a number from 0 to 3. Every such pa
 | --- | --- |
 | [The duel](https://rainhardus-cmd.github.io/one-bullet-one-meme/) | A two-minute western duel between two meme coins, played with sealed picks. The playful way in: [about it](DUEL.md) |
 | [`engine/`](engine/README.md) | The draw engine behind the duel: sealed picks plus one Chainlink VRF number. [Live on BNB testnet](engine/testnet/README.md) with verified source, and a real match that [anyone can check](https://rainhardus-cmd.github.io/one-bullet-one-meme/check/?chainId=97&engine=0xd6DC95e444ddCC2750cAdF3e8B2Ca55e962C45a2&matchId=1&rules=0x6B929286a6CeE05aBDc5f2feC71386d8452400f6) in the browser |
-| [Video (2:26)](https://youtu.be/mxaGcNQ3dEw) | The duel and the engine. Made before the current Slow Fuse |
+| [Slow Fuse video (1:44)](https://youtu.be/GVt6LgZfCF4) | The vote: why, how, and the round that ran on testnet |
+| [Duel video (2:26)](https://youtu.be/mxaGcNQ3dEw) | The duel and the engine. Made before the current Slow Fuse |
 
 Earlier work: the DUDEBOMB character and its vault, which draws at random every day on testnet. That vault's code is not part of this entry. New here: Slow Fuse, the draw engine, the verifier and the duel.
 
