@@ -113,7 +113,7 @@ KIT=<openfour-docs>/developer/fork-deploy npm run round
 | `Edges.t.sol`, 9 tests | Exact borders, calls from inside a payment, what the log says. Written for what `mutate.py` first got past |
 | `Load.t.sol`, 3 tests | 250 ballots in one round, [below](#250-ballots) |
 | `Invariant.t.sol`, 4 rules | 16,384 random calls each |
-| `seal.test.js`, 6 tests | The browser side |
+| `seal.test.js`, 6 tests, and `wallet.test.js`, 2 tests | The browser side, and the wallet made for a guest |
 | `scripts/mutate.py` | 160 small changes to the contracts, one at a time: the tests catch 153, the other 7 cannot change a result (listed in the script with the reason) |
 
 The invariants, over random calls in any order: BNB leaves only by a decided option or as an opening fee, the fees held are those of the closed ballots, locked tokens are present, and the count is what the voters chose.

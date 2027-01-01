@@ -36,7 +36,7 @@ Here a ballot is only a point on a curve and a number from 0 to 3. Every such pa
 | Claim | Check |
 | --- | --- |
 | The sealing is real | [The one-minute page](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/) seals five ballots to a drand round about 20 seconds ahead and opens them with drand's live key |
-| The contract reads what was sealed | 50 contract tests, 6 for the browser side and 4 rules over random calls, [in `openfour/test/`](openfour/README.md#tests). The pairing agrees with noble-curves on 100 inputs, and a real drand key opens real ballots |
+| The contract reads what was sealed | 50 contract tests, 8 for the browser side and 4 rules over random calls, [in `openfour/test/`](openfour/README.md#tests). The pairing agrees with noble-curves on 100 inputs, and a real drand key opens real ballots |
 | The tests would notice a mistake | `scripts/mutate.py` breaks the contracts in 160 small ways, one at a time. The tests catch 153; the other 7 cannot change a result and are listed in the script with the reason |
 | It works with OpenFour | `scripts/round.js` puts up an OpenFour set with OpenFour's own kit, launches a tax token with this vault, sells it out to the pool, runs a vote of eight wallets (one person bets on both sides from two of them, another copies a ballot), then buys back and burns. It passes on a local copy of BNB testnet and on BNB testnet itself |
 | Many small ballots cannot block it | [250 ballots](openfour/README.md#250-ballots) in one round: a one-ballot lead gets all of them opened and paid for, and an attacker's 240 dust ballots need no opening at all |
