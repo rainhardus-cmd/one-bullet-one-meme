@@ -589,8 +589,10 @@ contract SlowFuseTest is Base {
         assertEq(vault.bond(), 0.05 ether);
         fundPot(0.4 ether);
         assertEq(vault.bond(), 0.07 ether);
-        fundPot(100 ether);
-        assertEq(vault.bond(), 0.5 ether);
+        fundPot(98.6 ether);
+        assertEq(vault.bond(), 5 ether); // no limit
+        fundPot(800 ether);
+        assertEq(vault.bond(), 45 ether);
     }
 
     function test_theWindow() public {

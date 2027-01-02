@@ -17,8 +17,7 @@ HARMLESS = {  # the changed line: why no test can tell
     "if (amount >= MAX_BUY) amount = MAX_BUY;": "sets the same number again",
     "if (amount >= budget) amount = budget;": "sets the same number again",
     "return w <= 3 minutes ? 3 minutes : w;": "the same number",
-    "return b <= MIN_BOND ? MIN_BOND : b > MAX_BOND ? MAX_BOND : b;": "the same number",
-    "return b < MIN_BOND ? MIN_BOND : b >= MAX_BOND ? MAX_BOND : b;": "the same number",
+    "return b <= MIN_BOND ? MIN_BOND : b;": "the same number",
     'require(gasleft() > SETTLE_GAS, "more gas");': "one unit of gas",
 }
 UNREACHABLE = {'require(square, "map");', 'require(ok, "add");', 'require(ok, "power");'}  # safety nets behind the maths

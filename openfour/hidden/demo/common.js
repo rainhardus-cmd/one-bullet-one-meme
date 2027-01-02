@@ -67,7 +67,7 @@ export const getTime = async () => Number((await rpc('eth_getBlockByNumber', ['l
 export const hasVoted = async (vault, n, nullifier) => (await ask(vault, VOTED + word(n) + word(nullifier)))[0] === 1n;
 
 /** The vault that the live vote uses. */
-export const LIVE = { chainId: 97, vault: '0x3b012029d0fa27A29e4aAAd3581E6DfE0c8D4051' };
+export const LIVE = { chainId: 97, vault: '0x435057315A46d790e7b6485f93B50b4D7A5Ac888' };
 
 /** One bar for each option. */
 export function bars(counts, winner) {

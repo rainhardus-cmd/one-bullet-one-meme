@@ -66,7 +66,6 @@ contract SlowFuse {
     uint256 public constant MIN_SEATS = 16; // a ballot is hidden among the seats, so below this nobody can vote
     uint256 public constant GAP = 1 minutes; // from the end of voting to the drand round
     uint256 public constant MIN_BOND = 0.05 ether; // half of it pays for proving a claim wrong up to 5 gwei
-    uint256 public constant MAX_BOND = 0.5 ether;
     uint256 public constant GIVE_UP = 30 days; // after this a round without a count, or a burn that never works, ends
     uint256 public constant TWAP_MIN = 30 minutes;
     uint256 public constant TWAP_MAX = 1 days;
@@ -353,15 +352,15 @@ contract SlowFuse {
         claim(n, options);
     }
 
-    /// @notice The price of a wrong claim: a twentieth of the pot, at least 0.05 BNB and at most 0.5. More is
-    ///         taken too, and comes back the same.
+    /// @notice The price of a wrong claim: a twentieth of the pot, at least 0.05 BNB. It grows with the pot without
+    ///         a limit, and so does what the one who proves it wrong gets. More is taken too, and comes back the same.
     function bond() external view returns (uint256) {
         return _bond(pot());
     }
 
     function _bond(uint256 pot_) private pure returns (uint256) {
         uint256 b = pot_ / 20;
-        return b < MIN_BOND ? MIN_BOND : b > MAX_BOND ? MAX_BOND : b;
+        return b < MIN_BOND ? MIN_BOND : b;
     }
 
     /// @notice Show that the standing claim is wrong about one ballot. This contract opens the ballot itself, for

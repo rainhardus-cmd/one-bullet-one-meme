@@ -73,7 +73,7 @@ const implementation = async (at, place) => getAddress(dataSlice(await at.call({
 const SETS = { Registry: ['0xE5014c0616e528B0ABF7CC120A58032c1FbE7060', '0xf97904d6039E8a42b20Aac7C9d7631E671717A5a'], Core: ['0xd6DAC7815A3B007822E0829bcDB3f193041285Db', '0x833d00f88e880eb4fef528034e3609C6Ff7b1423'],
   FeeRouter: ['0x5BEA99298A6E731897ef2516EafC1f0289e0cc87', '0x8dC7695E33cAEceFA409493A0Ed05c302FAf815F'] };
 for (const [name, [official, ours]] of Object.entries(SETS)) assert.equal(await behind(testnet, LOGIC, ours), await behind(testnet, LOGIC, official), name);
-const LIVE_TOKEN = '0x4582EA67F194DDed8F43E51eE3050Def88Eb1b2C', LIVE_VAULT = '0x3b012029d0fa27A29e4aAAd3581E6DfE0c8D4051';
+const LIVE_TOKEN = '0x7d88EF672CD26151cB67FE963648bdbd2D902f19', LIVE_VAULT = '0x435057315A46d790e7b6485f93B50b4D7A5Ac888';
 const liveForward = await new Contract(LIVE_TOKEN, ['function founder() view returns (address)'], testnet).founder();
 assert.equal(await new Contract(liveForward, ['function clonedVault() view returns (address)'], testnet).clonedVault(), LIVE_VAULT);
 const testnetForward = keccak256(await testnet.getCode(await implementation(testnet, liveForward)));
