@@ -17,7 +17,7 @@ Then [cast a real ballot](https://rainhardus-cmd.github.io/one-bullet-one-meme/v
 
 Entry *One Bullet. One Meme.*, named after [a duel](https://rainhardus-cmd.github.io/one-bullet-one-meme/) in which a gang votes in secret which chamber to load. It is for the BNB Privacy Hackathon, Four.meme track "Private Moves, Public Memes". Built by one person with AI coding tools. BNB testnet only, not audited.
 
-Tested with 79 contract tests and 27 for the browser and the watcher. We also broke the contracts in 229 small ways: the tests catch 224, and the other 5 change nothing. On testnet [a false count was caught after four seconds](https://testnet.bscscan.com/tx/0xd2852289c2a777ac08c20347e7bab8709ef066f213dabe1b20ae27b7716d8cc8). [All the evidence](#what-you-can-check).
+Tested with 79 contract tests and 27 for the browser and the watcher. We also broke the contracts in 258 small ways: the tests catch 253, and the other 5 change nothing. On testnet [a false count was caught after four seconds](https://testnet.bscscan.com/tx/0xd2852289c2a777ac08c20347e7bab8709ef066f213dabe1b20ae27b7716d8cc8). [All the evidence](#what-you-can-check).
 
 <img src="openfour/demo/dudebomb.svg" alt="DudeBomb, a cartoon bomb" width="84" align="left">
 
@@ -58,7 +58,7 @@ It plugs into four.meme's OpenFour as a tax vault template (OpenFour calls every
 | A ballot cannot be damaged | [Type any nonsense](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html#break). The deployed contract code refuses it, or opens it to one of the four choices, live. [Bad points are refused](openfour/hidden/test/Seal.t.sol), [points made of 40 texts all open](openfour/hidden/test/scribble.test.js) |
 | The sealing is real | [The one-minute page](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/) seals 16 ballots to a drand round about 20 seconds ahead and opens them with drand's live key |
 | The contract reads what was sealed | 79 contract tests, 22 for the browser side and 5 for the watcher, with real proofs and a real drand key, [in `openfour/hidden/test/`](openfour/hidden/README.md#tests) |
-| The tests would notice a mistake | [`scripts/mutate.py`](openfour/hidden/scripts/mutate.py) breaks the contracts in 229 small ways, one at a time. The tests catch 224. The other 5 change nothing that matters, and the script says why for each |
+| The tests would notice a mistake | [`scripts/mutate.py`](openfour/hidden/scripts/mutate.py) breaks the contracts in 258 small ways, one at a time. The tests catch 253. The other 5 change nothing that matters, and the script says why for each |
 | Strangers can take part | [Vote live](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html): the browser makes the seat, the seal and the proof, and a small robot pays with test tokens. The page checks seats, clock and count on the chain itself, so the robot cannot read a ballot early or fake a result |
 | The version before it ran a whole round too | It hid the choices but not the voters. [Check that round](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/real.html) of 30 December 2026 in your browser, or [read about it](openfour/README.md): eight wallets, all ours, from the seal to the buy-back |
 
