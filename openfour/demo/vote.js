@@ -58,8 +58,8 @@ function finish(ballots, refused) {
     ? `Result: ${OPTIONS[won][0]}.`
     : `Result: ${OPTIONS[won][0]}. If you could have kept yours shut after seeing the others, “${OPTIONS[without][0]}” would have won. That is the trick this vote takes away.`));
   box.lastChild.style.marginTop = '12px';
-  const next = element('a', 'This was a demo. See the round that ran on BNB testnet →', 'next');
-  next.href = './real.html';
+  const next = element('a', 'Your vote cannot be hidden. Could somebody lie about the count? Try it →', 'next');
+  next.href = './lie.html';
   box.append(next);
   box.hidden = false;
 }

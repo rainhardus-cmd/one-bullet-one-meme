@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slow Fuse: cheat the count</title>
+<meta name="description" content="You count the votes. Change one of 32 real ballots, claim the result, and see the contract catch you. One minute, no wallet.">
+<link rel="stylesheet" href="./style.css">
+<main>
+  <nav><a href="./">Try it</a><a href="./lie.html" aria-current="page">Cheat the count</a><a href="./live.html">Vote live</a><a href="./hidden.html">Be the spy</a><a href="./coins.html">Real coins</a><a href="../">The duel</a></nav>
+  <h1>You count the votes. Now cheat.</h1>
+  <p>These are 32 real ballots from BNB testnet, and they decided where a token's trading tax went. Tap any of them to change what it says. Then claim your count. It costs nothing, and you need no wallet.</p>
+  <div class="host"><img id="host" src="./dudebomb.svg" alt="DudeBomb, a cartoon bomb" width="76" height="76"><p id="say">You are the counter today. Nobody is looking. Go on, change one.</p></div>
+  <section id="edit">
+    <p id="checked" class="muted" role="status">Opening 32 ballots in your browser…</p>
+    <ol id="sheet" aria-label="What you say each ballot says"></ol>
+    <div id="bars" class="box" aria-live="polite"></div>
+    <label class="check"><input id="alone" type="checkbox"> Nobody checks my count</label>
+    <div class="row"><button id="claim" type="button" disabled>Claim this count, deposit 0.05 BNB</button><button id="steal" type="button" class="quiet" disabled>Make “Buy and burn” win</button></div>
+  </section>
+  <section id="trial" hidden>
+    <ol id="steps" class="box"></ol>
+    <div id="result" class="box" hidden></div>
+    <div class="row"><button id="again" type="button" hidden>Cheat again</button></div>
+  </section>
+  <details><summary>What is real here?</summary>
+    <p style="margin-top:10px"><strong>Real:</strong> the ballots, the key and the check. Your browser opens all 32 with <a href="https://drand.love">drand</a>'s public key, and compares them with what the <a id="vault-link">vault</a> has on BNB testnet. When you are caught, the page asks the <a id="seal-link">contract code that the vault uses</a> to open that ballot, live. It is a question, so it costs nothing and changes nothing.</p>
+    <p><strong>Played:</strong> your claim, the deposit and the payout. That round is long over, and its real count was right.</p>
+    <p><strong>Not played:</strong> on 2 January 2027 we did lie about one ballot of 32 on BNB testnet, with a deposit. <a href="https://github.com/rainhardus-cmd/one-bullet-one-meme/blob/main/openfour/hidden/scripts/watch.js">A small program</a> that anybody can run caught it after four seconds. Both wallets were ours. <a id="real-lie">The lie</a>, <a id="real-catch">the catch</a>.</p></details>
+  <a class="next" href="./live.html">Cast a real ballot of your own</a>
+  <p class="muted"><a href="https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/main/openfour/hidden">How it works, the contract and its tests</a></p>
+</main>
+<script type="module" src="./lie.js"></script>
+</html>
