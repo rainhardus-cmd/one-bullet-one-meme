@@ -1,0 +1,135 @@
+# Slow Fuse 3: a vote that hides who voted what
+
+Holders of a meme token decide by sealed vote what happens to its royalty. Before drand's key nobody can read a ballot. After it everybody can count all of them, and still nobody can tell whose is whose.
+
+On BNB testnet since 2 January 2027: [cast a ballot](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html), without a wallet. Not audited, not on mainnet. How it attaches to OpenFour, the sealing and the four options are the same as in [version 2](../README.md).
+
+## Who sees what
+
+| | Before drand's key | After it |
+| --- | --- | --- |
+| Everybody, on the chain | how many seats, how many ballots | also what each ballot says, and the result |
+| Which seat cast a ballot | nobody can tell | nobody can tell: one of all seats |
+| The voter's own browser | which ballot is its own | the same |
+| The sender of a ballot (our robot on the page) | the sealed ballot, and where it came from | also what it says. Our robot is written not to keep a note. Whoever does not want to trust that sends the ballot from any other wallet |
+| The token's creator, and we | no more than everybody | no more than everybody |
+
+## What changes
+
+| | Slow Fuse 2 | Slow Fuse 3 |
+|---|---|---|
+| Who cast a ballot | public | hidden: one of all seats |
+| Whether a holder voted at all | public | hidden |
+| The choice, before drand's round | hidden | hidden |
+| The choice, afterwards | public, with the voter's address | public, without a voter |
+| Opening | 3.9M gas for each ballot | one cheap claim for the whole round; the pairing runs only to show that a claim is wrong |
+
+## Seats
+
+One vote = one seat. A seat costs a fixed number of tokens: supply / `seats` (a template parameter, 100 to 4000), fixed when the first seat is taken. A holder may take many seats; each has its own secret and casts its own ballot.
+
+- `join(fresh[])` locks the tokens and puts each Semaphore identity commitment into a Merkle tree kept by the vault: fixed depth 12, Poseidon (the library deployed at 0x3333333C… on BNB Chain), empty leaves 0. Duplicate, zero and out-of-field commitments are refused, and so is a token that arrives with a fee taken off.
+- `leave(indices[])`, seat owner only: clears the leaves, returns the tokens at once, the places are used again.
+- Joining and leaving work at any time except while a round is voting. So all ballots of a round prove against one and the same list: a ballot does not show when its seat was taken or when its proof was made.
+- `startRound()` leaves votePeriod / 3 for taking seats before the voting starts, so nobody can take a few, start a round and be alone in it.
+
+## Ballot
+
+`vote(n, u, c, nullifier, proof)`, sent by ANYONE (a relayer, a friend, a fresh wallet).
+
+- Semaphore v4 Groth16 proof (their ceremony and verifier, depth 12). Scope = keccak(kind, chain, vault, n). Message = keccak(u, c). Both are hashed into the field as Semaphore does. So: one ballot for each seat and round, a relayer cannot change it, and a ballot delayed into another round is refused.
+- The ballot is sealed as before: U = r·G2 on BN254, c in 0..3, choice = c XOR 2 bits of keccak(e(signature, U), context). Context = keccak(scope, nullifier): a copied U under another nullifier says something random.
+- The vault stores keccak(u, c, nullifier) at the next index and emits everything.
+
+Every accepted pair (U, c) still opens to exactly one choice, so a voter still cannot hide or damage a ballot.
+
+## Counting
+
+1. `light(n, signature)`: drand's key, checked with one pairing check.
+2. `claim(n, options)`: two bits for each ballot, packed, with a bond (a twentieth of the pot, 0.05 to 0.5 BNB). The contract counts the four options from the bits.
+3. For votePeriod / 3, at least 3 minutes: `refute(n, i, ballot, options)`. The contract opens ballot i itself with the full pairing (about 4M gas). If the claim said something else, it is void, half the bond goes to the sender and half into the pot, and anybody can claim again.
+4. `settle()` after that window: most ballots win, exact ties are decided by drand's signature, the bond goes back. Below the quorum (1% of the seats that the supply allows) the pot stays, and no claim is needed.
+5. If no claim stands 30 days after drand's round, or drand never publishes it, the round ends and the pot stays.
+
+Everybody can compute the right claim: after drand's key all ballots are readable by everyone. One honest watcher is enough, and that is a new assumption: version 2 needed none.
+
+Times: joining votePeriod / 3, voting 3 minutes to 7 days, drand's round 1 minute after voting closes, window votePeriod / 3.
+
+## Votes never outnumber seats, although seats and tree use the same hash
+
+A commitment is Poseidon(Ax, Ay) and a node is Poseidon(left, right), and Semaphore's circuit accepts a shorter way than 12 steps. So somebody can take two seats with the "commitments" Ax and Ay and vote with the node above them. That is one vote for two paid seats. To get a second vote from the same seats, Ax itself would have to be the hash of another known key: as hard as finding a collision. Beside an empty place, Poseidon(0, 1) is the commitment of the secret 0: one paid seat, one vote.
+
+## Who could cheat, and how
+
+| Who | What they try | What happens |
+| --- | --- | --- |
+| A voter | votes twice with one seat | The second ballot has the same nullifier and is refused |
+| A voter | hides or damages a ballot | Not possible: whatever is accepted opens to one of the four choices, and nobody asks the voter |
+| A voter | seals two opposite ballots, to open one later | Both need a paid seat, both open, both count |
+| A relayer | changes a ballot, or keeps it for a later round | The proof covers the ballot, the vault and the round. Refused |
+| A relayer | does not send a ballot | The voter sees that it is missing, and can send it from any wallet |
+| Anyone | copies a ballot | It needs a proof of its own, and under another nullifier it says something random |
+| Anyone | claims a wrong count | One honest watcher opens one wrong ballot in the contract and takes half the bond |
+| Anyone | brings a wrong key | Refused. The contract checks drand's signature |
+| The token's creator, or us | takes the pot | No function does it |
+
+## What is not hidden, and not solved
+
+- Who takes how many seats, and when. Few seats hide little: you are one of the seats, no more.
+- The sender and the time of a ballot. Use a relayer or a fresh wallet, and not ten ballots in one minute.
+- The result, and so the choices themselves, without names. If all ballots say the same, everybody knows what each seat that voted said.
+- A voter can still prove a vote to a buyer by giving away the seat's secret or the ballot's. Vote buying is not solved.
+- Large holders still have more seats.
+- If nobody honest watches during the window, a wrong claim stands. Our robot watches the testnet vault; a real token needs several watchers.
+- drand, the security margin of BN254 and the buy-back are as in [version 2](../README.md#who-could-cheat-and-how). The proof adds Semaphore's circuit and its setup ceremony, used unchanged.
+
+## Tests
+
+Needs Foundry and Node.
+
+```
+npm ci && npm ci --prefix ../../engine
+npm test
+```
+
+| Run | What it shows |
+| --- | --- |
+| `Proof.t.sol`, 4 tests | Real Semaphore proofs through the real verifier, from the seal to the result. A changed ballot and a proof for another round are refused |
+| `SlowFuse.t.sol`, 43 tests | The table above, seats, claims, bonds, ties, failed payments, buy-backs. Token, pool and proof are stand-ins here |
+| `Seal.t.sol`, 7 tests | The pairing equals noble-curves on 100 inputs, and a real drand key opens real ballots |
+| `Invariant.t.sol`, 2 rules | Random calls in any order: every seat is paid for and can be given back, and money leaves only by a decided option |
+| `seal.test.js` and `seat.test.js`, 10 tests | The browser side |
+
+An AI reviewer found 18 defects in contract, robot and page before this went on testnet. All are fixed. That is not an audit.
+
+## Gas
+
+| Step | Gas |
+| --- | --- |
+| deploy, once: template, verifier, library | 4.5 M + 4.4 M + 1.9 M |
+| take five seats | 2.1 M |
+| vote, paid by whoever sends it | 400,000 |
+| drand's key and the claim, once a round, for up to 128 ballots | 370,000 |
+| refute a wrong claim, only if there is one (local copy) | 4.6 M |
+
+Version 2 needed 3.9 M gas for every ballot that it opened.
+
+## On BNB testnet
+
+| | |
+| --- | --- |
+| Template, [verified source](https://repo.sourcify.dev/97/0xB7490a2736ec68407c93069B8c255104179e86AD) | [`0xB749…86AD`](https://testnet.bscscan.com/address/0xB7490a2736ec68407c93069B8c255104179e86AD) |
+| Semaphore's verifier, [verified source](https://repo.sourcify.dev/97/0xA06ad6442A37662aE00dcf983235B94C8760EeaF) | [`0xA06a…EeaF`](https://testnet.bscscan.com/address/0xA06ad6442A37662aE00dcf983235B94C8760EeaF) |
+| Library for sealed ballots, [verified source](https://repo.sourcify.dev/97/0x1Fc4C25C2e20330F863f44d007208205db27Cc40) | [`0x1Fc4…Cc40`](https://testnet.bscscan.com/address/0x1Fc4C25C2e20330F863f44d007208205db27Cc40) |
+| The token, made by OpenFour's own code | [`0xE81b…f7D0`](https://testnet.bscscan.com/token/0xE81b3cF8D7B06EA15d7B00DeFc44b2329853f7D0) |
+| Its vault, a minimal clone of the template, bound by OpenFour's `ForwardVault` | [`0x67D2…2C79`](https://testnet.bscscan.com/address/0x67D241f7BF8Dd8d24a5ca22bA0565323Fc0C2C79) |
+| Round 1, 2 January 2027, 01:00:11 UTC | [starts](https://testnet.bscscan.com/tx/0x406d37507d681ee9c1bc00e4444e05a7e2daec53e15b7ba7155bf170604b1863) |
+| 01:01:15 to 01:01:18, three sealed ballots from eight seats | [one](https://testnet.bscscan.com/tx/0xcadd25a54b37ae79c5318d2d21912192e4ab4122e00c6553e4230e0048b273b1), [two](https://testnet.bscscan.com/tx/0x3aff3f0bb999031ad30d3ac9ebb6919e4f722afaafb33ab986f63159bd3c5601), [three](https://testnet.bscscan.com/tx/0x47ce6cc29ed9d55ba1f13c9ab61eb40dbedd1a748bfdcbd9ee472409ce931c6f) |
+| 01:05:16, three seconds after drand's key, the count | [370,256 gas](https://testnet.bscscan.com/tx/0x287063da1fc4b56e56c9e25b27fdbbade6083d1ab90ad96794a982512d808906) |
+| 01:08:17, after three minutes without an objection, the result: buy and burn | [settled](https://testnet.bscscan.com/tx/0xd7f0224e073851e1ffd2cec326e3f978624ef2b6dfafc0ba7514df7c8fdf5602) |
+
+That round was ours: three browsers on the published page, to see that it works. Later rounds are on [the page](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html).
+
+[`scripts/launch.js`](scripts/launch.js) made them. Five of the seats are ours, taken so that the first visitor is not alone.
+
+MIT. `src/semaphore/` and `lib/semaphore/` are unchanged files of [Semaphore](https://github.com/semaphore-protocol/semaphore) 4 and [poseidon-solidity](https://github.com/chancehudson/poseidon-solidity), also MIT.

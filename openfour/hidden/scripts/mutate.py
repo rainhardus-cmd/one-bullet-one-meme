@@ -71,6 +71,7 @@ def main():
             shutil.copytree(HERE, f, ignore=shutil.ignore_patterns("node_modules", "semaphore.js", "demo"))
             shutil.copytree(HERE / "test", f / "test", dirs_exist_ok=True)
             config = (f / "foundry.toml").read_text()
+            config = config.replace("../../engine", str((HERE / "../../engine").resolve()))
             (f / "foundry.toml").write_text(config.replace("runs = 64\ndepth = 200", "runs = 6\ndepth = 100"))
             folders.append(f)
 

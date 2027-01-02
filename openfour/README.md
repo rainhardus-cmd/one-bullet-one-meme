@@ -1,8 +1,10 @@
 # Slow Fuse: how it works
 
+> **The current version is [`hidden/`](hidden/README.md).** It also hides who voted what, and it is the one that runs in the [live vote](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html). This page explains the parts both share (OpenFour, the sealing, the options) and version 2, which hides choices until the end but shows voters. Version 2 ran [a whole round on testnet](#the-public-round).
+
 A tax vault template for OpenFour. Holders of a meme token decide by sealed vote what happens to its royalty. [Try the idea in a minute](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/), without a wallet.
 
-Not audited, not on mainnet. One whole round ran on BNB testnet, with a token made by OpenFour's own code: [check it in your browser](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/real.html). Or [cast a real ballot yourself](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html), also without a wallet.
+Not audited, not on mainnet. One whole round ran on BNB testnet, with a token made by OpenFour's own code: [check it in your browser](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/real.html).
 
 ## Where it attaches to OpenFour
 
@@ -80,7 +82,7 @@ The precompile at `0x08` only says whether pairings multiply to one. [`Pairing.s
 What is **not** solved:
 
 - **drand.** If a threshold of its members made a key early together, they could read the ballots early. If drand stopped, the pot would stay and the tokens would come back.
-- **Who voted.** Addresses and weights are public from the start, choices after opening.
+- **Who voted.** Addresses and weights are public from the start, choices after opening. [Version 3](hidden/README.md) hides this.
 - **Bought votes.** A voter can prove a choice to a buyer. A large holder, or someone who borrows tokens for the vote, decides.
 - **Blocked openings.** Someone who fills every block can delay the result but not redirect the pot. After 30 days without enough openings the pot stays for the next round.
 - **A chain that stops.** If BNB Chain halted at the end of a vote for more than 5 minutes, a dishonest block producer could add ballots with an old timestamp after the key is public.
@@ -91,7 +93,7 @@ What is **not** solved:
 ## Other limits
 
 - A payment that fails (the community address needs more than 50,000 gas, or the token refuses) leaves the pot for the next round.
-- If no buy-back works for 30 days, `releaseBurn` moves its money back into the pot.
+- If no buy-back works for 30 days, `releaseBurn` moves its money back into the pot. In a pool that is almost empty, buys of dust can put this off for ever. Found in review on 2 January 2027 and fixed in version 3.
 - Anyone can start a round when few people watch. The quorum is the only guard.
 - Holder rewards earned by locked tokens can come back into the pot.
 - The pairing code is new and was written with AI tools. It agrees with noble-curves on the vectors below, which is not an audit.
