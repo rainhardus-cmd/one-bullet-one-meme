@@ -63,9 +63,10 @@ On four.meme's page: a token with a royalty, "Unverified Royalty", and the addre
 | 0.002 BNB (testnet) | 0.05 BNB | 0.025 BNB |
 | 1 BNB | 0.05 BNB | 0.025 BNB |
 | 5 BNB | 0.25 BNB | 0.125 BNB |
-| 10 BNB and more | 0.5 BNB | 0.25 BNB |
+| 10 BNB | 0.5 BNB | 0.25 BNB |
+| 100 BNB | 5 BNB | 2.5 BNB |
 
-A false count cannot send the pot to the liar. It can only choose another of the four results. That is worth something to whoever controls the community address, and to large holders. **Above 10 BNB the deposit no longer grows with the pot**, so there the protection is the hours in which anybody can check, and not the size of the deposit. Several watchers should run for such a coin: [anybody can be one](README.md#be-a-watcher). An old pot does not have to get large: a round can start as soon as the last one has ended.
+A false count cannot send the pot to the liar. It can only choose another of the four results. That is worth something to whoever controls the community address, and to large holders. **The deposit is 5% of the pot, without a limit, but still only 5%.** What makes lying hopeless is that one honest look is enough to lose it, and that there are hours to look. Several watchers should run for a coin with a large pot: [anybody can be one](README.md#be-a-watcher). Whoever counts honestly has to put down the same deposit until the result, and gets all of it back. If nobody can, the round ends after 30 days and the pot stays. So do not let a pot get very large: a round can start as soon as the last one has ended.
 
 ## OpenFour's checklist for a template
 
@@ -73,7 +74,7 @@ From the [developer guide, 25.5](https://github.com/four-meme-community/openfour
 
 | Asked | Answer |
 | --- | --- |
-| The deployed code is the intended one | Testnet: [verified source](https://repo.sourcify.dev/97/0xB3f79eDf6E515762933bdEE417d464cae8955444). Mainnet: not deployed |
+| The deployed code is the intended one | Testnet: [verified source](https://repo.sourcify.dev/97/0x4df2dc026179E5dF01CB3185AAE7033BdEB6a90c). Mainnet: not deployed |
 | `initialize()` cannot be called twice | `taxVaultToken` must still be zero, and in the template itself it is set in the constructor: `test_setUpOnlyOnce` in [`SlowFuse.t.sol`](test/SlowFuse.t.sol) |
 | Token and quote match after set-up | `ForwardVault` checks it, and so does the test above |
 | `authorWallet()` | Always zero |

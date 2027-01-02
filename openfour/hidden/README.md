@@ -47,7 +47,7 @@ Every accepted pair (U, c) still opens to exactly one choice, so a voter still c
 ## Counting
 
 1. `light(n, signature)`: drand's key, checked with one pairing check.
-2. `claim(n, options)`: two bits for each ballot, packed, with a bond (a twentieth of the pot, 0.05 to 0.5 BNB). The contract counts the four options from the bits.
+2. `claim(n, options)`: two bits for each ballot, packed, with a bond (a twentieth of the pot, at least 0.05 BNB, without an upper limit). The contract counts the four options from the bits.
 3. For votePeriod / 3, at least 3 minutes: `refute(n, i, ballot, options)`. The contract opens ballot i itself with the full pairing (about 4M gas). If the claim said something else, it is void, half the bond goes to the sender and half into the pot, and anybody can claim again.
 4. `settle()` after that window: most ballots win, exact ties are decided by drand's signature, the bond goes back. Below the quorum (1% of the seats that the supply allows) the pot stays, and no claim is needed.
 5. If no claim stands 30 days after drand's round, or drand never publishes it, the round ends and the pot stays.
@@ -57,7 +57,7 @@ Everybody can compute the right claim: after drand's key all ballots are readabl
 ## Be a watcher
 
 ```
-npm ci && npm run watch -- 0x3b012029d0fa27A29e4aAAd3581E6DfE0c8D4051
+npm ci && npm run watch -- 0x435057315A46d790e7b6485f93B50b4D7A5Ac888
 ```
 
 [`scripts/watch.js`](scripts/watch.js) needs nothing from us: it takes a node's word for nothing that the vault can confirm, opens every ballot on your computer and compares. Without a key it only tells you. With `KEY_FILE` it has a wrong ballot opened and earns half the bond. With `COUNT=1` it also brings drand's key, claims the count and settles, so a round ends even if our robot is gone. [Its test](test/watch.test.js) starts it as a separate program against a false count in which one ballot of five is wrong.
@@ -67,7 +67,7 @@ Times: joining votePeriod / 3, voting 3 minutes to 7 days, drand's round 1 minut
 ## Before you vote
 
 ```
-npm ci && npm run seats -- 0x3b012029d0fa27A29e4aAAd3581E6DfE0c8D4051
+npm ci && npm run seats -- 0x435057315A46d790e7b6485f93B50b4D7A5Ac888
 ```
 
 [`scripts/seats.js`](scripts/seats.js) reads who took the seats, and says how well they would hide you if the largest wallet, or the largest three together, were a spy. At 1,000 seats for the whole supply, 15 seats are 1.5% of it: somebody who wants to know the vote of the only other seat can buy that. It sees wallets, not people, and on testnet our robot paid for the visitors' seats, so there it looks worse than it is.
@@ -101,7 +101,7 @@ A commitment is Poseidon(Ax, Ay) and a node is Poseidon(left, right), and Semaph
 - Large holders still have more seats.
 - If nobody honest watches during the window, a wrong claim stands. Our robot watches the testnet vault. A real token needs several watchers, and [anybody can be one](#be-a-watcher).
 - A token that was made without any share of the tax for its holders refuses money for them. There a vote for "holders" leaves the pot where it is.
-- The deposit stops growing at a pot of 10 BNB. Above that, the time to check protects more than the deposit: [what a liar risks](OPENFOUR.md#what-a-liar-risks-and-what-there-is-to-win).
+- The deposit is a twentieth of the pot, and a liar who controls the community address could win all of it if nobody looks. So the time to check matters as much as the deposit: [what a liar risks](OPENFOUR.md#what-a-liar-risks-and-what-there-is-to-win).
 - drand, the security margin of BN254 and the buy-back are as in [version 2](../README.md#who-could-cheat-and-how). The proof adds Semaphore's circuit and its setup ceremony, used unchanged.
 
 ## Tests
@@ -138,7 +138,19 @@ Version 2 needed 3.9 M gas for every ballot that it opened.
 
 ## On BNB testnet
 
-The vault in use, with the rule of 16 seats. [`scripts/launch.js`](scripts/launch.js) made it, and 32 of its seats are ours.
+The vault in use since 2 January 2027, 09:42 UTC. [`scripts/launch.js`](scripts/launch.js) made it, and 32 of its seats are ours. It differs from the one before in one rule: the deposit for a count has no upper limit.
+
+| | |
+| --- | --- |
+| Template, [verified source](https://repo.sourcify.dev/97/0x4df2dc026179E5dF01CB3185AAE7033BdEB6a90c) | [`0x4df2…a90c`](https://testnet.bscscan.com/address/0x4df2dc026179E5dF01CB3185AAE7033BdEB6a90c) |
+| The token, made by OpenFour's own code | [`0x7d88…2f19`](https://testnet.bscscan.com/token/0x7d88EF672CD26151cB67FE963648bdbd2D902f19) |
+| Its vault, a minimal clone of the template, bound by OpenFour's `ForwardVault` | [`0x4350…c888`](https://testnet.bscscan.com/address/0x435057315A46d790e7b6485f93B50b4D7A5Ac888) |
+| Its first royalty, sent by `ForwardVault` when the token reached the pool | [0.0002 BNB](https://testnet.bscscan.com/tx/0xf27fc764a40836c6e8332945d2e31df7cb19c5ae40fb83a4d694367788a222d5) |
+| Round 1, 2 January 2027: [the start](https://testnet.bscscan.com/tx/0xf7e2e75ce54394845f67adc04aa45493ce0b75fb0bd64b8cc059cb8dd263cf97), one ballot, ours, cast [on the published page](https://testnet.bscscan.com/tx/0x100e98aaab3f8903f311df8678271791cb80e076924d1e10523bcbdd16bdf0bc) as any visitor would, [the count](https://testnet.bscscan.com/tx/0x8fdcf292937e5b3f90491953d2db5a482220c089533435d83bb545baabf4a382) and [the result](https://testnet.bscscan.com/tx/0xed0f5a13d5649dc72ac55b2e65dc7ea56c59de145e27d36662fb7d6a71e409f2) | 09:43 to 09:51 UTC |
+
+### The vault before it
+
+With the rule of 16 seats, and a deposit of at most 0.5 BNB. The large rounds ran here. Semaphore's verifier and the library below serve the new vault too.
 
 | | |
 | --- | --- |
@@ -188,7 +200,7 @@ Made the same morning, without the rule of 16 seats.
 
 `npm run verify:testnet` checks all of this from public nodes, drand and Sourcify. It opens every ballot itself and compares the count. It sends nothing and needs no key.
 
-Here, in rounds 1 and 2, nearly all of the money was our own top-up, 0.002 BNB each time, and half of the lost bond. Round 3 had no top-up, and neither had round 3 of the vault in use: every payment into the pot came from OpenFour's `ForwardVault`, because of trades. The trades, the voters and the robot were ours ([`scripts/trade-round.js`](scripts/trade-round.js)).
+Here, in rounds 1 and 2, nearly all of the money was our own top-up, 0.002 BNB each time, and half of the lost bond. Round 3 had no top-up, and neither had round 3 of the second vault: every payment into the pot came from OpenFour's `ForwardVault`, because of trades. The trades, the voters and the robot were ours ([`scripts/trade-round.js`](scripts/trade-round.js)).
 
 In round 2 we lied with [`scripts/false-claim.js`](scripts/false-claim.js), from a wallet of its own, and our published robot did the rest. The script only opened its status page, as any visitor does, and did not tell it about the lie. The liar lost the whole bond.
 
