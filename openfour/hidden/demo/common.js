@@ -66,6 +66,16 @@ export const getRoot = async (vault) => (await ask(vault, ROOT))[0];
 export const getTime = async () => Number((await rpc('eth_getBlockByNumber', ['latest', false])).timestamp);
 /** What a wallet has to send to the vault to cast this ballot. */
 export const voteData = (n, { u, c, nullifier, proof }) => VOTE + [n, ...u, c, nullifier, ...proof.a, ...proof.b.flat(), ...proof.c].map(word).join('');
+/** A sealed ballot as a piece of a link, and back. It holds only what the chain will show anyway. */
+const SIZES = 15;
+export const packBallot = (n, { u, c, nullifier, proof }) => btoa(String.fromCharCode(...[n, ...u, c, nullifier, ...proof.a, ...proof.b.flat(), ...proof.c].map(word).join('').match(/../g).map((h) => parseInt(h, 16))))
+  .replaceAll('+', '-').replaceAll('/', '_');
+export function unpackBallot(text) {
+  const hex = Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), (ch) => ch.charCodeAt(0).toString(16).padStart(2, '0')).join('');
+  const w = hex.match(/.{64}/g)?.map((h) => BigInt(`0x${h}`)) ?? [];
+  if (hex.length !== SIZES * 64 || w[0] < 1n || w[0] > 1_000_000n || w[5] > 3n) throw new Error('This link is not complete.');
+  return { n: Number(w[0]), u: w.slice(1, 5), c: Number(w[5]), nullifier: w[6], proof: w.slice(7) };
+}
 // Never ask a node whether the vault has one certain ballot: it would learn that the ballot is yours. Take all of them and look here.
 
 /** The vault that the live vote uses, and how many of its first seats are ours: 32 to begin with, and two from tests of the page. */

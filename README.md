@@ -10,11 +10,11 @@ Three minutes, no wallet:
 2. **[Cheat the count](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html)**. Change one of 32 real ballots from BNB testnet, and the contract opens that ballot in front of you. Then type any nonsense as your ballot: it is refused, or it opens anyway.
 3. **[Be the spy](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/hidden.html)**. See how well a crowd hides one voter, and when it does not.
 
-Then [cast a real ballot](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html) on BNB testnet. It opens about five minutes later. No ballot says whose it is, but so far most seats are ours, and the robot that carries your ballot could connect it with your seat. The page says both, and lets you send the ballot yourself.
+Then [cast a real ballot](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html) on BNB testnet. It opens about five minutes later. No ballot says whose it is, but so far most seats are ours, and the robot that carries your ballot could connect it with your seat. The page says both. Tick one box, and a friend or another device carries your sealed ballot instead, by link and without a wallet.
 
 Entry *One Bullet. One Meme.* for the BNB Privacy Hackathon, Four.meme track "Private Moves, Public Memes". Built by one person with AI coding tools. BNB testnet only, not audited.
 
-Tested with 66 contract tests and 24 for the browser and the watcher. We also broke the contracts in 229 small ways: the tests catch 224, and the other 5 change nothing. On testnet [a false count was caught after four seconds](https://testnet.bscscan.com/tx/0xd2852289c2a777ac08c20347e7bab8709ef066f213dabe1b20ae27b7716d8cc8). [All the evidence](#what-you-can-check).
+Tested with 66 contract tests and 25 for the browser and the watcher. We also broke the contracts in 229 small ways: the tests catch 224, and the other 5 change nothing. On testnet [a false count was caught after four seconds](https://testnet.bscscan.com/tx/0xd2852289c2a777ac08c20347e7bab8709ef066f213dabe1b20ae27b7716d8cc8). [All the evidence](#what-you-can-check).
 
 <img src="openfour/demo/dudebomb.svg" alt="DudeBomb, a cartoon bomb" width="84" align="left">
 
@@ -52,7 +52,7 @@ It plugs into four.meme's OpenFour as a tax vault template (OpenFour calls every
 | The crowd has a minimum | Fewer than 16 seats, and the vault neither starts a round nor takes a ballot: [the rule](openfour/hidden/src/SlowFuse.sol) and [its tests](openfour/hidden/test/SlowFuse.t.sol). The [vault in use](https://testnet.bscscan.com/address/0x435057315A46d790e7b6485f93B50b4D7A5Ac888) has it, and so had [the one before](https://testnet.bscscan.com/address/0x3b012029d0fa27A29e4aAAd3581E6DfE0c8D4051), where both rounds above ran |
 | A ballot cannot be damaged | [Type any nonsense](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html#break). The deployed contract code refuses it, or opens it to one of the four choices, live. [Bad points are refused](openfour/hidden/test/Seal.t.sol), [points made of 40 texts all open](openfour/hidden/test/scribble.test.js) |
 | The sealing is real | [The one-minute page](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/) seals 16 ballots to a drand round about 20 seconds ahead and opens them with drand's live key |
-| The contract reads what was sealed | 66 contract tests, 19 for the browser side and 5 for the watcher, with real proofs and a real drand key, [in `openfour/hidden/test/`](openfour/hidden/README.md#tests) |
+| The contract reads what was sealed | 66 contract tests, 20 for the browser side and 5 for the watcher, with real proofs and a real drand key, [in `openfour/hidden/test/`](openfour/hidden/README.md#tests) |
 | The tests would notice a mistake | [`scripts/mutate.py`](openfour/hidden/scripts/mutate.py) breaks the contracts in 229 small ways, one at a time. The tests catch 224. The other 5 change nothing that matters, and the script says why for each |
 | Strangers can take part | [Vote live](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html): the browser makes the seat, the seal and the proof, and a small robot pays with test tokens. The page checks seats, clock and count on the chain itself, so the robot cannot read a ballot early or fake a result |
 | The version before it ran a whole round too | It hid the choices but not the voters. [Check that round](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/real.html) of 30 December 2026 in your browser, or [read about it](openfour/README.md): eight wallets, all ours, from the seal to the buy-back |
@@ -100,7 +100,7 @@ Here a ballot is only a point on a curve and a number from 0 to 3. Every such pa
 ## What stays public, and what you trust
 
 - **Public:** who takes a seat and how many, when a ballot arrives, and in the end what every ballot says. Not public: whose it is. You are hidden among the seats, so few seats hide little. Some seats in the live vote are ours.
-- **You trust** that a threshold of drand's members do not make a key early together, that one honest watcher checks each count, Semaphore's setup, and that the page you use is the published one. Our robot carries your ballot, so it could note where it came from. It is written not to, and you can send the ballot from any other wallet.
+- **You trust** that a threshold of drand's members do not make a key early together, that one honest watcher checks each count, Semaphore's setup, and that the page you use is the published one. Our robot carries your ballot, so it could note where it came from. It is written not to. Or hand your sealed ballot to another device or a friend with a link, or send it from any wallet: then the robot does not get both from one place.
 - **Not solved:** buying votes, and large holders. A voter who gives away the secret can prove a choice to a buyer.
 
 ## Also here

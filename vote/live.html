@@ -14,14 +14,20 @@
   <p id="now" role="status" aria-live="polite">Asking the robot…</p>
   <section id="pick" hidden><h2>What should happen to the pot?</h2><div id="options"></div>
     <p class="muted" style="margin-top:14px"><span id="hide"></span> <a href="./hidden.html">Try how well that hides you</a></p>
-    <label class="check muted"><input id="self" type="checkbox"> For the careful: I send the ballot myself, from a wallet. Then the robot cannot tell from which seat it came.</label></section>
+    <label class="check muted"><input id="self" type="checkbox"> For the careful: I send the ballot myself, over another device or from a wallet. Then the robot does not get it from the same place as my seat.</label></section>
   <ol id="steps" class="box" hidden></ol>
   <section id="send" class="box" hidden>
     <h2>Your ballot is sealed. Send it in <span id="send-left"></span>.</h2>
-    <p>The vault takes it from any wallet, for about 0.00005 test BNB. Everybody sees which wallet sent it, so use one that says nothing about you.</p>
-    <div class="row"><button id="send-wallet" type="button">Send with my wallet</button><button id="send-copy" type="button" class="quiet">Copy a command for Foundry</button><button id="send-robot" type="button" class="quiet">Let the robot send it after all</button></div>
+    <p>The robot knows where the request for your seat came from. So let the ballot start somewhere else: open a link to it on a phone with mobile data, or ask a friend to. Nobody can read or change it on the way.</p>
+    <div class="row"><button id="send-link" type="button">Copy the link</button><button id="send-wallet" type="button" class="quiet">Send with my wallet</button><button id="send-copy" type="button" class="quiet">Copy a command for Foundry</button><button id="send-robot" type="button" class="quiet">Send it from here after all</button></div>
     <p id="send-note" role="status" aria-live="polite"></p>
-    <details><summary>The data, for any other wallet</summary><p class="muted" style="margin-top:10px">Send 0 BNB with this as the hex data to the vault, on BNB testnet.</p><code id="send-data" style="display:block;max-height:9em;overflow:auto;overflow-wrap:anywhere"></code></details>
+    <details><summary>The data, for any other wallet</summary><p class="muted" style="margin-top:10px">Send 0 BNB with this as the hex data to the vault, on BNB testnet. It costs about 0.00005 test BNB. Everybody sees which wallet sent it, so use one that says nothing about you.</p><code id="send-data" style="display:block;max-height:9em;overflow:auto;overflow-wrap:anywhere"></code></details>
+  </section>
+  <section id="bring" class="box" hidden>
+    <h2 id="bring-left">Send it</h2>
+    <p>Somebody asked you to carry their ballot. It is sealed, so you cannot read it. It has no name on it, and a changed one is refused. You only put it on its way.</p>
+    <div class="row"><button id="bring-send" type="button">Send this sealed ballot</button><a id="bring-look" href="#" hidden>See it among the others</a></div>
+    <p id="bring-note" role="status" aria-live="polite"></p>
   </section>
   <section id="wait" hidden>
     <div id="fuse" aria-hidden="true"><div id="rope"><div id="spark"></div></div><img src="./dudebomb-asleep.svg" alt="" width="58" height="58"></div>
@@ -38,7 +44,7 @@
     <p style="margin-top:10px"><strong>Real:</strong> the chain is BNB testnet, the vault runs the published code, and the ballots are locked with <a href="https://drand.love">drand</a>. The page reads the seats and the key's time from the chain, checks that no ballot is missing, and opens all of them in your browser.</p>
     <p><strong>Your seat:</strong> your browser makes a secret and shows the vault only its fingerprint. The robot pays for the seat with test tokens. Your ballot carries a proof, made by <a href="https://semaphore.pse.dev">Semaphore</a>, that it comes from one of the seats. It does not say which. The secret stays in this browser, so the seat can vote again.</p>
     <p><strong>How well you are hidden:</strong> among the seats, no better. The vault refuses to vote with fewer than 16. <a href="./hidden.html">Try how much that is</a>. The first 34 seats are ours, and the later ones belong to visitors, so you are hidden from everybody else better than from us.</p>
-    <p><strong>The robot</strong> can be late or refuse you. It cannot read, change or fake a ballot. But you send it both your seat and your ballot, so it could note that they came from the same place. It is written not to. If you do not want to trust that, tick “I send the ballot myself” before you choose: the vault asks for the proof, not for the sender. This page never asks anybody about one certain ballot. It takes the whole list and looks for yours in your browser. To limit use it keeps a scrambled form of your internet address until the day ends (UTC).</p>
+    <p><strong>The robot</strong> can be late or refuse you. It cannot read, change or fake a ballot. But you send it both your seat and your ballot, so it could note that they came from the same place. It is written not to. If you do not want to trust that, tick “I send the ballot myself” before you choose. Then you get a link to your sealed ballot, and another device, a friend or a wallet sends it: the vault asks for the proof, not for the sender. If you are the only visitor at that time, the robot can still guess. This page never asks anybody about one certain ballot. It takes the whole list and looks for yours in your browser. To limit use it keeps a scrambled form of your internet address until the day ends (UTC).</p>
     <p><strong>The count:</strong> the robot claims it with a deposit. For three minutes anyone who finds one wrong ballot in it can have the vault open that ballot, and takes half the deposit. <a href="https://github.com/rainhardus-cmd/one-bullet-one-meme/blob/main/openfour/hidden/README.md#be-a-watcher">Be a watcher</a>: one command, and it does not need us.</p>
     <p><strong>Test money:</strong> the tokens and the pot have no value. We fill the pot.</p></details>
   <p class="muted"><a href="https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/main/openfour/hidden">How it works, the contract and its tests</a></p>

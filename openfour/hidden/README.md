@@ -13,7 +13,7 @@ Versions: **Slow Fuse 3**, described here, hides who voted. Slow Fuse 2, of 30 D
 | Everybody, on the chain | how many seats, how many ballots | also what each ballot says, and the result |
 | Which seat cast a ballot | the ballot does not say | the ballot does not say: one of all seats |
 | The voter's own browser | which ballot is its own | the same |
-| The sender of a ballot (our robot on the page) | the sealed ballot, and where it came from | also what it says. Our robot is written not to keep a note. Whoever does not want to trust that sends the ballot from any other wallet |
+| The sender of a ballot (our robot on the page) | the sealed ballot, and where it came from | also what it says. Our robot is written not to keep a note. Whoever does not want to trust that lets another device, a friend or any wallet send the sealed ballot |
 | The token's creator, and we | no more than everybody | the same, but whoever holds seats can leave them out when guessing. In the live vote the first 34 are ours |
 
 ## What changes
@@ -87,7 +87,7 @@ A commitment is Poseidon(Ax, Ay) and a node is Poseidon(left, right), and Semaph
 | A voter | seals two opposite ballots, to open one later | Both need a paid seat, both open, both count |
 | A relayer | changes a ballot, or keeps it for a later round | The proof covers the ballot, the vault and the round. Refused |
 | A relayer | does not send a ballot | The voter sees that it is missing, and can send it from any wallet |
-| A relayer | notes from whom seat and ballot came | Possible. On [the page](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html) tick "I send the ballot myself": the robot then pays for the seat and never gets the ballot |
+| A relayer | notes from whom seat and ballot came | Possible. On [the page](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html) tick "I send the ballot myself". You get a link to your sealed ballot, and another device, a friend or any wallet sends it. Then the robot gets seat and ballot from two places, or never gets the ballot |
 | A public node | learns from the page's questions which ballot is yours | The page never asks about one ballot. It takes the whole list and looks in your browser. Until the evening of 2 January 2027 it did ask; we found that ourselves and closed it ([test](test/page.test.js)) |
 | Anyone | copies a ballot | It needs a proof of its own, and under another nullifier it says something random |
 | Anyone | claims a wrong count | One honest watcher opens one wrong ballot in the contract and takes half the bond |
@@ -123,7 +123,7 @@ npm test
 | `SlowFuse.t.sol`, 45 tests | The table above, seats, claims, bonds, ties, failed payments, buy-backs. Token, pool and proof are stand-ins here |
 | `Seal.t.sol`, 7 tests | The pairing equals noble-curves on 100 inputs, and a real drand key opens real ballots |
 | `Invariant.t.sol`, 2 rules | Random calls in any order: every seat is paid for and can be given back, and money leaves only by a decided option |
-| `seal.test.js`, `seat.test.js`, `judge.test.js`, `seats.test.js`, `page.test.js` and `scribble.test.js`, 19 tests | The browser side, and the page where you [cheat the count](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html): each of the 96 ways to lie about one of its 32 ballots is found. Ballots made of 40 nonsense texts are all valid, and all open |
+| `seal.test.js`, `seat.test.js`, `judge.test.js`, `seats.test.js`, `page.test.js` and `scribble.test.js`, 20 tests | The browser side, and the page where you [cheat the count](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html): each of the 96 ways to lie about one of its 32 ballots is found. Ballots made of 40 nonsense texts are all valid, and all open |
 | `watch.test.js`, 5 tests | The watcher, as a program of its own on a local chain, with real ballots and Semaphore's verifier |
 
 An AI reviewer found 18 defects in contract, robot and page before this went on testnet. All are fixed. That is not an audit.

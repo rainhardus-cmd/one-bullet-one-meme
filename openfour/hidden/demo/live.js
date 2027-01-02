@@ -2,7 +2,7 @@
 // The seat's secret stays in this browser. The robot pays for the seat and carries the ballot.
 import { read, context, ballotId, roundAt, roundTime, fetchSignature } from '../lib/seal.js';
 import { seat, tree, ballot, nullifierOf } from '../lib/seat.js';
-import { $, LIVE, OPTIONS, bars, element, getBallots, getNewest, getRoot, getRound, getSeats, getSettled, getTime, link, sleep, voteData } from './common.js';
+import { $, LIVE, OPTIONS, bars, element, getBallots, getNewest, getRoot, getRound, getSeats, getSettled, getTime, link, packBallot, sleep, unpackBallot, voteData } from './common.js';
 import { host } from '../../demo/host.js';
 
 const ROBOT = 'https://dudebomb-live-vote.rainhard-us.workers.dev';
@@ -26,6 +26,8 @@ async function robot(path, body, tries = 4) {
     }
   }
 }
+
+const toRobot = ({ n, u, c, nullifier, proof }) => robot('/vote', { n, u: u.map(String), c, nullifier: String(nullifier), proof: proof.map(String) });
 
 let info; // the robot's last status
 let ahead = 0; // the chain's clock minus ours
@@ -115,9 +117,7 @@ async function vote(option) {
     const b = await ballot({ mine: me, option, commitments, drandRound: round.drandRound, where: { chainId, vault, n }, files });
     option = undefined;
     step(3);
-    const { a, b: bb, c } = b.proof;
-    const byRobot = () => robot('/vote', { n, u: b.u.map(String), c: b.c, nullifier: String(b.nullifier), proof: [...a, ...bb.flat(), ...c].map(String) })
-      .then(() => null, (error) => error); // no answer is not a no, and a no to a second try neither: the chain decides
+    const byRobot = () => toRobot({ n, u: b.u, c: b.c, nullifier: b.nullifier, proof: [...b.proof.a, ...b.proof.b.flat(), ...b.proof.c] }).then(() => null, (error) => error); // no answer is not a no, and a no to a second try neither: the chain decides
     const fingerprint = ballotId(b); // looked for in the whole list: a question about one ballot would tell the node that it is mine
     let refusal;
     let waited = 0;
@@ -143,13 +143,18 @@ async function vote(option) {
   }
 }
 
-/** For whoever does not want the robot to see seat and ballot together: the ballot goes out from any wallet. */
+/** For whoever does not want the robot to see seat and ballot together: the ballot goes out from another device, or from any wallet. */
 function offer(n, ballot, carry) {
   const data = voteData(n, ballot), wallet = window.ethereum, note = (text) => { $('send-note').textContent = text; };
   note('');
   $('send-wallet').hidden = !wallet;
   $('send-data').textContent = data;
   $('send').hidden = false;
+  $('send-link').onclick = async () => {
+    const url = `${location.origin}${location.pathname}#send=${packBallot(n, ballot)}`;
+    try { await navigator.clipboard.writeText(url); note('Copied. Open it on a device in another network, or give it to a friend. Whoever opens it can send your ballot, but cannot read or change it. Keep this page open.'); }
+    catch { $('send-data').textContent = url; note('Your browser does not allow copying. The link is below, under “The data”.'); }
+  };
   $('send-wallet').onclick = async () => {
     try {
       const [from] = await wallet.request({ method: 'eth_requestAccounts' });
@@ -165,6 +170,43 @@ function offer(n, ballot, carry) {
     catch { note('Your browser does not allow copying. The data is below.'); }
   };
   $('send-robot').onclick = () => { $('send').hidden = true; carry(); };
+}
+
+/** Somebody brings a sealed ballot on a link: this browser only hands it on. It asks for nothing else, and keeps nothing. */
+async function bring(text) {
+  const id = ++task, live = () => id === task;
+  for (const part of ['pick', 'past', 'result', 'ballots', 'send', 'steps', 'wait', 'again']) $(part).hidden = true;
+  $('bring').hidden = $('bring-send').hidden = false;
+  host('A sealed ballot? I carry those. I never look inside. I can’t.');
+  const note = (words) => { $('bring-note').textContent = words; };
+  let sealed;
+  try { sealed = unpackBallot(text); } catch { $('now').textContent = 'This link is not complete. Copy it again.'; $('bring').hidden = true; return; }
+  const { n } = sealed, fingerprint = ballotId(sealed);
+  $('now').textContent = `A sealed ballot for round ${n}.`;
+  note('');
+  let sent = false, refusal;
+  $('bring-send').onclick = async () => {
+    $('bring-send').hidden = sent = true;
+    note('On its way…');
+    refusal = await toRobot(sealed).then(() => null, (error) => error);
+  };
+  while (live()) {
+    try {
+      const { closeAt } = await getRound(vault, n);
+      if (sent && (await getBallots(vault, n)).includes(fingerprint)) {
+        note('It is on the chain. You still do not know what it says. In a few minutes everybody will.');
+        $('bring-left').textContent = 'Delivered';
+        $('bring-look').href = `#${n}`;
+        $('bring-look').hidden = false;
+        return;
+      }
+      if (refusal?.told) { note(refusal.message); return; }
+      await setClock();
+      $('bring-left').textContent = now() < closeAt ? `Send it in ${clock(closeAt - now())}` : 'Too late';
+      if (now() > closeAt) { $('bring-send').hidden = true; note('This round takes no more ballots.'); return; }
+    } catch { note('The chain did not answer. Still trying.'); }
+    await sleep(sent ? 1 : 2);
+  }
 }
 
 function show(record, opened = []) {
@@ -233,6 +275,7 @@ function finish(record, { counts, options }, end) {
 
 /** Follow one round to its end. */
 async function watch(n) {
+  $('bring').hidden = true;
   const id = ++task;
   const live = () => id === task;
   $('pick').hidden = $('past').hidden = $('result').hidden = $('send').hidden = true;
@@ -307,6 +350,7 @@ $('again').onclick = () => { history.replaceState(null, '', location.pathname); 
 
 /** The first screen. */
 async function home(message) {
+  $('bring').hidden = true;
   const id = ++task;
   $('wait').hidden = $('steps').hidden = $('again').hidden = $('send').hidden = true;
   $('reply').textContent = '';
@@ -363,6 +407,6 @@ $('options').append(...OPTIONS.map((name, i) => {
   b.onclick = () => vote(i);
   return b;
 }));
-const route = () => (wanted() ? watch(wanted()) : home());
+const route = () => { const brought = /^#send=([\w=-]+)$/.exec(location.hash)?.[1]; return brought ? bring(brought) : wanted() ? watch(wanted()) : home(); };
 addEventListener('hashchange', route);
 route();
