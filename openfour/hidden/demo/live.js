@@ -7,7 +7,7 @@ import { host } from '../../demo/host.js';
 
 const ROBOT = 'https://dudebomb-live-vote.rainhard-us.workers.dev';
 const HINTS = ['save it for the next vote', 'buy the token and destroy it', 'share it among all holders', 'send it to the community wallet'];
-const { chainId, vault } = LIVE;
+const { chainId, vault, ours } = LIVE;
 const STEPS = ['Take a seat', 'Wait until the seats are fixed', 'Seal the ballot and prove the seat, in this browser', 'Put the ballot on the chain'];
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const files = { wasm: new URL('./semaphore-12.wasm', location.href).href, zkey: new URL('./semaphore-12.zkey', location.href).href };
@@ -319,6 +319,9 @@ async function home(message) {
       const text = info.open ? `${info.seats} seats so far. ${wait}` : `${info.reason} The demo and the recorded round always work.`;
       $('now').textContent = message ? `${message} ${text}` : text;
       $('pick').hidden = !info.open;
+      const visitors = Math.max(0, info.seats - ours);
+      $('hide').textContent = visitors ? `${ours} of the ${info.seats} seats are ours, ${visitors} ${visitors > 1 ? 'are' : 'is'} not. Whoever wonders which ballot is yours has to guess among all of them. We only have to guess among those that are not ours.`
+        : `All ${info.seats} seats so far are ours. Others have to guess which ballot is yours. We would know.`;
       if (first) recent();
     } catch {
       if (id !== task) return;

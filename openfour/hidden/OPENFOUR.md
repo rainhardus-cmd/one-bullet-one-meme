@@ -48,6 +48,14 @@ On four.meme's page: a token with a royalty, "Unverified Royalty", and the addre
 - The quote must be WBNB.
 - The author of the template takes nothing, so `ForwardVault` passes on everything and not 94%.
 
+### What a creator gives up, and what for
+
+- **The whole founder share goes to the vote, and none of it to you.** You cannot take it back, and neither can we. What you still have is the tokens you hold, and one vote for each seat like everybody else.
+- **Not the whole tax has to be voted on.** The parts for holders, burning and liquidity are fixed when the token is made and never pass through the vault. Only the founder's part does.
+- **In return nobody has to trust you with it.** Of the 827 coins [we counted](../README.md#who-gets-the-royalty-today), 706 pay a wallet where one key decides, and buyers can only hope. Here they can read in the contract that you are not able to pocket it.
+
+Whether that is worth a royalty to enough creators, we do not know. We have not asked them yet.
+
 ### How long a false count can be caught
 
 | Voting time | Time to check the count |

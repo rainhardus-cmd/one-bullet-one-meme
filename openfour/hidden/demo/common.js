@@ -68,8 +68,8 @@ export const getTime = async () => Number((await rpc('eth_getBlockByNumber', ['l
 export const voteData = (n, { u, c, nullifier, proof }) => VOTE + [n, ...u, c, nullifier, ...proof.a, ...proof.b.flat(), ...proof.c].map(word).join('');
 // Never ask a node whether the vault has one certain ballot: it would learn that the ballot is yours. Take all of them and look here.
 
-/** The vault that the live vote uses. */
-export const LIVE = { chainId: 97, vault: '0x435057315A46d790e7b6485f93B50b4D7A5Ac888' };
+/** The vault that the live vote uses, and how many of its first seats are ours: 32 to begin with, and one from our test of the page. */
+export const LIVE = { ours: 33, chainId: 97, vault: '0x435057315A46d790e7b6485f93B50b4D7A5Ac888' };
 
 /** One bar for each option. */
 export function bars(counts, winner) {
