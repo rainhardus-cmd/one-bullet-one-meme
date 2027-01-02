@@ -46,6 +46,23 @@ One vote = one seat. A seat costs a fixed number of tokens: supply / `seats` (a 
 
 Every accepted pair (U, c) still opens to exactly one choice, so a voter still cannot hide or damage a ballot.
 
+## The seal, exactly
+
+No new primitive: it is Boneh-Franklin's basic encryption to a future drand signature, used for two bits. What is unusual is that nothing else is sent, so there is nothing to damage.
+
+| | |
+| --- | --- |
+| drand, for round R | key P = s·G2, and at that time the signature S = s·H(R) |
+| The voter | picks a random r, sends U = r·G2 and c = choice XOR mask |
+| mask | the last 2 bits of keccak(K, context), K = e(H(R), P)^r |
+| context | keccak(keccak(kind, chain, vault, n), nullifier) |
+| Everybody, later | K = e(S, U), the same number. Choice = c XOR mask |
+
+- **What the vault checks before it takes a ballot.** c is 0 to 3. U is not zero, lies on the curve and in the right subgroup: the pairing precompile refuses everything else ([`isPoint`](src/Seal.sol), `test_badPointsAreRefused`). That is all a ballot needs to open.
+- **Changing somebody's ballot.** To flip a bit of c, or to replace U, is easy to compute. But the seat's proof signs keccak(U, c), so the vault refuses the changed one. `test_aChangedBallotIsRefused` changes each number of a real ballot and proof in turn.
+- **Copying somebody's ballot, changed or not.** The copier needs a seat and a proof, and so has another nullifier, another context and another mask. The copy says something the copier cannot choose or foresee: the same as the original in one case of four, as a blind guess would. [`seal.test.js`](test/seal.test.js): "for another seat, vault, round or chain a ballot is unrelated".
+- **What it rests on.** The bilinear Diffie-Hellman assumption on BN254, about 100 bits, keccak as a random function, and fewer than drand's threshold of members working together. We have no formal proof and no outside review of this code yet.
+
 ## Counting
 
 1. `light(n, signature)`: drand's key, checked with one pairing check.
