@@ -110,7 +110,7 @@ An AI reviewer found 18 defects in contract, robot and page before this went on 
 | take five seats | 2.1 M |
 | vote, paid by whoever sends it | 400,000 |
 | drand's key and the claim, once a round, for up to 128 ballots | 370,000 |
-| refute a wrong claim, only if there is one (local copy) | 4.6 M |
+| refute a wrong claim, only if there is one | 4.6 M |
 
 Version 2 needed 3.9 M gas for every ballot that it opened.
 
@@ -128,7 +128,15 @@ Version 2 needed 3.9 M gas for every ballot that it opened.
 | 01:05:16, three seconds after drand's key, the count | [370,256 gas](https://testnet.bscscan.com/tx/0x287063da1fc4b56e56c9e25b27fdbbade6083d1ab90ad96794a982512d808906) |
 | 01:08:17, after three minutes without an objection, the result: buy and burn | [settled](https://testnet.bscscan.com/tx/0xd7f0224e073851e1ffd2cec326e3f978624ef2b6dfafc0ba7514df7c8fdf5602) |
 
-That round was ours: three browsers on the published page, to see that it works. Later rounds are on [the page](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html).
+| Round 2, 2 January 2027: [three](https://testnet.bscscan.com/tx/0x655d3379099d805be481eef48339f5670360b8bf5e377b9e10054077be8f3a40) [sealed](https://testnet.bscscan.com/tx/0x838f124c9a0b54333bfb6c36b89284b481c21bf4aa190401a532c083ce064682) [ballots](https://testnet.bscscan.com/tx/0x48ba54c26fd78506c90f058589c7c2600d43f198e855fa9bd632f3db10a27e3a), two for "buy and burn", one for "keep it" | 02:09 UTC |
+| 02:13:11, **a wrong claim on purpose**: every ballot said "community", bond 0.05 BNB | [350,461 gas](https://testnet.bscscan.com/tx/0x35d1aa4e776cab7632a5c7092f0e450038edb2e2339a1abd73cb7a7d45518965) |
+| 02:13:12, caught: the vault opens one ballot itself, and the claim is void | [4,643,684 gas](https://testnet.bscscan.com/tx/0xa76f1ec8d1f5cdbc6faea2cc9be116190e520e1553da008504f67eca3f55c56d) |
+| 02:13:13, the right claim | [180,112 gas](https://testnet.bscscan.com/tx/0x5eae9fffebde8e716a74670d740daa2a9bc5a4f4622a52b9f6efd16c781d010d) |
+| 02:16:17, the result: buy and burn | [settled](https://testnet.bscscan.com/tx/0xa19a0ca10c900bf4bf2ae935b24d6a6b5f5650e2a667613a58682ba826a952df) |
+
+In round 2 we lied with [`scripts/false-claim.js`](scripts/false-claim.js), from a wallet of its own, and our published robot did the rest. The script only opened its status page, as any visitor does, and did not tell it about the lie. The liar lost the whole bond.
+
+Round 1 was ours too: three browsers on the published page, to see that it works. Later rounds are on [the page](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html).
 
 [`scripts/launch.js`](scripts/launch.js) made them. Five of the seats are ours, taken so that the first visitor is not alone.
 
