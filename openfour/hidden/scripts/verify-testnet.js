@@ -52,6 +52,7 @@ const events = new Interface([
   'event Settled(uint256 indexed n, uint8 option, uint256 amount, bool done)',
   'event Burned(uint256 spent, uint256 minOut)',
   'event Transfer(address indexed from, address indexed to, uint256 value)',
+  'event ManualHolderRewardsFunded(address indexed sender, uint256 amount)',
 ]);
 
 const request = new FetchRequest(process.env.RPC ?? 'https://bsc-testnet-rpc.publicnode.com');
@@ -80,6 +81,7 @@ for (const { name, template, token, vault, launch, rounds } of VAULTS) {
   const first = await found(launch, 'Received', vault);
   check(`the first royalty came from there when the token reached the pool: ${formatEther(first.event?.amount ?? 0)} BNB`, same(first.event?.sender, founder));
 
+  let kept = 0n; // a pot that the last vote left where it was
   for (const round of rounds) {
     console.log(`Round ${round.n}${round.note ? `, ${round.note}` : ''}`);
     const { event: start } = await found(round.start, 'RoundStarted', vault);
@@ -107,10 +109,16 @@ for (const { name, template, token, vault, launch, rounds } of VAULTS) {
       let sum = 0n, clean = true;
       for (const hash of round.royalty) for (const e of (await found(hash, 'Received', vault)).all) { sum += e.args.amount; clean &&= same(e.args.sender, founder); }
       const { event: paid } = await found(round.settle, 'Settled', vault);
-      check(`the whole pot, ${formatEther(sum)} BNB, was tax from trades on PancakeSwap, sent by ForwardVault; nobody added anything`, clean && sum === paid.amount);
+      if (Number(paid.option) === 0) kept = sum;
+      check(`the trades on PancakeSwap paid ${formatEther(sum)} BNB of tax into the pot, sent by ForwardVault${kept ? '' : '; that is the whole pot, nobody added anything'}`, clean && (kept > 0n || sum === paid.amount));
     }
     const settled = await found(round.settle, 'Settled', vault);
     check(`the option with the most ballots won: ${NAMES[Number(settled.event.option)]}, ${formatEther(settled.event.amount)} BNB`, count[Number(settled.event.option)] === Math.max(...count) && count.filter((x) => x === Math.max(...count)).length === 1);
+    if (kept && !round.royalty) { check('that is all of the pot which the vote before had kept, and nothing else', settled.event.amount === kept); kept = 0n; }
+    if (Number(settled.event.option) === 2) {
+      const { event: shared } = await found(round.settle, 'ManualHolderRewardsFunded', token);
+      check('the token took it and shares it out among its holders', same(shared?.sender, vault) && shared.amount === settled.event.amount);
+    }
     if (!round.burn) continue;
     const burn = await found(round.burn, 'Burned', vault), gone = (await found(round.burn, 'Transfer', token)).all.filter((e) => same(e.args.to, DEAD)).reduce((sum, e) => sum + e.args.value, 0n);
     check(`a first slice of ${formatEther(burn.event?.spent ?? 0)} BNB bought ${Math.round(Number(formatEther(gone))).toLocaleString('en')} tokens, and they are burned`, gone > 0n);

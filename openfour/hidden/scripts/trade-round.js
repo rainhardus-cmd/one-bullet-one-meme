@@ -1,7 +1,8 @@
 // A round on BNB testnet whose whole pot is royalty from trades: nobody tops it up.
-//   STATE=<file of launch.js> KEY_FILE=<key of a test wallet> ROBOT=<url> [RPC=...] [OUT=...] node scripts/trade-round.js
+//   STATE=<file of launch.js> KEY_FILE=<key of a test wallet> ROBOT=<url> [COUNT=4,9,6,13] [RPC=...] [OUT=...] node scripts/trade-round.js
 // The wallet buys and sells the token on PancakeSwap until the token's own tax has filled the pot (about 0.004 test BNB goes to tax, pool
-// fee and gas). Then it starts a round and our 32 seats vote. The robot counts and settles.
+// fee and gas). If the last vote kept a pot that is large enough, it trades nothing. Then it starts a round and our 32 seats vote. The
+// robot counts and settles.
 // The round of 2 January 2027 at 03:03 UTC was made with an earlier version: three seats, in the first vault.
 import { randomInt } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -10,8 +11,8 @@ import { seat, ballot } from '../lib/seat.js';
 import { fetchSignature } from '../lib/seal.js';
 
 const state = JSON.parse(readFileSync(process.env.STATE, 'utf8')), VAULT = state.vault, TOKEN = state.token;
-// what our seats say, in a random order: 13 community, 9 buy and burn, 6 holders, 4 keep
-const OPTIONS = [13, 9, 6, 4].flatMap((many, i) => Array(many).fill([3, 1, 2, 0][i])).map((option) => [randomInt(2 ** 32), option]).sort(([a], [b]) => a - b).map(([, option]) => option);
+// what our seats say, in a random order: how many keep, buy and burn, holders, community
+const OPTIONS = (process.env.COUNT ?? '4,9,6,13').split(',').map(Number).flatMap((many, option) => Array(many).fill(option)).map((option) => [randomInt(2 ** 32), option]).sort(([a], [b]) => a - b).map(([, option]) => option);
 const WBNB = '0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd', ROUTER = '0xD99D1c33F9fC3444f8101754aBC46c52416550D1';
 const provider = new JsonRpcProvider(process.env.RPC ?? 'https://bsc-testnet-rpc.publicnode.com', 97, { staticNetwork: true, cacheTimeout: -1, pollingInterval: 500 });
 provider.getFeeData = async () => new FeeData(100_000_000n, null, null);
@@ -36,8 +37,10 @@ async function step(what, tx) {
 const before = await provider.getBalance(owner.address);
 const last = await vault.roundCount();
 if (last !== 0n && !(await vault.getRound(last)).settled) throw new Error('a round is running');
-if (before < parseEther('0.009')) throw new Error(`the wallet has only ${formatEther(before)} tBNB`);
+if (before < parseEther(await vault.pot() < await vault.MIN_POT() ? '0.009' : '0.003')) throw new Error(`the wallet has only ${formatEther(before)} tBNB`);
 const mine = state.secrets.slice(0, OPTIONS.length).map((s) => seat(s));
+
+if (OPTIONS.length > state.secrets.length) throw new Error('more votes than seats');
 
 const MIN_POT = await vault.MIN_POT(), SIZE = parseEther('0.004');
 const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
