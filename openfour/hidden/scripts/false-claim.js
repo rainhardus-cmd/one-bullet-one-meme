@@ -49,7 +49,7 @@ process.on('exit', () => watcher.kill());
 while (!(await vault.frozen())) await sleep(1);
 const commitments = [...await vault.commitments()], sent = [];
 for (const [i, option] of OPTIONS.entries()) {
-  if (Number(r.closeAt) - await time() < 8) throw new Error('too slow'); // rather no round than half a one
+  if (Number(r.closeAt) - await time() < 8) { console.log(`only ${i} ballots: voting closes`); break; }
   const b = await ballot({ mine: mine[i], option, commitments, drandRound: r.drandRound, where: { chainId: 97, vault: VAULT, n }, files });
   sent.push(await vault.vote(n, b.u, b.c, b.nullifier, [b.proof.a, b.proof.b, b.proof.c], { gasLimit: 700_000 }));
 }
