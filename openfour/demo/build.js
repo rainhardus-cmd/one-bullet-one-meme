@@ -1,5 +1,5 @@
 // Four pages of /vote/, into demo/dist: index.html (the demo), hidden.html (how hidden is a voter), coins.html (who gets
-// a real coin's royalty) and real.html (checks a recorded round). The fifth, live.html, comes from ../hidden/demo.
+// a real coin's royalty) and real.html (checks a recorded round). live.html and lie.html come from ../hidden/demo.
 import { copyFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { build } from '../../engine/node_modules/esbuild/lib/main.js';
