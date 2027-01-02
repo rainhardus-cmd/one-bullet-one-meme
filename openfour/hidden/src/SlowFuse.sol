@@ -19,6 +19,7 @@ interface IVerifier {
 ///         Nobody can read a choice before drand publishes its round. After that everybody can read every ballot,
 ///         whether or not its voter wants it to: a ballot that cannot be opened does not exist.
 ///         Somebody claims the count. If one ballot in it is wrong, anyone can have this contract open that ballot.
+///         The creator may keep a part, at most half, fixed at the start and paid only after a vote that counted.
 ///         No owner, no upgrade, no withdrawal of the pot, no free-form calls.
 contract SlowFuse {
     using Seats for Seats.Tree;
@@ -60,7 +61,8 @@ contract SlowFuse {
     }
 
     address private constant DEAD = address(0xdEaD);
-    bytes32 public constant kind = "slow-fuse.v3";
+    bytes32 public constant kind = "slow-fuse.v3"; // the form of a ballot, the same since version 3
+    uint256 public constant MAX_CREATOR_BPS = 5000; // the holders decide about at least half
     uint256 public constant MIN_POT = 0.002 ether; // far more than a round costs in gas
     uint256 public constant QUORUM = 100; // one in so many of all possible seats must vote
     uint256 public constant MIN_SEATS = 16; // a ballot is hidden among the seats, so below this nobody can vote
@@ -72,7 +74,7 @@ contract SlowFuse {
     uint256 public constant POOL_BPS = 100; // one buy spends at most 1% of the pool's BNB
     uint256 public constant SLIPPAGE_BPS = 400; // pool fee, price impact and drift together
     uint256 public constant MAX_BUY = 0.5 ether; // and never more than this
-    uint256 public constant SETTLE_GAS = 450_000;
+    uint256 public constant SETTLE_GAS = 510_000;
 
     IRouter public immutable router;
     IVerifier public immutable verifier; // Semaphore's
@@ -86,11 +88,15 @@ contract SlowFuse {
     address public community;
     uint32 public votePeriod;
     uint16 public seats; // the supply is worth so many
+    uint16 public maxSeats; // for one address at a time
+    uint16 public creatorBps; // the creator's part of new money, in hundredths of a percent
+    address public creator;
     uint256 public seatPrice; // tokens for one seat, fixed with the first
 
     Seats.Tree private _tree;
     mapping(uint256 index => Seat) public seatAt;
     mapping(uint256 commitment => bool) public taken;
+    mapping(address owner => uint256) public seatsOf;
     uint256 public seatCount; // places ever used
     uint256[] private _free; // and those empty again
 
@@ -101,6 +107,7 @@ contract SlowFuse {
     mapping(uint256 n => mapping(uint256 nullifier => bool)) public voted;
 
     uint256 public bonds; // held for the claim that stands
+    uint256 public shared; // the part of the pot from which the creator's part was already taken
     uint256 public burnBudget;
     uint256 public observedCumulative;
     uint256 public observedAt;
@@ -116,6 +123,7 @@ contract SlowFuse {
     event Claimed(uint256 indexed n, address indexed by, uint256[4] count, bytes32[] options);
     event Refuted(uint256 indexed n, uint256 indexed index, Option option, address indexed by);
     event Settled(uint256 indexed n, Option option, uint256 amount, bool done);
+    event CreatorPaid(uint256 indexed n, uint256 amount);
     event Observed(uint256 cumulative);
     event Burned(uint256 spent, uint256 minOut);
 
@@ -139,11 +147,16 @@ contract SlowFuse {
     function initialize(address token, address quote, address, address[] calldata, bytes calldata data) external {
         require(taxVaultToken == address(0) && token != address(0), "initialized");
         require(quote == wbnb, "quote must be WBNB");
-        (address community_, uint32 votePeriod_, uint16 seats_) = abi.decode(data, (address, uint32, uint16));
+        (address community_, uint32 votePeriod_, uint16 seats_, uint16 maxSeats_, address creator_, uint16 creatorBps_) =
+            abi.decode(data, (address, uint32, uint16, uint16, address, uint16));
         require(community_ != address(0) && community_ != address(this), "community");
         require(votePeriod_ >= 3 minutes && votePeriod_ <= 7 days, "vote period");
         require(seats_ >= 100 && seats_ <= 4000, "seats"); // the tree holds 4096
+        require(maxSeats_ != 0 && maxSeats_ <= seats_, "max seats");
+        require(creatorBps_ <= MAX_CREATOR_BPS, "creator's part");
+        require(creatorBps_ == 0 || (creator_ != address(0) && creator_ != address(this)), "creator");
         (taxVaultToken, community, votePeriod, seats) = (token, community_, votePeriod_, seats_);
+        (maxSeats, creator, creatorBps) = (maxSeats_, creator_, creatorBps_);
     }
 
     function taxVaultQuote() external view returns (address) {
@@ -159,10 +172,13 @@ contract SlowFuse {
     function onERC20TaxReceived(address, uint256) external {}
 
     function moduleEncodeSchema() external pure returns (ModuleEncodeSchema memory) {
-        ParamDescriptor[] memory p = new ParamDescriptor[](3);
+        ParamDescriptor[] memory p = new ParamDescriptor[](6);
         p[0] = ParamDescriptor("community", "address", 0, false, "Community address", "", "Fixed for good", "", "");
         p[1] = ParamDescriptor("votePeriod", "uint32", 0, false, "Voting (seconds)", "86400", "", "180", "604800");
         p[2] = ParamDescriptor("seats", "uint16", 0, false, "Seats", "1000", "One costs supply / seats", "100", "4000");
+        p[3] = ParamDescriptor("maxSeats", "uint16", 0, false, "Seats per wallet, at most", "10", "1% of the seats is usual", "1", "4000");
+        p[4] = ParamDescriptor("creator", "address", 0, false, "Creator's wallet", "", "Fixed for good", "", "");
+        p[5] = ParamDescriptor("creatorBps", "uint16", 0, false, "Creator's part (bps)", "2500", "2500 = 25%. Paid only after a vote", "0", "5000");
         return ModuleEncodeSchema("taxvault", 1, p);
     }
 
@@ -183,6 +199,8 @@ contract SlowFuse {
     function join(uint256[] calldata fresh) external guarded {
         require(!frozen(), "voting");
         require(fresh.length != 0, "no seats");
+        // one address cannot hold more. Somebody with many addresses still can: this makes it dearer and easier to see
+        require((seatsOf[msg.sender] += fresh.length) <= maxSeats, "too many seats");
         IToken token = IToken(taxVaultToken);
         if (seatPrice == 0) seatPrice = (_supply() + seats - 1) / seats;
         require(seatPrice != 0, "no supply");
@@ -215,6 +233,7 @@ contract SlowFuse {
             uint256 index = indices[i];
             Seat memory s = seatAt[index];
             require(s.owner == msg.sender, "not your seat");
+            --seatsOf[msg.sender];
             delete seatAt[index];
             taken[s.commitment] = false;
             _free.push(index);
@@ -428,6 +447,12 @@ contract SlowFuse {
             bonds -= k.bond;
             _pay(k.by, k.bond);
         }
+        bool counted = k.by != address(0) && _ballots[n].length >= r.quorum;
+        if (counted && creatorBps != 0) {
+            // only from money that no earlier round shared. If the creator cannot take it, the holders decide about it too
+            uint256 part = (pot() - shared) * creatorBps / 10_000;
+            if (_pay(creator, part)) emit CreatorPaid(n, part);
+        }
         uint256 amount = pot();
         bool done = option != Option.Keep;
         if (option == Option.BuyAndBurn) {
@@ -447,6 +472,7 @@ contract SlowFuse {
         } else if (option == Option.Community) {
             (done,) = community.call{value: amount, gas: 50_000}("");
         }
+        if (counted) shared = done ? 0 : amount;
         emit Settled(n, option, done ? amount : 0, done);
     }
 
@@ -470,9 +496,8 @@ contract SlowFuse {
     }
 
     /// @dev A receiver that refuses leaves the money in the pot, and cannot hold up the round.
-    function _pay(address to, uint256 amount) private {
-        (bool ok,) = to.call{value: amount, gas: 50_000}("");
-        ok;
+    function _pay(address to, uint256 amount) private returns (bool ok) {
+        (ok,) = to.call{value: amount, gas: 50_000}("");
     }
 
     // ---------------------------------------------------------------- buy back
@@ -510,6 +535,7 @@ contract SlowFuse {
     ///         the pool is gone. Buys do not put this off: in an emptied pool they could be made with dust for ever.
     function releaseBurn() external guarded {
         require(burnBudget != 0 && block.timestamp >= burnedAt + GIVE_UP, "still burning");
+        shared += burnBudget; // the creator had a part of it when the holders decided to burn
         burnBudget = 0;
     }
 

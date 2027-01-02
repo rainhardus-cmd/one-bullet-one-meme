@@ -38,6 +38,7 @@ async function play(option) {
       if (what === 'opened') {
         write(line, `${v.symbol} is launched: OpenFour made the token, buyers put in 18 BNB, and it moved to PancakeSwap.`, `Token ${short(v.token)}, its royalty vault ${short(v.vault)}`);
         step(`${v.trades} trades pay ${bnb(v.pot)} of royalty into the vault, through OpenFour's own ForwardVault.`);
+        step('Eight holders lock tokens for two seats each. One asks for a third. Refused: “too many seats”.', 'Somebody with many wallets could still take more. That costs more, and everybody can see it.');
         line = step('Your browser seals 9 ballots, each with a proof that it comes from a holder…');
       }
       if (what === 'sealed') write(line, v.done < v.of ? `Your browser seals 9 ballots, each with a proof that it comes from a holder: ${v.done} of ${v.of}…` : 'Nine ballots are sealed. None of them says who cast it.', `All the chain sees of yours: 0x${v.first.u[0].toString(16).slice(0, 12)}…, ${v.first.c}`);
@@ -56,7 +57,8 @@ async function play(option) {
     const end = [`The vote says keep, so the pot stays: ${bnb(r.potLeft)} for the next round.`, `${bnb(r.amount)} go to buying ${symbol} back. The first slice has just burned ${big(Number(r.burned) / 1e18)} ${symbol}.`,
       `${bnb(r.amount)} are shared out among the holders of ${symbol}.`, `${bnb(r.amount)} go to the community wallet.`][r.option];
     $('result').replaceChildren(element('h2', `${symbol}: ${OPTIONS[r.option]}`), ...bars(r.counts, r.option), element('p', end, 'big'),
-      element('p', `${r.calls} steps, ${big(r.gas / 1e6)} million gas, on BNB Chain as it was at block ${big(today.base.number)}. Nothing was sent. The holders' vote moved the money. The creator could not.`));
+      element('p', `And ${bnb(r.creator)} to you, its creator: the quarter that you set at the launch. You get it only because the holders voted.`),
+      element('p', `${r.calls} steps, ${big(r.gas / 1e6)} million gas, on BNB Chain as it was at block ${big(today.base.number)}. Nothing was sent. Only the holders' vote could move the money.`));
     $('result').hidden = $('save').hidden = $('how').hidden = false;
     host(r.option === option ? 'Your ballot decided, and no ballot says that it is yours.' : 'The holders have spoken.');
   } catch (error) {

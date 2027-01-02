@@ -12,10 +12,11 @@ export const REGISTRY = '0x912CEf0C3aE9Ab6eB3Ec87cab69371cFb317Ab94'; // openfou
 const ROYALTY = 1778027615723n, ROUTER = '0x10ED43C718714eb63d5aA57B78B54704E256024E', DEAD = '0x000000000000000000000000000000000000dEaD';
 const SIGNER_SLOT = toBeHex(0x191, 32); // where Core keeps its create signer. Checked below against signer()
 const ether = (n) => BigInt(Math.round(n * 1000)) * 10n ** 15n;
+const SEATS = 199, SEAT = (ether(1e9) + 198n) / 199n; // one seat is worth this many tokens
 const coder = AbiCoder.defaultAbiCoder();
 const REG = new Interface(['function openFourCore() view returns (address)', 'function isPresetCreateEnabled(uint256) view returns (bool)']);
 const CORE = new Interface(['function signer() view returns (address)', 'function wrappedNative() view returns (address)', 'function createToken(bytes,bytes) payable returns (address)', 'function buyByBudget(address,uint256,uint256,uint256,bytes) payable']);
-const TOKEN = new Interface(['function founder() view returns (address)', 'function balanceOf(address) view returns (uint256)', 'function tokenPhase() view returns (uint8)', 'function dispatchTax()', 'function approve(address,uint256) returns (bool)', 'function symbol() view returns (string)', 'function totalManualRewards() view returns (uint256)']);
+const TOKEN = new Interface(['function founder() view returns (address)', 'function balanceOf(address) view returns (uint256)', 'function tokenPhase() view returns (uint8)', 'function transfer(address,uint256) returns (bool)', 'function approve(address,uint256) returns (bool)', 'function symbol() view returns (string)', 'function totalManualRewards() view returns (uint256)']);
 const FORWARD = new Interface(['function clonedVault() view returns (address)']);
 const WRAPPED = new Interface(['function deposit() payable', 'function approve(address,uint256)']);
 const SWAP = new Interface(['function swapExactETHForTokensSupportingFeeOnTransferTokens(uint256,address[],address,uint256) payable', 'function swapExactTokensForETHSupportingFeeOnTransferTokens(uint256,uint256,address[],address,uint256)']);
@@ -44,6 +45,8 @@ export class Today {
   constructor(code, { name = 'My Coin', symbol = 'MINE', community = account().address, nodes = NODES } = {}) {
     Object.assign(this, { code, name, symbol, community, nodes, gas: 0 });
     this.maker = account(); this.liar = account(); this.watcher = account();
+    this.creator = account().address; // gets the creator's part, and has nothing else
+    this.holders = Array.from({ length: 8 }, () => account().address);
     this.vaultIo = new Interface(code.SlowFuse.abi);
   }
 
@@ -75,7 +78,7 @@ export class Today {
       calls.push({ step: 'deploy', from: me, data: code, gas: 9_000_000 });
     }
     this.template = made.SlowFuse;
-    const init = coder.encode(['address', 'uint32', 'uint16'], [this.community, 180, 199]);
+    const init = coder.encode(['address', 'uint32', 'uint16', 'uint16', 'address', 'uint16'], [this.community, 180, SEATS, 2, this.creator, 2500]);
     const form = coder.encode(['tuple(address,uint256,uint256,uint256,uint256,uint256,uint256,uint256,bytes32,bytes)'], [[me, 300, 300, 90, 10, 0, 0, ether(10000), keccak256(toUtf8Bytes('SafuSkill.ForwardVault.v1')), coder.encode(['tuple(address,bytes)'], [[this.template, init]])]]);
     const order = coder.encode(['tuple(uint256,uint256,uint256,uint256,uint256,bool,address,tuple(string,string,string,uint256,uint256,uint256,address,bytes32,bytes,bytes,bytes,bytes,bytes,bytes))'],
       [[1n, ROYALTY, this.base.time + 3600, 0n, 0n, false, ZeroAddress, [this.name, this.symbol, '', ether(1e9), ether(8e8), ether(18), this.wbnb, ZeroHash, form, '0x', '0x', '0x', '0x', '0x']]]);
@@ -95,8 +98,12 @@ export class Today {
     calls.push(call(me, this.forward, FORWARD, 'clonedVault', [], { step: 'vault' }));
     if (!this.vault) return calls;
     const v = (name, args = [], more) => call(me, this.vault, this.vaultIo, name, args, more);
-    calls.push(call(me, token, TOKEN, 'approve', [this.vault, 2n ** 255n]));
-    calls.push(v('join', [seats.map((s) => s.commitment)], { step: 'join', gas: 14_000_000 }), v('startRound', [], { step: 'start' }), v('pot', [], { step: 'pot' }), v('getRound', [1], { step: 'round' }), v('commitments', [], { step: 'seats' }), v('bond', [], { step: 'bond' }));
+    for (const [i, holder] of this.holders.entries()) { // two seats each, and the vault gives nobody a third
+      const take = (fresh, more) => call(holder, this.vault, this.vaultIo, 'join', [fresh.map((s) => s.commitment)], more);
+      calls.push(call(me, token, TOKEN, 'transfer', [holder, 3n * SEAT]), call(holder, token, TOKEN, 'approve', [this.vault, 2n ** 255n]), take(seats.slice(2 * i, 2 * i + 2), { step: 'join' }));
+      if (i === 7) calls.push(take([seats[16]], { step: 'third', fails: true }));
+    }
+    calls.push(v('startRound', [], { step: 'start' }), v('pot', [], { step: 'pot' }), v('getRound', [1], { step: 'round' }), v('commitments', [], { step: 'seats' }), v('bond', [], { step: 'bond' }));
     return calls;
   }
 
@@ -117,7 +124,7 @@ export class Today {
 
   /** From nothing to the payout. options = what each of the sealed ballots says; the first one is the visitor's. */
   async run(options, { files, tell = () => {} } = {}) {
-    const seats = Array.from({ length: 16 }, () => seat());
+    const seats = Array.from({ length: 17 }, () => seat());
     const all = (answers, step) => answers.flat().filter((a) => a.step === step), one = (answers, step) => all(answers, step)[0];
     await this.begin();
     tell('begin', this.base);
@@ -142,7 +149,7 @@ export class Today {
     const cast = (b, more) => v(watcher, 'vote', [1, b.u, b.c, b.nullifier, [b.proof.a, b.proof.b, b.proof.c]], more);
     const open = Number(r.openFrom), bond = one(answers, 'bond').value[0], b = ballots[0];
     const wrong = options.map((o, i) => (i ? o : (o + 1) % 4)); // the lie: the visitor's own ballot is counted for something else
-    const look = (when) => [call(maker.address, MULTICALL, BALANCE, 'getEthBalance', [this.community], { step: `community ${when}` }), call(maker.address, this.token, TOKEN, 'balanceOf', [DEAD], { step: `dead ${when}` }),
+    const look = (when) => [call(maker.address, MULTICALL, BALANCE, 'getEthBalance', [this.creator], { step: `creator ${when}` }), call(maker.address, MULTICALL, BALANCE, 'getEthBalance', [this.community], { step: `community ${when}` }), call(maker.address, this.token, TOKEN, 'balanceOf', [DEAD], { step: `dead ${when}` }),
       call(maker.address, this.token, TOKEN, 'totalManualRewards', [], { step: `holders ${when}` }), v(maker, 'pot', [], { step: `pot ${when}` })];
     const blocks = [{ time: start, calls: this.opening(seats) },
       { time: Number(r.freezeAt), calls: [...ballots.map((x) => cast(x, { step: 'ballot' })), cast(b, { step: 'twice', fails: true }), v(liar, 'lightAndClaim', [1, before, pack(options)], { step: 'early', fails: true, value: bond })] },
@@ -157,7 +164,7 @@ export class Today {
     }
     const change = (what, from = 'before', to = 'after') => one(answers, `${what} ${to}`).value[0] - one(answers, `${what} ${from}`).value[0];
     return { option, amount: settled.amount, done: settled.done, counts: [0, 1, 2, 3].map((o) => options.filter((x) => x === o).length), drandRound, pot, bond, gas: this.gas, calls: answers.flat().length,
-      ballots: all(answers, 'ballot').length, twice: one(answers, 'twice').why, early: one(answers, 'early').why, caught: one(answers, 'caught').gas,
+      ballots: all(answers, 'ballot').length, twice: one(answers, 'twice').why, early: one(answers, 'early').why, third: one(answers, 'third').why, creator: change('creator'), caught: one(answers, 'caught').gas,
       community: change('community'), holders: change('holders'), potLeft: one(answers, 'pot after').value[0], burned: option === 1 ? change('dead', 'after', 'burned') : 0n };
   }
 }

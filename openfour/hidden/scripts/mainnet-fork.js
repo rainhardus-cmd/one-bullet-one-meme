@@ -32,7 +32,7 @@ const now = async () => (await provider.getBlock('latest')).timestamp;
 const jump = async (to) => { if (to > await now()) { await provider.send('evm_setNextBlockTimestamp', [Number(to)]); await provider.send('evm_mine', []); } };
 const wallet = async (ether) => { const w = Wallet.createRandom().connect(provider); await provider.send('anvil_setBalance', [w.address, toBeHex(parseEther(ether))]); return new NonceManager(w); };
 const creator = await wallet('1000'), liar = await wallet('10'), watcher = await wallet('10');
-const [me, community] = [await creator.getAddress(), Wallet.createRandom().address];
+const [me, community, payee] = [await creator.getAddress(), Wallet.createRandom().address, Wallet.createRandom().address];
 async function mined(tx) {
   const { hash } = await tx;
   // Until the copy has mined it, it asks the public node for this receipt, and that one refuses.
@@ -93,7 +93,7 @@ for (const [name, args] of [['Seal', []], ['SemaphoreVerifier', []], ['SlowFuse'
 }
 // What four.meme's page does: read the fields of the pasted template, and encode the answers.
 const template = new Contract(made.SlowFuse, artifact('SlowFuse').abi, creator);
-const answers = { community, votePeriod: 180, seats: 199 };
+const answers = { community, votePeriod: 180, seats: 199, maxSeats: 16, creator: payee, creatorBps: 2500 };
 const fields = (await template.moduleEncodeSchema()).params;
 const initData = coder.encode(fields.map((f) => f.abiType), fields.map((f) => answers[f.name]));
 // A tenth goes straight to the holders. A token without such a share refuses money for its holders later (TaxToken, "holder rewards
@@ -146,18 +146,18 @@ async function safe(needed) {
 }
 const shared = await safe(2), alone = await safe(1);
 const settings = (change = {}, vote = {}) => ({ ...form, ...change, taxVaultInitParams: coder.encode(['tuple(address,bytes)'], [[made.SlowFuse,
-  coder.encode(fields.map((f) => f.abiType), fields.map((f) => ({ community: shared, votePeriod: 86400, seats: 1000, ...vote })[f.name]))]]) });
+  coder.encode(fields.map((f) => f.abiType), fields.map((f) => ({ community: shared, votePeriod: 86400, seats: 1000, maxSeats: 10, creator: payee, creatorBps: 2500, ...vote })[f.name]))]]) });
 const good = await order(settings(), OURS, 2n);
 const second = await core.createToken.staticCall(...good);
 await mined(core.createToken(...good));
 const secondForward = await new Contract(second, ['function founder() view returns (address)'], provider).founder();
 const secondVault = new Contract(await new Contract(secondForward, ['function clonedVault() view returns (address)'], provider).clonedVault(), artifact('SlowFuse').abi, provider);
 assert.deepEqual([await secondVault.community(), await secondVault.votePeriod(), await secondVault.seats()], [shared, 86400n, 1000n]);
-for (const [bad, why] of [[settings({ rateFounder: 100, rateHolder: 0 }), 'holders need a share'], [settings({}, { community }), 'in one hand'], [settings({}, { community: alone }), 'in one hand'], [settings({}, { votePeriod: 3600 }), 'one to seven days']]) {
+for (const [bad, why] of [[settings({ rateFounder: 100, rateHolder: 0 }), 'holders need a share'], [settings({}, { community }), 'in one hand'], [settings({}, { community: alone }), 'in one hand'], [settings({}, { votePeriod: 3600 }), 'one to seven days'], [settings({}, { maxSeats: 21 }), 'at most 2%']]) {
   await assert.rejects(core.createToken.staticCall(...await order(bad, OURS, 3n)), (error) => String(error.reason ?? error.message).includes(why), why);
   await core.createToken.staticCall(...await order(bad, ROYALTY, 3n)); // today's preset lets every one of them through
 }
-say('with our validator in a preset of its own, OpenFour\'s Core makes a token with good settings, and refuses four bad ones that the preset "Royalty" lets through');
+say('with our validator in a preset of its own, OpenFour\'s Core makes a token with good settings, and refuses five bad ones that the preset "Royalty" lets through');
 
 const wbnb = new Contract(WBNB, ['function deposit() payable', 'function approve(address,uint256)'], creator);
 await mined(wbnb.deposit({ value: parseEther('60') }));
@@ -213,9 +213,10 @@ for (const [winner, name] of NAMES.entries()) {
     await mined(vault.connect(watcher).claim(1, word(options), { value: await vault.bond() }));
   } else await mined(vault.lightAndClaim(1, beaconKey, word(options), { value: bond }));
   await jump(Number((await vault.getClaim(1))[1]) + 180);
-  const money = await vault.pot(), people = await provider.getBalance(community);
+  const all = await vault.pot(), part = all / 4n, money = all - part, people = await provider.getBalance(community), had = await provider.getBalance(payee);
   const settled = (await mined(vault.settle())).logs.map((log) => { try { return vault.interface.parseLog(log); } catch { return null; } }).find((e) => e?.name === 'Settled').args;
   assert.equal(Number(settled.option), winner);
+  assert.equal(await provider.getBalance(payee), had + part, "the creator's part");
   if (winner === 0) assert.equal(await vault.pot(), money);
   else assert(settled.done && settled.amount === money && await vault.pot() === 0n, `${name} did not get the pot`);
   let more = '';
@@ -228,7 +229,7 @@ for (const [winner, name] of NAMES.entries()) {
   }
   if (winner === 2) { assert.equal(await token.totalManualRewards(), money); more = ', shared out by the token among its holders'; }
   if (winner === 3) assert.equal(await provider.getBalance(community), people + money);
-  say(`16 sealed ballots, drand's real key, result "${name}"${winner ? `: the whole pot of ${formatEther(money).slice(0, 7)} BNB` : ': the pot stays'}${more}`);
+  say(`16 sealed ballots, drand's real key, result "${name}"${winner ? `: ${formatEther(money).slice(0, 7)} BNB` : ': the pot stays'}${more}; ${formatEther(part).slice(0, 7)} BNB to the creator`);
   await provider.send('evm_revert', [snapshot]);
 }
 console.log(`\n${done.length} of ${done.length}. Slow Fuse works inside OpenFour as it is deployed on BNB Chain.`);

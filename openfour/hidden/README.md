@@ -4,6 +4,8 @@ Holders of a meme token decide by sealed vote what happens to its royalty. Befor
 
 On BNB testnet since 2 January 2027: [cast a ballot](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html), without a wallet. Not audited, not on mainnet. How it attaches to OpenFour, the sealing and the four options are the same as in [version 2](../README.md).
 
+**Newest:** the creator can keep a part, paid only after a vote, and a wallet can hold only so many seats. The live vote on testnet still runs [the source before that](https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/ca00075/openfour/hidden/src). The ballots are the same.
+
 Versions: **Slow Fuse 3**, described here, hides who voted. Slow Fuse 2, of 30 December, hid only the choices until the end, and opened every ballot on the chain. Where nothing else is said, "Slow Fuse" means this one.
 
 ## Who sees what
@@ -28,13 +30,24 @@ Versions: **Slow Fuse 3**, described here, hides who voted. Slow Fuse 2, of 30 D
 
 ## Seats
 
-One vote = one seat. A seat costs a fixed number of tokens: supply / `seats` (a template parameter, 100 to 4000), fixed when the first seat is taken. A holder may take many seats; each has its own secret and casts its own ballot.
+One vote = one seat. A seat costs a fixed number of tokens: supply / `seats` (a template parameter, 100 to 4000), fixed when the first seat is taken. A holder may take several seats; each has its own secret and casts its own ballot. One address holds at most `maxSeats` at a time, fixed when the token is made. The contract cannot know whether two addresses are one person, so this only makes many seats dearer and easier to see.
 
 - `join(fresh[])` locks the tokens and puts each Semaphore identity commitment into a Merkle tree kept by the vault: fixed depth 12, Poseidon (the library deployed at 0x3333333C… on BNB Chain), empty leaves 0. Duplicate, zero and out-of-field commitments are refused, and so is a token that arrives with a fee taken off.
 - `leave(indices[])`, seat owner only: clears the leaves, returns the tokens at once, the places are used again.
 - Joining and leaving work at any time except while a round is voting. So all ballots of a round prove against one and the same list: a ballot does not show when its seat was taken or when its proof was made.
 - A round needs 16 seats, when it starts and again at each ballot (`MIN_SEATS`). If too many leave in between, no ballot is taken and the pot stays, rather than that somebody votes in the open. It counts seats, not people: the vault cannot know whether 15 of them are one holder's.
 - `startRound()` leaves votePeriod / 3 for taking seats before the voting starts, so nobody can take a few, start a round and be alone in it.
+
+## The creator's part
+
+`creatorBps`, 0 to 5000 (half), and the creator's address are fixed when the token is made, and nobody can change them.
+
+- The part is taken in `settle()`, and only if enough ballots were cast and a count stands. Too few ballots, or nobody who counts: the creator gets nothing now, and the money waits for the next vote.
+- It is a part of new money only. What an earlier round left in the pot, or a burn gave back, was shared before (`shared`).
+- It does not depend on which option wins, so the creator earns nothing by steering the vote.
+- If the creator's address refuses the money, the holders decide about it too.
+
+So a creator who wants to be paid needs holders who vote.
 
 ## Ballot
 
@@ -109,6 +122,7 @@ A commitment is Poseidon(Ax, Ay) and a node is Poseidon(left, right), and Semaph
 | Anyone | copies a ballot | It needs a proof of its own, and under another nullifier it says something random |
 | Anyone | claims a wrong count | One honest watcher opens one wrong ballot in the contract and takes half the bond |
 | Anyone | brings a wrong key | Refused. The contract checks drand's signature |
+| The token's creator | wants a part without a vote, or twice, or more than agreed | Not paid without a counted vote. Money is shared once, and the part is fixed and at most half |
 | The token's creator, or us | takes the pot | No function does it |
 
 [For OpenFour's reviewers and for creators](OPENFOUR.md): which of OpenFour's contracts it runs on, what to fill in, its checklist, and what a false count could win.
@@ -119,7 +133,7 @@ A commitment is Poseidon(Ax, Ay) and a node is Poseidon(left, right), and Semaph
 - The sender and the time of a ballot. Use a relayer or a fresh wallet, and not ten ballots in one minute. Nothing here hides your internet address from the node, the robot or the page's host: for that you need Tor or the like.
 - The result, and so the choices themselves, without names. If all ballots say the same, everybody knows what each seat that voted said.
 - A voter can still prove a vote to a buyer by giving away the seat's secret or the ballot's. Vote buying is not solved.
-- Large holders still have more seats.
+- Large holders still have more seats, and with more wallets also more than the limit for one.
 - If nobody honest watches during the window, a wrong claim stands. Our robot watches the testnet vault. A real token needs several watchers, and [anybody can be one](#be-a-watcher).
 - A token that was made without any share of the tax for its holders refuses money for them. There a vote for "holders" leaves the pot where it is.
 - The deposit is a twentieth of the pot, and a liar who controls the community address could win all of it if nobody looks. So the time to check matters as much as the deposit: [what a liar risks](OPENFOUR.md#what-a-liar-risks-and-what-there-is-to-win).
@@ -138,8 +152,9 @@ npm test
 | --- | --- |
 | `Proof.t.sol`, 4 tests | Real Semaphore proofs through the real verifier, from the seal to the result. A changed ballot and a proof for another round are refused |
 | `SlowFuse.t.sol`, 45 tests | The table above, seats, claims, bonds, ties, failed payments, buy-backs. Token, pool and proof are stand-ins here |
+| `Creator.t.sol`, 11 tests | The creator's part: each result, no vote, kept money, a failed payment, a burn that comes back, receivers that burn all their gas. And the limit for each wallet |
 | `Seal.t.sol`, 7 tests | The pairing equals noble-curves on 100 inputs, and a real drand key opens real ballots |
-| `Invariant.t.sol`, 2 rules | Random calls in any order: every seat is paid for and can be given back, and money leaves only by a decided option |
+| `Invariant.t.sol`, 2 rules | Random calls in any order: every seat is paid for and can be given back, money leaves only by a decided option, and the creator never has more than the agreed part of all that came in |
 | `seal.test.js`, `seat.test.js`, `judge.test.js`, `seats.test.js`, `page.test.js`, `scribble.test.js` and `today.test.js`, 22 tests | The browser side, and the page where you [cheat the count](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html): each of the 96 ways to lie about one of its 32 ballots is found. Ballots made of 40 nonsense texts are all valid, and all open |
 | `watch.test.js`, 5 tests | The watcher, as a program of its own on a local chain, with real ballots and Semaphore's verifier |
 

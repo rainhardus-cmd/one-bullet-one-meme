@@ -15,6 +15,7 @@ const ROUTER = '0xD99D1c33F9fC3444f8101754aBC46c52416550D1';
 const COMMUNITY = '0x5526f1A67efCe1ec07d2495377f45ECc2230adCb';
 const [VOTE, SEATS] = [180, 199]; // three minutes; a seat costs about half a percent, and one ballot is a quorum
 const work = resolve(process.env.WORK), kit = join(work, 'kit/fork-deploy');
+// At most 100 seats for one wallet: on testnet our robot takes the visitors' seats with its own. A real coin needs 2% or less.
 const OURS = Number(process.env.OURS ?? 32); // the vault asks for 16 seats, and the first visitor should find a crowd. The page says that they are ours
 const stateFile = join(work, live ? 'launch.json' : 'launch-fork.json');
 const state = live && existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : {};
@@ -31,6 +32,7 @@ const provider = new JsonRpcProvider(url, 97, { staticNetwork: true, cacheTimeou
 for (let i = 0; ; i++) { try { await provider.getBlockNumber(); break; } catch (error) { if (i > 150) throw error; await new Promise((r) => setTimeout(r, 200)); } }
 provider.getFeeData = async () => new FeeData(100_000_000n, null, null);
 const owner = new Wallet(key, provider), signer = new NonceManager(owner);
+if (!live && process.env.TOPUP) await provider.send('anvil_setBalance', [owner.address, `0x${parseEther(process.env.TOPUP).toString(16)}`]); // only on the local copy
 const before = await provider.getBalance(owner.address);
 console.log(`${live ? 'PUBLIC TESTNET' : 'local copy'}, wallet ${owner.address}, ${formatEther(before)} tBNB`);
 
@@ -56,7 +58,7 @@ if (!state.token) {
   execFileSync('node', ['create-test-preset.js'], { cwd: kit, stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1 << 28,
     env: { PATH: process.env.PATH, HOME: kit, ...(live ? proxy : {}), RPC_URL: url, DEPLOYER_PRIVATE_KEY: key,
       FORK_JSON: join(kit, 'out/fork-deployment.json'), PRESET: 'bondingTaxV1', FORWARD_VAULT: '1', TAX_VAULT_TEMPLATE: template,
-      TAX_VAULT_INIT_DATA: AbiCoder.defaultAbiCoder().encode(['address', 'uint32', 'uint16'], [COMMUNITY, VOTE, SEATS]),
+      TAX_VAULT_INIT_DATA: AbiCoder.defaultAbiCoder().encode(['address', 'uint32', 'uint16', 'uint16', 'address', 'uint16'], [COMMUNITY, VOTE, SEATS, 100, owner.address, 2500]),
       RAISE_AMOUNT: process.env.RAISE || '0.005', BUY_BUDGET: process.env.BUY || '0.006' } });
   state.token = JSON.parse(readFileSync(join(kit, 'out/create-test-preset-result.json'), 'utf8')).results[0].token;
   save();

@@ -66,7 +66,22 @@ abstract contract Base is Test {
     }
 
     function params() internal view returns (bytes memory) {
-        return abi.encode(community, uint32(1 days), uint16(1000));
+        return settings(1 days, 1000, 1000, address(0), 0);
+    }
+
+    function settings(uint256 period, uint256 seats, uint256 maxSeats, address creator, uint256 bps)
+        internal
+        view
+        returns (bytes memory)
+    {
+        return abi.encode(community, period, seats, maxSeats, creator, bps);
+    }
+
+    /// A fresh vault with these settings
+    function renew(uint256 period, uint256 seats, uint256 maxSeats, address creator, uint256 bps) internal {
+        vault = clone();
+        bytes memory data = settings(period, seats, maxSeats, creator, bps);
+        vault.initialize(address(token), pancake.WETH(), address(0), new address[](0), data);
     }
 
     /// EIP-1167, as ForwardVault does it

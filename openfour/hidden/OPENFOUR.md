@@ -21,7 +21,7 @@ This makes a local copy of BNB Chain as it was some minutes ago, and lets a whol
 | Step | On the copy |
 | --- | --- |
 | Create | OpenFour's preset "Royalty" makes the token. Its `ForwardVault` clones our template, binds it and checks it |
-| Refuse | With [our validator](#a-validator-for-a-preset-of-its-own) in a preset of its own, Core refuses four bad settings that it lets through today |
+| Refuse | With [our validator](#a-validator-for-a-preset-of-its-own) in a preset of its own, Core refuses five bad settings that it lets through today |
 | Raise | 18 BNB, as on four.meme, and OpenFour moves the token to PancakeSwap |
 | Royalty | Trades with a 3% tax send 1.77 BNB through `ForwardVault` into the vault |
 | Vote | 16 sealed ballots with real Semaphore proofs, opened with drand's real key |
@@ -52,6 +52,8 @@ On four.meme's page: a token with a royalty, "Unverified Royalty", and the addre
 | Community address | Receives the pot when "community" wins | A Safe with several signers. A single wallet would bring back the problem that the vote solves |
 | Voting (seconds) | 180 to 604,800 | 86,400 (a day) or more. Taking seats before the vote and checking the count after it last a third of this each. On testnet a vote lasts three minutes, so that visitors can see the end |
 | Seats | The supply is worth so many, 100 to 4,000 | 1,000 |
+| Seats per wallet, at most | One address holds no more at a time | 10, which is 1%. Somebody with many wallets can take more, but has to pay for each seat all the same |
+| Creator's wallet, creator's part | 0 to 5,000, in hundredths of a percent, so at most half. Paid only after a vote that counted | Your choice, for everybody to read. For example 2,500: a quarter |
 
 - **Give the holders a share of the tax, however small.** An OpenFour token that was made without one refuses money for its holders for ever. A vote for "holders" would then leave the pot where it is. We found this with the test above.
 - The quote must be WBNB.
@@ -59,9 +61,9 @@ On four.meme's page: a token with a royalty, "Unverified Royalty", and the addre
 
 ### What a creator gives up, and what for
 
-- **The whole founder share goes to the vote, and none of it to you.** You cannot take it back, and neither can we. What you still have is the tokens you hold, and one vote for each seat like everybody else.
+- **You keep the part that you fix at the launch, at most half, and get it only when your holders vote.** The rest is theirs to decide about. You cannot change that later, and neither can we. You can still hold tokens and take seats like everybody else.
 - **Not the whole tax has to be voted on.** The parts for holders, burning and liquidity are fixed when the token is made and never pass through the vault. Only the founder's part does.
-- **In return nobody has to trust you with it.** Of the 827 coins [we counted](../README.md#who-gets-the-royalty-today), 706 pay one ordinary wallet, and buyers can only hope. Here they can read in the contract that you are not able to pocket it.
+- **In return nobody has to trust you with it.** Of the 827 coins [we counted](../README.md#who-gets-the-royalty-today), 706 pay one ordinary wallet, and buyers can only hope. Here they can read in the contract how much is yours, and that you cannot touch the rest.
 
 Whether that is worth a royalty to enough creators, we do not know. We have not asked them yet.
 
@@ -94,6 +96,8 @@ OpenFour's Core can ask a validator before it makes a token. "Royalty", the pres
 | No share of the tax for holders | The token would refuse money for its holders for ever, so a vote for them would do nothing |
 | A community address that is an ordinary wallet, or a Safe that one signature opens | One key would decide again |
 | A vote shorter than a day | Nobody has time to check the count |
+| A wallet that may take more than 2% of the seats | One holder alone could be most of the crowd |
+| More than half for the creator, or a creator who is also the community | The holders would decide about too little |
 | No tax, or no founder share | There is nothing to vote on |
 | Another template, another kind of vault, or a quote that is not WBNB | It would not be this vote |
 
@@ -107,13 +111,13 @@ From the [developer guide, 25.5](https://github.com/four-meme-community/openfour
 
 | Asked | Answer |
 | --- | --- |
-| The deployed code is the intended one | Testnet: [verified source](https://repo.sourcify.dev/97/0x4df2dc026179E5dF01CB3185AAE7033BdEB6a90c). Mainnet: not deployed |
+| The deployed code is the intended one | Testnet: [verified source](https://repo.sourcify.dev/97/0x4df2dc026179E5dF01CB3185AAE7033BdEB6a90c) of the version before the creator's part and the limit for each wallet. Mainnet: not deployed |
 | `initialize()` cannot be called twice | `taxVaultToken` must still be zero, and in the template itself it is set in the constructor: `test_setUpOnlyOnce` in [`SlowFuse.t.sol`](test/SlowFuse.t.sol) |
 | Token and quote match after set-up | `ForwardVault` checks it, and so does the test above |
 | `authorWallet()` | Always zero |
 | Native and ERC20 receipts | Only WBNB as the quote, so the tax arrives as BNB. Any other quote is refused when the token is made |
 | Fee on transfer | `join` compares balances and refuses seats for which fewer tokens arrive: `test_aTokenThatTakesAFeeIsRefused` |
 | Failed sends, re-entry, zero amounts | A receiver that refuses leaves the pot for the next round. All functions that move money are guarded. Both are tested |
-| Who can withdraw | Nobody. There is no owner. The pot leaves only by a settled vote |
+| Who can withdraw | Nobody. There is no owner. The pot leaves only by a settled vote, and so does the creator's part |
 | The fields encode what the contract reads | The test above encodes them from the template's own description, as the page does |
 | Source, settings, tests, audit | [`src/`](src), [`foundry.toml`](foundry.toml), [`test/`](test). No audit |

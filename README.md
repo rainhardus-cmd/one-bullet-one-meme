@@ -1,6 +1,8 @@
-# Slow Fuse
+# One Bullet. One Meme.
 
 [![Tests](https://github.com/rainhardus-cmd/one-bullet-one-meme/actions/workflows/test.yml/badge.svg)](https://github.com/rainhardus-cmd/one-bullet-one-meme/actions/workflows/test.yml)
+
+**One entry, one engine: Slow Fuse.** A game gave the entry its name. Slow Fuse is the engine for the secret votes, and it is what we built for this track.
 
 **A meme token's holders vote in secret on its royalty. When the fuse burns down every ballot opens, so nobody can hide theirs. No ballot carries a name, and the more honest voters there are, the better they hide you.**
 
@@ -15,11 +17,11 @@ Then [cast a real ballot](https://rainhardus-cmd.github.io/one-bullet-one-meme/v
 
 Entry *One Bullet. One Meme.*, named after [a duel](https://rainhardus-cmd.github.io/one-bullet-one-meme/) in which a gang votes in secret which chamber to load. It is for the BNB Privacy Hackathon, Four.meme track "Private Moves, Public Memes". Built by one person with AI coding tools. BNB testnet only, not audited.
 
-Tested with 66 contract tests and 27 for the browser and the watcher. We also broke the contracts in 229 small ways: the tests catch 224, and the other 5 change nothing. On testnet [a false count was caught after four seconds](https://testnet.bscscan.com/tx/0xd2852289c2a777ac08c20347e7bab8709ef066f213dabe1b20ae27b7716d8cc8). [All the evidence](#what-you-can-check).
+Tested with 79 contract tests and 27 for the browser and the watcher. We also broke the contracts in 229 small ways: the tests catch 224, and the other 5 change nothing. On testnet [a false count was caught after four seconds](https://testnet.bscscan.com/tx/0xd2852289c2a777ac08c20347e7bab8709ef066f213dabe1b20ae27b7716d8cc8). [All the evidence](#what-you-can-check).
 
 <img src="openfour/demo/dudebomb.svg" alt="DudeBomb, a cartoon bomb" width="84" align="left">
 
-**Hosted by DudeBomb**, a dud that never goes off. When the fuse is gone, every ballot opens. DudeBomb is the face of [DUDEBOMB](https://dudebomb.pages.dev/), a meme coin on BNB testnet by the same maker. That coin has its own vault, which draws at random and does not use these votes.
+**Hosted by DudeBomb**, a dud that never goes off. When the fuse is gone, every ballot opens. It is our mascot, from [our own meme coin](https://dudebomb.pages.dev/).
 <br clear="left">
 
 ## The problem
@@ -32,13 +34,13 @@ Sealed votes fix half of that. In the usual design each voter comes back to open
 
 ## What Slow Fuse does
 
-1. **Take a seat.** Holders lock tokens for seats, one vote each. The secret of a seat stays in the browser.
+1. **Take a seat.** Holders lock tokens for seats, one vote each, and only so many for one wallet. The secret of a seat stays in the browser.
 2. **Seal.** The browser locks the choice to a future moment of [drand](https://drand.love), a public clock run by many organisations (its `evmnet` chain: BN254, every 3 seconds; the contract checks its signature), and proves with [Semaphore](https://semaphore.pse.dev) that the ballot comes from one of all seats, without saying which. Anybody can carry it to the chain.
 3. **Wait.** Nobody can read a choice before that moment: not us, not the token's creator, not the validators. Only enough of drand's members together could make the key early.
 4. **Open.** drand publishes one key. With it, anyone can open any ballot. The voter is not asked.
-5. **Settle.** Somebody claims the count with a deposit. If one ballot is counted wrong, anyone can have the contract open that ballot, and takes half the deposit. Otherwise the money goes where the vote says.
+5. **Settle.** Somebody claims the count with a deposit. If one ballot is counted wrong, anyone can have the contract open that ballot, and takes half the deposit. Otherwise the creator gets the part fixed at the launch, at most half, and the rest goes where the vote says. Without a vote the creator gets nothing.
 
-It plugs into four.meme's OpenFour as a tax vault template (OpenFour calls every outside template "Unverified Royalty"): a new token names it, and its royalty flows in. No owner, no upgrade, and no way to the pot except the vote. The template on testnet has [verified source](https://repo.sourcify.dev/97/0x4df2dc026179E5dF01CB3185AAE7033BdEB6a90c), and every vault is a small clone that runs that code.
+It plugs into four.meme's OpenFour as a tax vault template (OpenFour calls every outside template "Unverified Royalty"): a new token names it, and its royalty flows in. No owner, no upgrade, and no way to the pot except the vote. **Newest:** the creator's part and the limit for each wallet. You can try both in [Your coin](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/today.html). The live vote on testnet still runs [the version before them](https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/ca00075/openfour/hidden/src). That template has [verified source](https://repo.sourcify.dev/97/0x4df2dc026179E5dF01CB3185AAE7033BdEB6a90c), and every vault is a small clone that runs that code.
 
 ## What you can check
 
@@ -55,7 +57,7 @@ It plugs into four.meme's OpenFour as a tax vault template (OpenFour calls every
 | The crowd has a minimum | Fewer than 16 seats, and the vault neither starts a round nor takes a ballot: [the rule](openfour/hidden/src/SlowFuse.sol) and [its tests](openfour/hidden/test/SlowFuse.t.sol). The [vault in use](https://testnet.bscscan.com/address/0x435057315A46d790e7b6485f93B50b4D7A5Ac888) has it, and so had [the one before](https://testnet.bscscan.com/address/0x3b012029d0fa27A29e4aAAd3581E6DfE0c8D4051), where both rounds above ran |
 | A ballot cannot be damaged | [Type any nonsense](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html#break). The deployed contract code refuses it, or opens it to one of the four choices, live. [Bad points are refused](openfour/hidden/test/Seal.t.sol), [points made of 40 texts all open](openfour/hidden/test/scribble.test.js) |
 | The sealing is real | [The one-minute page](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/) seals 16 ballots to a drand round about 20 seconds ahead and opens them with drand's live key |
-| The contract reads what was sealed | 66 contract tests, 22 for the browser side and 5 for the watcher, with real proofs and a real drand key, [in `openfour/hidden/test/`](openfour/hidden/README.md#tests) |
+| The contract reads what was sealed | 79 contract tests, 22 for the browser side and 5 for the watcher, with real proofs and a real drand key, [in `openfour/hidden/test/`](openfour/hidden/README.md#tests) |
 | The tests would notice a mistake | [`scripts/mutate.py`](openfour/hidden/scripts/mutate.py) breaks the contracts in 229 small ways, one at a time. The tests catch 224. The other 5 change nothing that matters, and the script says why for each |
 | Strangers can take part | [Vote live](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html): the browser makes the seat, the seal and the proof, and a small robot pays with test tokens. The page checks seats, clock and count on the chain itself, so the robot cannot read a ballot early or fake a result |
 | The version before it ran a whole round too | It hid the choices but not the voters. [Check that round](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/real.html) of 30 December 2026 in your browser, or [read about it](openfour/README.md): eight wallets, all ours, from the seal to the buy-back |
@@ -79,7 +81,8 @@ It plugs into four.meme's OpenFour as a tax vault template (OpenFour calls every
 | Claim a wrong count | One watcher has the contract open one ballot and takes half the deposit. [Anybody can be one](openfour/hidden/README.md#be-a-watcher), with one command and without us. **If nobody watches for the whole window, a wrong count stands** |
 | Work out who voted what in a small crowd | **Limited, and measured.** Under 16 seats the vault takes no ballot. It counts seats, not people, so what matters is how many are honest. A spy who sees the open result and guesses the most common choice is right about you in 56% of rounds among 3 honest seats, and in 38% among 16, if all four choices are equally popular; without the result it is 25%. If all ballots agree, every voter's choice is known. [Be the spy](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/hidden.html) and try it |
 | Link a ballot by its time or its sender | The chain shows the relayer. **The relayer's server could see where a ballot came from**, unless another device or a friend carries the sealed ballot, which the page offers by link. In a round with few visitors the time alone can still tell |
-| Buy many seats, or buy votes | **Not prevented.** One seat costs the same for everybody, so large holders have more votes. A limit per wallet would only make them use more wallets |
+| Buy many seats, or buy votes | **Not prevented.** A wallet can hold only so many seats, fixed at the launch; [our validator](openfour/hidden/OPENFOUR.md#a-validator-for-a-preset-of-its-own) allows at most 2%. That makes it dearer and easier to see, no more: somebody with many wallets still gets many seats. Large holders still count for more than small ones |
+| The creator takes more than agreed | The part is fixed at the launch, at most half, and paid only after a vote that counted. Money that stays in the pot is not shared twice ([11 tests](openfour/hidden/test/Creator.t.sol), and a rule that holds for random calls in any order) |
 | Trade ahead of the result | Before drand's key nobody can read the result. They can only guess, as about any vote. Somebody who holds most of the seats can guess well. After it the result is public, and a buy-back could be expected. So it is split into slices of at most 1% of the pool, each with a minimum price from the pool's average. That makes it small, not invisible |
 | drand stops | No count for 30 days ends the round, and the pot stays for the next one |
 
@@ -116,7 +119,7 @@ Here a ballot is only a point on a curve and a number from 0 to 3. Every such pa
 | [Slow Fuse video (1:44)](https://youtu.be/GVt6LgZfCF4) | The vote: why, how, and a round on testnet. Made before the vote also hid the voter |
 | [Duel video (2:26)](https://youtu.be/mxaGcNQ3dEw) | The duel and the engine. Made before the current Slow Fuse |
 
-Earlier work: the DUDEBOMB character and its vault, which draws at random every day on testnet. That vault's code is not part of this entry. New here: Slow Fuse, the draw engine, the verifier and the duel.
+Earlier work: DudeBomb and its meme coin DUDEBOMB on BNB testnet. That coin has a vault of its own, which draws at random every day and does not use these votes. Its code is not part of this entry. New here: Slow Fuse, the draw engine, the verifier and the duel.
 
 We are not affiliated with four.meme, and OpenFour has not reviewed the template.
 

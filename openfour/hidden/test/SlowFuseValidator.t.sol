@@ -37,13 +37,16 @@ contract SlowFuseValidatorTest is Test {
     address community = address(new SafeLike(2));
     uint32 votePeriod = 1 days;
     uint16 seats = 1000;
+    uint16 maxSeats = 10;
+    address creator = address(0xC4EA);
+    uint16 creatorBps = 2500;
 
     function setUp() public {
         validator = new SlowFuseValidator(new OldRules(), template, wbnb);
     }
 
     function _params() private view returns (TokenInitParams memory p) {
-        bytes memory vault = abi.encode(SlowFuseValidator.ForwardParams(used, abi.encode(community, votePeriod, seats)));
+        bytes memory vault = abi.encode(SlowFuseValidator.ForwardParams(used, abi.encode(community, votePeriod, seats, maxSeats, creator, creatorBps)));
         p.saleAmount = 1;
         p.quoteAsset = quote;
         p.tokenParams = abi.encode(
@@ -66,8 +69,10 @@ contract SlowFuseValidatorTest is Test {
     function test_goodSettings() public {
         _good();
         (buyFee, votePeriod, seats, rateHolder) = (0, 7 days, 4000, 1);
+        (maxSeats, creatorBps) = (80, 5000);
         _good();
         (buyFee, sellFee, seats) = (1, 0, 100);
+        (maxSeats, creatorBps, creator) = (2, 0, address(0)); // a creator who keeps nothing names nobody
         _good();
         community = address(new Plain()); // another kind of contract, such as a timelock: the creator's choice
         _good();
@@ -127,6 +132,27 @@ contract SlowFuseValidatorTest is Test {
         _bad("SlowFuse: 100 to 4000 seats");
         seats = 4001;
         _bad("SlowFuse: 100 to 4000 seats");
+    }
+
+    function test_noWalletTakesManySeats() public {
+        string memory why = "SlowFuse: a wallet takes at least one seat, at most 2% of them";
+        maxSeats = 20;
+        _good();
+        maxSeats = 21;
+        _bad(why);
+        maxSeats = 0;
+        _bad(why);
+    }
+
+    function test_theCreatorsPart() public {
+        creatorBps = 5001;
+        _bad("SlowFuse: the creator keeps at most half");
+        (creatorBps, creator) = (1, address(0));
+        _bad("SlowFuse: nobody to pay the creator's part to");
+        creator = community;
+        _bad("SlowFuse: the creator is not the community");
+        creatorBps = 0;
+        _good();
     }
 
     function test_setUpWithRealContracts() public {

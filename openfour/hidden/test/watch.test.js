@@ -38,7 +38,7 @@ before(async () => {
   await provider.send('anvil_setCode', [proofs.vault, `0x363d3d373d3d3d363d73${template.target.slice(2).toLowerCase()}5af43d82803e903d91602b57fd5bf3`]);
   vault = new Contract(proofs.vault, artifact('SlowFuse').abi, signer);
   const done = async (tx) => (await tx).wait();
-  await done(vault.initialize(token.target, await pool.WETH(), '0x0000000000000000000000000000000000000000', [], AbiCoder.defaultAbiCoder().encode(['address', 'uint32', 'uint16'], [STRANGER_ADDRESS, 86400, 100])));
+  await done(vault.initialize(token.target, await pool.WETH(), '0x0000000000000000000000000000000000000000', [], AbiCoder.defaultAbiCoder().encode(['address', 'uint32', 'uint16', 'uint16', 'address', 'uint16'], [STRANGER_ADDRESS, 86400, 100, 100, STRANGER_ADDRESS, 0])));
   await done(token.mint(await signer.getAddress(), parseEther('1000000')));
   await done(token.approve(vault.target, parseEther('1000000')));
   await done(vault.join(proofs.commitments));

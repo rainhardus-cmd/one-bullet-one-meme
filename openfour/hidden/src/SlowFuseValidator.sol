@@ -48,6 +48,16 @@ contract SlowFuseValidator is IOpenFourPresetValidator {
         bytes initData;
     }
 
+    /// @dev What SlowFuse.initialize takes, in its order.
+    struct VaultParams {
+        address community;
+        uint32 votePeriod;
+        uint16 seats;
+        uint16 maxSeats;
+        address creator;
+        uint16 creatorBps;
+    }
+
     IOpenFourPresetValidator public immutable base;
     address public immutable template;
     address public immutable wbnb;
@@ -74,10 +84,14 @@ contract SlowFuseValidator is IOpenFourPresetValidator {
         if (tax.buyFeeRate + tax.sellFeeRate == 0 || tax.rateFounder == 0) return "SlowFuse: nothing to vote on";
         // a TaxToken made without a holder share refuses money for its holders for ever, and a vote for them would do nothing
         if (tax.rateHolder == 0) return "SlowFuse: holders need a share, or they can never be paid";
-        (address community, uint32 votePeriod, uint16 seats) = abi.decode(forward.initData, (address, uint32, uint16));
-        if (_oneKey(community)) return "SlowFuse: the community address is in one hand";
-        if (votePeriod < 1 days || votePeriod > 7 days) return "SlowFuse: a vote takes one to seven days";
-        if (seats < 100 || seats > 4000) return "SlowFuse: 100 to 4000 seats";
+        VaultParams memory v = abi.decode(forward.initData, (VaultParams));
+        if (_oneKey(v.community)) return "SlowFuse: the community address is in one hand";
+        if (v.votePeriod < 1 days || v.votePeriod > 7 days) return "SlowFuse: a vote takes one to seven days";
+        if (v.seats < 100 || v.seats > 4000) return "SlowFuse: 100 to 4000 seats";
+        if (v.maxSeats == 0 || uint256(v.maxSeats) * 50 > v.seats) return "SlowFuse: a wallet takes at least one seat, at most 2% of them";
+        if (v.creatorBps > 5000) return "SlowFuse: the creator keeps at most half";
+        if (v.creatorBps != 0 && v.creator == address(0)) return "SlowFuse: nobody to pay the creator's part to";
+        if (v.creatorBps != 0 && v.creator == v.community) return "SlowFuse: the creator is not the community";
         return "";
     }
 

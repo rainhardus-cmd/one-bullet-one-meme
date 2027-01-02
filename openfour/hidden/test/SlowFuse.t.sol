@@ -57,24 +57,34 @@ contract SlowFuseTest is Base {
         vm.expectRevert("quote must be WBNB");
         c.initialize(address(token), address(1), address(0), none, params());
         vm.expectRevert("vote period");
-        c.initialize(address(token), weth, address(0), none, abi.encode(community, 179, 1000));
+        c.initialize(address(token), weth, address(0), none, abi.encode(community, 179, 1000, 1, address(0), 0));
         vm.expectRevert("vote period");
-        c.initialize(address(token), weth, address(0), none, abi.encode(community, 7 days + 1, 1000));
+        c.initialize(address(token), weth, address(0), none, abi.encode(community, 7 days + 1, 1000, 1, address(0), 0));
         vm.expectRevert("seats");
-        c.initialize(address(token), weth, address(0), none, abi.encode(community, 300, 99));
+        c.initialize(address(token), weth, address(0), none, abi.encode(community, 300, 99, 1, address(0), 0));
         vm.expectRevert("seats");
-        c.initialize(address(token), weth, address(0), none, abi.encode(community, 7 days, 4001));
+        c.initialize(address(token), weth, address(0), none, abi.encode(community, 7 days, 4001, 1, address(0), 0));
+        vm.expectRevert("max seats");
+        c.initialize(address(token), weth, address(0), none, settings(600, 1000, 0, address(0), 0));
+        vm.expectRevert("max seats");
+        c.initialize(address(token), weth, address(0), none, settings(600, 1000, 1001, address(0), 0));
+        vm.expectRevert("creator's part");
+        c.initialize(address(token), weth, address(0), none, settings(600, 1000, 1, alice, 5001));
+        vm.expectRevert("creator");
+        c.initialize(address(token), weth, address(0), none, settings(600, 1000, 1, address(0), 1));
+        vm.expectRevert("creator");
+        c.initialize(address(token), weth, address(0), none, settings(600, 1000, 1, address(c), 1));
         vm.expectRevert("community");
-        c.initialize(address(token), weth, address(0), none, abi.encode(address(0), 600, 1000));
+        c.initialize(address(token), weth, address(0), none, abi.encode(address(0), 600, 1000, 1, address(0), 0));
         vm.expectRevert("community");
-        c.initialize(address(token), weth, address(0), none, abi.encode(address(c), 600, 1000));
+        c.initialize(address(token), weth, address(0), none, abi.encode(address(c), 600, 1000, 1, address(0), 0));
         uint256 snap = vm.snapshotState();
-        c.initialize(address(token), weth, address(0), none, abi.encode(community, 180, 100));
+        c.initialize(address(token), weth, address(0), none, abi.encode(community, 180, 100, 1, address(0), 0));
         vm.revertToState(snap);
-        c.initialize(address(token), weth, address(0), none, abi.encode(community, 7 days, 4000));
+        c.initialize(address(token), weth, address(0), none, abi.encode(community, 7 days, 4000, 1, address(0), 0));
         assertEq(c.authorWallet(), address(0));
         assertEq(c.taxVaultQuote(), weth);
-        assertEq(c.moduleEncodeSchema().params.length, 3);
+        assertEq(c.moduleEncodeSchema().params.length, 6);
         vm.expectRevert(bytes("key"));
         new SlowFuse(IRouter(address(pancake)), verifier, [uint256(1), 2, 3, 4]);
     }
@@ -434,10 +444,7 @@ contract SlowFuseTest is Base {
     }
 
     function test_theQuorumIsNeverZero() public {
-        vault = clone();
-        vault.initialize(
-            address(token), pancake.WETH(), address(0), new address[](0), abi.encode(community, 1 days, uint16(100))
-        );
+        renew(1 days, 100, 100, address(0), 0);
         deal_(alice, 10_000 ether);
         uint256[] memory l = new uint256[](1);
         l[0] = 1;
@@ -597,10 +604,7 @@ contract SlowFuseTest is Base {
 
     function test_theWindow() public {
         assertEq(vault.window(), 8 hours);
-        vault = clone();
-        vault.initialize(
-            address(token), pancake.WETH(), address(0), new address[](0), abi.encode(community, 300, uint16(100))
-        );
+        renew(300, 100, 100, address(0), 0);
         assertEq(vault.window(), 3 minutes);
     }
 
@@ -774,10 +778,7 @@ contract SlowFuseTest is Base {
     }
 
     function another(uint32 period) internal {
-        vault = clone();
-        vault.initialize(
-            address(token), pancake.WETH(), address(0), new address[](0), abi.encode(community, period, uint16(1000))
-        );
+        renew(period, 1000, 1000, address(0), 0);
         join(alice, 1, 1);
     }
 
@@ -885,10 +886,7 @@ contract SlowFuseTest is Base {
     }
 
     function test_anEmptyListOfSeatsSetsNoPrice() public {
-        vault = clone();
-        vault.initialize(
-            address(token), pancake.WETH(), address(0), new address[](0), abi.encode(community, uint32(600), uint16(1000))
-        );
+        renew(600, 1000, 1000, address(0), 0);
         vm.expectRevert("no seats");
         vault.join(new uint256[](0));
         assertEq(vault.seatPrice(), 0);

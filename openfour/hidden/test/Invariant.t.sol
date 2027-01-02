@@ -9,6 +9,8 @@ contract InvariantTest is Base {
     uint256 public received;
     uint256 public paidOut;
     uint256 public spentOnBurn;
+    uint256 public toCreator;
+    address creator = makeAddr("creator");
     uint256 fresh = 1;
     uint256 nullifiers = 1;
     address[3] owners = [makeAddr("a"), makeAddr("b"), makeAddr("c")];
@@ -19,10 +21,7 @@ contract InvariantTest is Base {
         super.setUp();
         token.set(3, false);
         pancake.set(address(token), 1_000_000 ether, 10 ether);
-        vault = clone(); // five seats are enough for the quorum here
-        vault.initialize(
-            address(token), pancake.WETH(), address(0), new address[](0), abi.encode(community, 1 days, uint16(100))
-        );
+        renew(1 days, 100, 30, creator, 2500);
         vm.prank(address(0xbeef));
         token.transfer(address(1), 1);
         targetSender(address(0x5E4D)); // the fuzzer must not call as the vault itself
@@ -54,6 +53,7 @@ contract InvariantTest is Base {
     function doJoin(uint8 who) external {
         if (vault.frozen()) return;
         address a = owners[who % 3];
+        if (vault.seatsOf(a) == 30) return;
         uint256 price = 10_000 ether;
         if (token.balanceOf(a) < price) {
             if (token.balanceOf(address(0xbeef)) < price) return;
@@ -132,11 +132,16 @@ contract InvariantTest is Base {
         uint256 budget = vault.burnBudget();
         uint256 pot = vault.pot();
         bool counted = vault.getClaim(n).by != address(0);
+        uint256 part;
+        if (counted && cast[n].length >= vault.getRound(n).quorum) part = (pot - vault.shared()) / 4;
         try vault.settle() {}
         catch {
             assertFalse(counted);
             return;
         }
+        assertEq(creator.balance, toCreator + part);
+        toCreator += part;
+        pot -= part;
         // the result is the one the voters chose
         uint256[4] memory votes;
         for (uint256 i; i < cast[n].length; ++i) ++votes[cast[n][i].option];
@@ -169,9 +174,12 @@ contract InvariantTest is Base {
     }
 
     function invariant_moneyLeavesOnlyByADecidedOption() public view {
-        assertEq(address(vault).balance - vault.bonds(), received - paidOut - spentOnBurn);
+        assertEq(address(vault).balance - vault.bonds(), received - paidOut - spentOnBurn - toCreator);
         assertEq(community.balance + address(token).balance, paidOut);
         assertGe(address(vault).balance, vault.burnBudget() + vault.bonds());
+        // never more than a quarter of all money that ever came, however often it was voted on
+        assertLe(creator.balance * 4, received);
+        assertLe(vault.shared(), vault.pot());
     }
 
     /// Every seat has its tokens, and nothing else is there.
@@ -186,5 +194,8 @@ contract InvariantTest is Base {
             assertTrue(vault.taken(c[i]));
         }
         assertEq(token.balanceOf(address(vault)), taken * vault.seatPrice());
+        uint256 each;
+        for (uint256 i; i < 3; ++i) each += vault.seatsOf(owners[i]);
+        assertEq(each, taken);
     }
 }
