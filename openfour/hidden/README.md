@@ -31,7 +31,7 @@ One vote = one seat. A seat costs a fixed number of tokens: supply / `seats` (a 
 - `join(fresh[])` locks the tokens and puts each Semaphore identity commitment into a Merkle tree kept by the vault: fixed depth 12, Poseidon (the library deployed at 0x3333333C… on BNB Chain), empty leaves 0. Duplicate, zero and out-of-field commitments are refused, and so is a token that arrives with a fee taken off.
 - `leave(indices[])`, seat owner only: clears the leaves, returns the tokens at once, the places are used again.
 - Joining and leaving work at any time except while a round is voting. So all ballots of a round prove against one and the same list: a ballot does not show when its seat was taken or when its proof was made.
-- A round needs 16 seats, when it starts and again at each ballot (`MIN_SEATS`). If too many leave in between, no ballot is taken and the pot stays, rather than that somebody votes in the open. It counts seats, not people: the vault cannot know whether 15 of them are one holder's. (New in the source on 2 January 2027. The vault on testnet below was made that morning, without this rule.)
+- A round needs 16 seats, when it starts and again at each ballot (`MIN_SEATS`). If too many leave in between, no ballot is taken and the pot stays, rather than that somebody votes in the open. It counts seats, not people: the vault cannot know whether 15 of them are one holder's.
 - `startRound()` leaves votePeriod / 3 for taking seats before the voting starts, so nobody can take a few, start a round and be alone in it.
 
 ## Ballot
@@ -57,7 +57,7 @@ Everybody can compute the right claim: after drand's key all ballots are readabl
 ## Be a watcher
 
 ```
-npm ci && npm run watch -- 0x67D241f7BF8Dd8d24a5ca22bA0565323Fc0C2C79
+npm ci && npm run watch -- 0x3b012029d0fa27A29e4aAAd3581E6DfE0c8D4051
 ```
 
 [`scripts/watch.js`](scripts/watch.js) needs nothing from us: it takes a node's word for nothing that the vault can confirm, opens every ballot on your computer and compares. Without a key it only tells you. With `KEY_FILE` it has a wrong ballot opened and earns half the bond. With `COUNT=1` it also brings drand's key, claims the count and settles, so a round ends even if our robot is gone. [Its test](test/watch.test.js) starts it as a separate program against a false count in which one ballot of five is wrong.
@@ -126,11 +126,32 @@ Version 2 needed 3.9 M gas for every ballot that it opened.
 
 ## On BNB testnet
 
+The vault in use, with the rule of 16 seats. [`scripts/launch.js`](scripts/launch.js) made it, and 32 of its seats are ours.
+
+| | |
+| --- | --- |
+| Template, [verified source](https://repo.sourcify.dev/97/0xB3f79eDf6E515762933bdEE417d464cae8955444) | [`0xB3f7…5444`](https://testnet.bscscan.com/address/0xB3f79eDf6E515762933bdEE417d464cae8955444) |
+| Semaphore's verifier, [verified source](https://repo.sourcify.dev/97/0xA06ad6442A37662aE00dcf983235B94C8760EeaF) | [`0xA06a…EeaF`](https://testnet.bscscan.com/address/0xA06ad6442A37662aE00dcf983235B94C8760EeaF) |
+| Library for sealed ballots, [verified source](https://repo.sourcify.dev/97/0x1Fc4C25C2e20330F863f44d007208205db27Cc40) | [`0x1Fc4…Cc40`](https://testnet.bscscan.com/address/0x1Fc4C25C2e20330F863f44d007208205db27Cc40) |
+| The token, made by OpenFour's own code | [`0x4582…1b2C`](https://testnet.bscscan.com/token/0x4582EA67F194DDed8F43E51eE3050Def88Eb1b2C) |
+| Its vault, a minimal clone of the template, bound by OpenFour's `ForwardVault` | [`0x3b01…4051`](https://testnet.bscscan.com/address/0x3b012029d0fa27A29e4aAAd3581E6DfE0c8D4051) |
+| Its first royalty, sent by `ForwardVault` when the token reached the pool | [0.0002 BNB](https://testnet.bscscan.com/tx/0x0ac582e35a6f2f1a1193f3d3eee9dd4cad883030253fb88db4a9dbdc61bee1fe) |
+| Round 1, 2 January 2027, 04:23:32 UTC | [starts](https://testnet.bscscan.com/tx/0x5dfaa41db7d173d410314d04318e3874c71eec3ccbdd3bb9d275f73a5c46ed8e) |
+| 04:24:35 to 04:25:11, 32 sealed ballots from 32 seats | [the first](https://testnet.bscscan.com/tx/0x6cb2afbf13b8ffead32be200d53576c470906f50f047c786fe282c01d3517261), [the last](https://testnet.bscscan.com/tx/0x399034e9ff31f7cb57845fe19e9a1b7213589bd602593f12d296246d2e15058e), and [all of them](scripts/verify-testnet.js) |
+| 04:28:35, **a wrong claim on purpose**: one ballot of 32 given as something else | [410,271 gas](https://testnet.bscscan.com/tx/0x7ae5a2f4de9642f3598a84577b0f637b0eb8259229b99c6e75bd94faf70f2269) |
+| 04:28:39, caught by `scripts/watch.js`: the vault opens that ballot itself | [4,637,802 gas](https://testnet.bscscan.com/tx/0xd2852289c2a777ac08c20347e7bab8709ef066f213dabe1b20ae27b7716d8cc8) |
+| 04:28:53, the right claim, by the same program | [222,166 gas](https://testnet.bscscan.com/tx/0x3202bcceeb3e51a03856cc30b2209a9d26a6acf7f4da0070b1986d7f3ea849c7) |
+| 04:31:57, the result, by the same program | [settled](https://testnet.bscscan.com/tx/0x6ab3e7be875315f701d8a60fc6f3d3fc83579e14ebf665a2c58064e42240576f) |
+
+[`scripts/false-claim.js`](scripts/false-claim.js) voted with our seats and lied, from one wallet. It started `scripts/watch.js` as a separate program with a wallet of its own, a public node and the vault's address, and told it nothing else. Our robot did not know this vault yet. So a round ends, and a lie is caught, without our server. Both wallets were ours: that shows that the program works, not that strangers run it.
+
+### The first vault
+
+Made the same morning, without the rule of 16 seats.
+
 | | |
 | --- | --- |
 | Template, [verified source](https://repo.sourcify.dev/97/0xB7490a2736ec68407c93069B8c255104179e86AD) | [`0xB749…86AD`](https://testnet.bscscan.com/address/0xB7490a2736ec68407c93069B8c255104179e86AD) |
-| Semaphore's verifier, [verified source](https://repo.sourcify.dev/97/0xA06ad6442A37662aE00dcf983235B94C8760EeaF) | [`0xA06a…EeaF`](https://testnet.bscscan.com/address/0xA06ad6442A37662aE00dcf983235B94C8760EeaF) |
-| Library for sealed ballots, [verified source](https://repo.sourcify.dev/97/0x1Fc4C25C2e20330F863f44d007208205db27Cc40) | [`0x1Fc4…Cc40`](https://testnet.bscscan.com/address/0x1Fc4C25C2e20330F863f44d007208205db27Cc40) |
 | The token, made by OpenFour's own code | [`0xE81b…f7D0`](https://testnet.bscscan.com/token/0xE81b3cF8D7B06EA15d7B00DeFc44b2329853f7D0) |
 | Its vault, a minimal clone of the template, bound by OpenFour's `ForwardVault` | [`0x67D2…2C79`](https://testnet.bscscan.com/address/0x67D241f7BF8Dd8d24a5ca22bA0565323Fc0C2C79) |
 | Its first royalty, sent by `ForwardVault` when the token reached the pool | [0.0002 BNB](https://testnet.bscscan.com/tx/0xe513285acbac806db05f0d60e6ca6ac2712d564f52f5b81e92a83bdb83a54254) |
@@ -155,8 +176,6 @@ In rounds 1 and 2 nearly all of the money was our own top-up, 0.002 BNB each tim
 
 In round 2 we lied with [`scripts/false-claim.js`](scripts/false-claim.js), from a wallet of its own, and our published robot did the rest. The script only opened its status page, as any visitor does, and did not tell it about the lie. The liar lost the whole bond.
 
-Round 1 was ours too: three browsers on the published page, to see that it works. Later rounds are on [the page](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html).
-
-[`scripts/launch.js`](scripts/launch.js) made them. Five of the seats are ours, taken so that the first visitor is not alone.
+Round 1 was ours too: three browsers on the published page, to see that it works. Rounds of the vault in use are on [the page](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html).
 
 MIT. `src/semaphore/` and `lib/semaphore/` are unchanged files of [Semaphore](https://github.com/semaphore-protocol/semaphore) 4 and [poseidon-solidity](https://github.com/chancehudson/poseidon-solidity), also MIT.
