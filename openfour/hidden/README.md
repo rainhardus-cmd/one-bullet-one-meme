@@ -95,7 +95,7 @@ npm test
 | Run | What it shows |
 | --- | --- |
 | `Proof.t.sol`, 4 tests | Real Semaphore proofs through the real verifier, from the seal to the result. A changed ballot and a proof for another round are refused |
-| `SlowFuse.t.sol`, 43 tests | The table above, seats, claims, bonds, ties, failed payments, buy-backs. Token, pool and proof are stand-ins here |
+| `SlowFuse.t.sol`, 44 tests | The table above, seats, claims, bonds, ties, failed payments, buy-backs. Token, pool and proof are stand-ins here |
 | `Seal.t.sol`, 7 tests | The pairing equals noble-curves on 100 inputs, and a real drand key opens real ballots |
 | `Invariant.t.sol`, 2 rules | Random calls in any order: every seat is paid for and can be given back, and money leaves only by a decided option |
 | `seal.test.js` and `seat.test.js`, 10 tests | The browser side |
@@ -109,7 +109,7 @@ An AI reviewer found 18 defects in contract, robot and page before this went on 
 | deploy, once: template, verifier, library | 4.5 M + 4.4 M + 1.9 M |
 | take five seats | 2.1 M |
 | vote, paid by whoever sends it | 400,000 |
-| drand's key and the claim, once a round, for up to 128 ballots | 370,000 |
+| drand's key and the claim, once a round, for up to 128 ballots ([a test](test/SlowFuse.t.sol) keeps it below 400,000) | 370,000 |
 | refute a wrong claim, only if there is one | 4.6 M |
 
 Version 2 needed 3.9 M gas for every ballot that it opened.
@@ -123,16 +123,21 @@ Version 2 needed 3.9 M gas for every ballot that it opened.
 | Library for sealed ballots, [verified source](https://repo.sourcify.dev/97/0x1Fc4C25C2e20330F863f44d007208205db27Cc40) | [`0x1Fc4…Cc40`](https://testnet.bscscan.com/address/0x1Fc4C25C2e20330F863f44d007208205db27Cc40) |
 | The token, made by OpenFour's own code | [`0xE81b…f7D0`](https://testnet.bscscan.com/token/0xE81b3cF8D7B06EA15d7B00DeFc44b2329853f7D0) |
 | Its vault, a minimal clone of the template, bound by OpenFour's `ForwardVault` | [`0x67D2…2C79`](https://testnet.bscscan.com/address/0x67D241f7BF8Dd8d24a5ca22bA0565323Fc0C2C79) |
+| Its first royalty, sent by `ForwardVault` when the token reached the pool | [0.0002 BNB](https://testnet.bscscan.com/tx/0xe513285acbac806db05f0d60e6ca6ac2712d564f52f5b81e92a83bdb83a54254) |
 | Round 1, 2 January 2027, 01:00:11 UTC | [starts](https://testnet.bscscan.com/tx/0x406d37507d681ee9c1bc00e4444e05a7e2daec53e15b7ba7155bf170604b1863) |
 | 01:01:15 to 01:01:18, three sealed ballots from eight seats | [one](https://testnet.bscscan.com/tx/0xcadd25a54b37ae79c5318d2d21912192e4ab4122e00c6553e4230e0048b273b1), [two](https://testnet.bscscan.com/tx/0x3aff3f0bb999031ad30d3ac9ebb6919e4f722afaafb33ab986f63159bd3c5601), [three](https://testnet.bscscan.com/tx/0x47ce6cc29ed9d55ba1f13c9ab61eb40dbedd1a748bfdcbd9ee472409ce931c6f) |
 | 01:05:16, three seconds after drand's key, the count | [370,256 gas](https://testnet.bscscan.com/tx/0x287063da1fc4b56e56c9e25b27fdbbade6083d1ab90ad96794a982512d808906) |
 | 01:08:17, after three minutes without an objection, the result: buy and burn | [settled](https://testnet.bscscan.com/tx/0xd7f0224e073851e1ffd2cec326e3f978624ef2b6dfafc0ba7514df7c8fdf5602) |
-
+| [Its first slice is bought back and burned](https://testnet.bscscan.com/tx/0x160ca81c671bbd8fede888b0096d5656d12b37ac37786be39ca4bb2993a99373) | 18,774,629 tokens |
 | Round 2, 2 January 2027: [three](https://testnet.bscscan.com/tx/0x655d3379099d805be481eef48339f5670360b8bf5e377b9e10054077be8f3a40) [sealed](https://testnet.bscscan.com/tx/0x838f124c9a0b54333bfb6c36b89284b481c21bf4aa190401a532c083ce064682) [ballots](https://testnet.bscscan.com/tx/0x48ba54c26fd78506c90f058589c7c2600d43f198e855fa9bd632f3db10a27e3a), two for "buy and burn", one for "keep it" | 02:09 UTC |
 | 02:13:11, **a wrong claim on purpose**: every ballot said "community", bond 0.05 BNB | [350,461 gas](https://testnet.bscscan.com/tx/0x35d1aa4e776cab7632a5c7092f0e450038edb2e2339a1abd73cb7a7d45518965) |
 | 02:13:12, caught: the vault opens one ballot itself, and the claim is void | [4,643,684 gas](https://testnet.bscscan.com/tx/0xa76f1ec8d1f5cdbc6faea2cc9be116190e520e1553da008504f67eca3f55c56d) |
 | 02:13:13, the right claim | [180,112 gas](https://testnet.bscscan.com/tx/0x5eae9fffebde8e716a74670d740daa2a9bc5a4f4622a52b9f6efd16c781d010d) |
 | 02:16:17, the result: buy and burn | [settled](https://testnet.bscscan.com/tx/0xa19a0ca10c900bf4bf2ae935b24d6a6b5f5650e2a667613a58682ba826a952df) |
+
+`npm run verify:testnet` checks all of this from public nodes, drand and Sourcify. It opens every ballot itself and compares the count. It sends nothing and needs no key.
+
+Nearly all of the money in both pots was our own top-up, 0.002 BNB each time. Royalty was the 0.0002 BNB above. Half of the lost bond went into the second pot.
 
 In round 2 we lied with [`scripts/false-claim.js`](scripts/false-claim.js), from a wallet of its own, and our published robot did the rest. The script only opened its status page, as any visitor does, and did not tell it about the lie. The liar lost the whole bond.
 

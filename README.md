@@ -45,18 +45,32 @@ Here a ballot is only a point on a curve and a number from 0 to 3. Every such pa
 | Which seat cast which ballot | nobody | nobody. Only the voter's own browser knows its own |
 | Who took a seat, and how many ballots there are | everybody | everybody |
 
-[How it works in detail, its threat model and its limits](openfour/hidden/README.md)
+## Who could attack it
+
+| Attack | What happens |
+| --- | --- |
+| Hide a losing ballot, or open only one of two | Impossible: every accepted ballot opens without its voter |
+| Vote twice with one seat | Refused: the second ballot has the same nullifier |
+| The relayer changes or delays a ballot | Refused: the proof covers the ballot, the vault and the round. If it drops one, the voter sees that and sends it from any wallet |
+| Claim a wrong count | One watcher has the contract open one ballot and takes half the deposit. **If nobody watches for the whole window, a wrong count stands** |
+| Work out who voted what in a small crowd | **Not prevented.** You are one of the seats. With 8 seats that is a small crowd, and if all ballots agree, every voter's choice is known |
+| Link a ballot by its time or its sender | The chain shows the relayer. **The relayer's server could see where a ballot came from** |
+| Buy many seats, or buy votes | **Not prevented.** One seat costs the same for everybody, so large holders have more votes. A limit per wallet would only make them use more wallets |
+| drand stops | No count for 30 days ends the round, and the pot stays for the next one |
+
+[How it works in detail, all attacks and limits](openfour/hidden/README.md)
 
 ## What you can check
 
 | Claim | Check |
 | --- | --- |
 | The sealing is real | [The one-minute page](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/) seals five ballots to a drand round about 20 seconds ahead and opens them with drand's live key |
-| The contract reads what was sealed | 56 contract tests and 10 for the browser side, with real proofs and a real drand key, [in `openfour/hidden/test/`](openfour/hidden/README.md#tests) |
+| The contract reads what was sealed | 57 contract tests and 10 for the browser side, with real proofs and a real drand key, [in `openfour/hidden/test/`](openfour/hidden/README.md#tests) |
 | This version ran a whole round on testnet | 2 January 2027: [three sealed ballots](https://testnet.bscscan.com/tx/0xcadd25a54b37ae79c5318d2d21912192e4ab4122e00c6553e4230e0048b273b1) from eight seats, [all counted](https://testnet.bscscan.com/tx/0x287063da1fc4b56e56c9e25b27fdbbade6083d1ab90ad96794a982512d808906) three seconds after drand's key, [settled](https://testnet.bscscan.com/tx/0xd7f0224e073851e1ffd2cec326e3f978624ef2b6dfafc0ba7514df7c8fdf5602) three minutes later. The voters were ours. [Every step](openfour/hidden/README.md#on-bnb-testnet) |
 | The tests would notice a mistake | [`scripts/mutate.py`](openfour/hidden/scripts/mutate.py) breaks the contracts in 196 small ways, one at a time. The tests catch 190. The other 6 change nothing that matters, and the script says why for each |
 | A wrong count is caught | On 2 January 2027 we claimed [a false count](https://testnet.bscscan.com/tx/0x35d1aa4e776cab7632a5c7092f0e450038edb2e2339a1abd73cb7a7d45518965) on testnet, on purpose. One second later the vault [opened a ballot itself](https://testnet.bscscan.com/tx/0xa76f1ec8d1f5cdbc6faea2cc9be116190e520e1553da008504f67eca3f55c56d) at our robot's request, voided the claim and took the 0.05 BNB bond. [The right count](https://testnet.bscscan.com/tx/0x5eae9fffebde8e716a74670d740daa2a9bc5a4f4622a52b9f6efd16c781d010d) followed, and [the result](https://testnet.bscscan.com/tx/0xa19a0ca10c900bf4bf2ae935b24d6a6b5f5650e2a667613a58682ba826a952df) stood |
-| It works with OpenFour | The live token was made with OpenFour's own code, and its `ForwardVault` made and bound our vault: [`scripts/launch.js`](openfour/hidden/scripts/launch.js) |
+| It works with OpenFour | The live token was made with OpenFour's own code, and its `ForwardVault` made our vault, bound it and [paid it the first royalty](https://testnet.bscscan.com/tx/0xe513285acbac806db05f0d60e6ca6ac2712d564f52f5b81e92a83bdb83a54254): [`scripts/launch.js`](openfour/hidden/scripts/launch.js) |
+| All of this is on the chain | `cd openfour/hidden && npm ci && npm ci --prefix ../../engine && npm run verify:testnet` reads both rounds from public nodes, gets the keys from drand, opens every ballot itself and compares. Read only, a few seconds |
 | Strangers can take part | [Vote live](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html): the browser makes the seat, the seal and the proof, and a small robot pays with test tokens. The page checks seats, clock and count on the chain itself, so the robot cannot read a ballot early or fake a result |
 | The version before it ran a whole round too | It hid the choices but not the voters. [Check that round](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/real.html) of 30 December 2026 in your browser, or [read about it](openfour/README.md): eight wallets, all ours, from the seal to the buy-back |
 

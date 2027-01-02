@@ -647,6 +647,25 @@ contract SlowFuseTest is Base {
         for (uint256 o; o < 4; ++o) assertEq(got[o], count[o]);
     }
 
+    /// What the README says: up to 128 honest ballots are counted for less than 400,000 gas, drand's key included.
+    function test_countingAFullWordOfBallotsIsCheap() public {
+        join(alice, 1, 1);
+        fundPot(1 ether);
+        uint256 n = start();
+        vm.store(address(vault), keccak256(abi.encode(n, ballotsSlot(n))), bytes32(uint256(128)));
+        toOpening(n);
+        uint256[2] memory signature = sign(vault.getRound(n).drandRound);
+        bytes32[] memory options = new bytes32[](1);
+        options[0] = bytes32(type(uint256).max);
+        vm.deal(address(this), 1 ether);
+        uint256 before = gasleft();
+        vault.lightAndClaim{value: 0.05 ether}(n, signature, options);
+        uint256 used = before - gasleft();
+        emit log_named_uint("128 ballots", used);
+        assertEq(vault.getClaim(n).count[3], 128);
+        assertLt(used + 21_000 + 4_000, 400_000); // with the transaction itself and its data
+    }
+
     /// Where the contract keeps the list of ballots: found by looking, not written down.
     function ballotsSlot(uint256 n) internal returns (uint256 s) {
         for (s = 0; s < 64; ++s) {
