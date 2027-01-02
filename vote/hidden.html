@@ -10,6 +10,8 @@
   <h1>Be the spy.</h1>
   <p>In the end every ballot is open, but none has a name. Ava voted. You hold some of the seats yourself. Can you tell which ballot is hers?</p>
   <div class="host"><img id="host" src="./dudebomb.svg" alt="DudeBomb, a cartoon bomb" width="76" height="76"><p id="say">I open every ballot. I never say whose it was. In a small crowd you may guess it anyway.</p></div>
+  <p class="muted">Start with one of these, or set it yourself.</p>
+  <div class="row" id="cases"><button type="button" class="quiet" data-seats="16" data-spy="0">16 honest seats</button><button type="button" class="quiet" data-seats="16" data-spy="15">You bought 15 of 16</button><button type="button" class="quiet" data-seats="16" data-spy="8" data-loud="1">You have half, and most agree</button></div>
   <section class="box">
     <label class="slide" for="seats"><span>Seats in the vote</span><output id="seats-out"></output></label>
     <input id="seats" type="range" min="2" max="100">
@@ -37,6 +39,7 @@
   </section>
   <details open><summary>What can still give you away</summary>
     <p style="margin-top:10px"><strong>Few honest seats.</strong> The contract refuses a vote with fewer than 16 seats. It counts seats, not people: in our test vault the first 32 are ours, so a visitor there is hidden from you, but not from us.</p>
+    <p><strong>A rich spy.</strong> If a coin is worth 1,000 seats, 15 seats are 1.5% of its supply. So look who holds the seats before you vote: <code>npm run seats</code> in the <a href="https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/main/openfour/hidden#before-you-vote">module</a> reads it from the chain. It sees wallets, not people.</p>
     <p><strong>Everybody says the same.</strong> Then the result itself tells what each voter said. No sealed vote with a public count can hide that.</p>
     <p><strong>What the spy knows already.</strong> If Ava tells two friends that she wants a burn, the figures above are too kind.</p>
     <p><strong>Time and sender.</strong> Whoever sees you open this page and a ballot arrive a moment later can add it up. Our robot sends the ballots, and it is written to note nothing. You can send yours later or from another wallet.</p>

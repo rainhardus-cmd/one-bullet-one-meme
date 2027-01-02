@@ -64,6 +64,14 @@ npm ci && npm run watch -- 0x3b012029d0fa27A29e4aAAd3581E6DfE0c8D4051
 
 Times: joining votePeriod / 3, voting 3 minutes to 7 days, drand's round 1 minute after voting closes, window votePeriod / 3.
 
+## Before you vote
+
+```
+npm ci && npm run seats -- 0x3b012029d0fa27A29e4aAAd3581E6DfE0c8D4051
+```
+
+[`scripts/seats.js`](scripts/seats.js) reads who took the seats, and says how well they would hide you if the largest wallet, or the largest three together, were a spy. At 1,000 seats for the whole supply, 15 seats are 1.5% of it: somebody who wants to know the vote of the only other seat can buy that. It sees wallets, not people, and on testnet our robot paid for the visitors' seats, so there it looks worse than it is.
+
 ## Votes never outnumber seats, although seats and tree use the same hash
 
 A commitment is Poseidon(Ax, Ay) and a node is Poseidon(left, right), and Semaphore's circuit accepts a shorter way than 12 steps. So somebody can take two seats with the "commitments" Ax and Ay and vote with the node above them. That is one vote for two paid seats. To get a second vote from the same seats, Ax itself would have to be the hash of another known key: as hard as finding a collision. Beside an empty place, Poseidon(0, 1) is the commitment of the secret 0: one paid seat, one vote.
@@ -111,7 +119,7 @@ npm test
 | `SlowFuse.t.sol`, 45 tests | The table above, seats, claims, bonds, ties, failed payments, buy-backs. Token, pool and proof are stand-ins here |
 | `Seal.t.sol`, 7 tests | The pairing equals noble-curves on 100 inputs, and a real drand key opens real ballots |
 | `Invariant.t.sol`, 2 rules | Random calls in any order: every seat is paid for and can be given back, and money leaves only by a decided option |
-| `seal.test.js`, `seat.test.js` and `judge.test.js`, 14 tests | The browser side, and the page where you [cheat the count](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html): each of the 96 ways to lie about one of its 32 ballots is found |
+| `seal.test.js`, `seat.test.js`, `judge.test.js` and `seats.test.js`, 15 tests | The browser side, and the page where you [cheat the count](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html): each of the 96 ways to lie about one of its 32 ballots is found |
 | `watch.test.js`, 5 tests | The watcher, as a program of its own on a local chain, with real ballots and Semaphore's verifier |
 
 An AI reviewer found 18 defects in contract, robot and page before this went on testnet. All are fixed. That is not an audit.

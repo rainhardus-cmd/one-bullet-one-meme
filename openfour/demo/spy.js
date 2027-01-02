@@ -61,6 +61,7 @@ function guess(k) {
 }
 for (const input of [seats, spy, loud]) input.addEventListener('input', show);
 $('play').onclick = play;
+for (const b of $('cases').children) b.onclick = () => { seats.value = b.dataset.seats; spy.max = seats.value - 1; spy.value = b.dataset.spy; loud.checked = Boolean(b.dataset.loud); show(); };
 $('table').replaceChildren(...[1, 2, 3, 5, 8, 16, 32, 64].map((n) => {
   const { guess, certain } = exposure(n, EVEN), row = element('tr');
   row.append(element('td', n), element('td', percent(guess)), element('td', percent(certain)));
