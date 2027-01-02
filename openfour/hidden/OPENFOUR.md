@@ -1,0 +1,85 @@
+# Slow Fuse for OpenFour: for reviewers and creators
+
+Slow Fuse is a tax vault template for the path that OpenFour calls [Unverified Royalty](https://github.com/four-meme-community/openfour-docs/blob/079a45e/docs/mechanisms/unverified-royalty.md). "Unverified" is OpenFour's word for every template from outside. OpenFour has not reviewed or endorsed this one. It is not audited, and it is not deployed on mainnet.
+
+## It works inside the OpenFour that runs on BNB Chain today
+
+```
+npm ci && npm run verify:mainnet-fork
+```
+
+This makes a local copy of BNB Chain as it was some minutes ago, and lets a whole life of a token happen there, in about a minute and a half. It needs Foundry, no key and no account, and sends nothing to a public network. Everything from OpenFour and PancakeSwap is the deployed contract, found from the [Registry address in OpenFour's documentation](https://github.com/four-meme-community/openfour-docs/blob/079a45e/docs/integration-guide.md).
+
+| Step | On the copy |
+| --- | --- |
+| Create | OpenFour's preset "Royalty" makes the token. Its `ForwardVault` clones our template, binds it and checks it |
+| Raise | 18 BNB, as on four.meme, and OpenFour moves the token to PancakeSwap |
+| Royalty | Trades with a 3% tax send 1.77 BNB through `ForwardVault` into the vault |
+| Vote | 16 sealed ballots with real Semaphore proofs, opened with drand's real key |
+| Each result | Keep: the pot stays. Buy and burn: a first slice buys on PancakeSwap. Holders: the token shares the pot out. Community: it arrives |
+| A false count | One wrong ballot of 16: caught for 4.6 M gas, and the liar loses the deposit |
+
+**One thing is changed in the copy.** On mainnet a new token needs a signature from four.meme's server. We have no such signature, so in the copy our test key takes the place of that server. Nothing else of OpenFour is touched.
+
+## What the live vote on testnet runs on
+
+OpenFour recommends its `developer/fork-deploy` kit for tests: it gives you your own set of proxies in front of OpenFour's own code. Our set is made that way. The command above checks it again each time.
+
+| | OpenFour's own on testnet | Ours | The code behind both |
+| --- | --- | --- | --- |
+| Registry | [`0xE501…7060`](https://testnet.bscscan.com/address/0xE5014c0616e528B0ABF7CC120A58032c1FbE7060) | [`0xf979…7A5a`](https://testnet.bscscan.com/address/0xf97904d6039E8a42b20Aac7C9d7631E671717A5a) | [`0x4539…4071`](https://testnet.bscscan.com/address/0x4539839A0DC318E6dcFb43AaaEEfc391C85f4071) |
+| Core | [`0xd6DA…85Db`](https://testnet.bscscan.com/address/0xd6DAC7815A3B007822E0829bcDB3f193041285Db) | [`0x833d…1423`](https://testnet.bscscan.com/address/0x833d00f88e880eb4fef528034e3609C6Ff7b1423) | [`0xEDF7…1033`](https://testnet.bscscan.com/address/0xEDF713d363b481cFB1824De1312c88D0bA541033) |
+| FeeRouter | [`0x5BEA…cc87`](https://testnet.bscscan.com/address/0x5BEA99298A6E731897ef2516EafC1f0289e0cc87) | [`0x8dC7…815F`](https://testnet.bscscan.com/address/0x8dC7695E33cAEceFA409493A0Ed05c302FAf815F) | [`0xdFD0…9459`](https://testnet.bscscan.com/address/0xdFD0946F09c1d262A123345B82a2439797AB9459) |
+| `ForwardVault` | [`0xf217…4091`](https://testnet.bscscan.com/address/0xf2171bAbC2142F192eFF889D577642ad55b44091) | the same | byte for byte [the one in use on mainnet](https://bscscan.com/address/0x98cAD6E6f70cf11c247d07A649D4ba54653aeA15) |
+
+OpenFour's documentation names `0xD391…47e4` as the mainnet `ForwardVault`. On 2 January 2027 the "Royalty" preset used `0x98cA…eA15` instead.
+
+## For a creator
+
+On four.meme's page: a token with a royalty, "Unverified Royalty", and the address of the template. The page then reads these fields from the template itself. None of them can be changed later.
+
+| Field | What it means | For a real coin |
+| --- | --- | --- |
+| Community address | Receives the pot when "community" wins | A Safe with several signers. A single wallet would bring back the problem that the vote solves |
+| Voting (seconds) | 180 to 604,800 | 86,400 (a day) or more. Taking seats before the vote and checking the count after it last a third of this each. On testnet a vote lasts three minutes, so that visitors can see the end |
+| Seats | The supply is worth so many, 100 to 4,000 | 1,000 |
+
+- **Give the holders a share of the tax, however small.** An OpenFour token that was made without one refuses money for its holders for ever. A vote for "holders" would then leave the pot where it is. We found this with the test above.
+- The quote must be WBNB.
+- The author of the template takes nothing, so `ForwardVault` passes on everything and not 94%.
+
+### How long a false count can be caught
+
+| Voting time | Time to check the count |
+| --- | --- |
+| 3 minutes (testnet) | 3 minutes |
+| 1 day | 8 hours |
+| 7 days | 2 days 8 hours |
+
+### What a liar risks, and what there is to win
+
+| Pot | Deposit | For whoever catches it |
+| --- | --- | --- |
+| 0.002 BNB (testnet) | 0.05 BNB | 0.025 BNB |
+| 1 BNB | 0.05 BNB | 0.025 BNB |
+| 5 BNB | 0.25 BNB | 0.125 BNB |
+| 10 BNB and more | 0.5 BNB | 0.25 BNB |
+
+A false count cannot send the pot to the liar. It can only choose another of the four results. That is worth something to whoever controls the community address, and to large holders. **Above 10 BNB the deposit no longer grows with the pot**, so there the protection is the hours in which anybody can check, and not the size of the deposit. Several watchers should run for such a coin: [anybody can be one](README.md#be-a-watcher). An old pot does not have to get large: a round can start as soon as the last one has ended.
+
+## OpenFour's checklist for a template
+
+From the [developer guide, 25.5](https://github.com/four-meme-community/openfour-docs/blob/079a45e/docs/developer-guide.md).
+
+| Asked | Answer |
+| --- | --- |
+| The deployed code is the intended one | Testnet: [verified source](https://repo.sourcify.dev/97/0xB3f79eDf6E515762933bdEE417d464cae8955444). Mainnet: not deployed |
+| `initialize()` cannot be called twice | `taxVaultToken` must still be zero, and in the template itself it is set in the constructor: `test_setUpOnlyOnce` in [`SlowFuse.t.sol`](test/SlowFuse.t.sol) |
+| Token and quote match after set-up | `ForwardVault` checks it, and so does the test above |
+| `authorWallet()` | Always zero |
+| Native and ERC20 receipts | Only WBNB as the quote, so the tax arrives as BNB. Any other quote is refused when the token is made |
+| Fee on transfer | `join` compares balances and refuses seats for which fewer tokens arrive: `test_aTokenThatTakesAFeeIsRefused` |
+| Failed sends, re-entry, zero amounts | A receiver that refuses leaves the pot for the next round. All functions that move money are guarded. Both are tested |
+| Who can withdraw | Nobody. There is no owner. The pot leaves only by a settled vote |
+| The fields encode what the contract reads | The test above encodes them from the template's own description, as the page does |
+| Source, settings, tests, audit | [`src/`](src), [`foundry.toml`](foundry.toml), [`test/`](test). No audit |

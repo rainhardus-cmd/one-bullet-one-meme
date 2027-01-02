@@ -82,6 +82,8 @@ A commitment is Poseidon(Ax, Ay) and a node is Poseidon(left, right), and Semaph
 | Anyone | brings a wrong key | Refused. The contract checks drand's signature |
 | The token's creator, or us | takes the pot | No function does it |
 
+[For OpenFour's reviewers and for creators](OPENFOUR.md): which of OpenFour's contracts it runs on, what to fill in, its checklist, and what a false count could win.
+
 ## What is not hidden, and not solved
 
 - Who takes how many seats, and when. Few seats hide little: you are one of the seats, no more. [How little](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/hidden.html), with [the calculation](../demo/crowd.js) and [its test](../test/crowd.test.js).
@@ -90,6 +92,8 @@ A commitment is Poseidon(Ax, Ay) and a node is Poseidon(left, right), and Semaph
 - A voter can still prove a vote to a buyer by giving away the seat's secret or the ballot's. Vote buying is not solved.
 - Large holders still have more seats.
 - If nobody honest watches during the window, a wrong claim stands. Our robot watches the testnet vault. A real token needs several watchers, and [anybody can be one](#be-a-watcher).
+- A token that was made without any share of the tax for its holders refuses money for them. There a vote for "holders" leaves the pot where it is.
+- The deposit stops growing at a pot of 10 BNB. Above that, the time to check protects more than the deposit: [what a liar risks](OPENFOUR.md#what-a-liar-risks-and-what-there-is-to-win).
 - drand, the security margin of BN254 and the buy-back are as in [version 2](../README.md#who-could-cheat-and-how). The proof adds Semaphore's circuit and its setup ceremony, used unchanged.
 
 ## Tests

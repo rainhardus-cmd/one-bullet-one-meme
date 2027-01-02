@@ -9,6 +9,7 @@
     "build:demo": "node demo/build.js",
     "watch": "node scripts/watch.js",
     "verify:testnet": "node scripts/verify-testnet.js",
+    "verify:mainnet-fork": "forge build --skip test && node scripts/mainnet-fork.js",
     "vectors": "node scripts/vectors.js"
   },
   "dependencies": {
