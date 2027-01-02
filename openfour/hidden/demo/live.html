@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slow Fuse: cast a real ballot</title>
+<meta name="description" content="Vote in a real sealed round on BNB testnet. No wallet needed. Everyone can count the ballots, and nobody can tell which one is yours.">
+<link rel="stylesheet" href="./style.css">
+<main>
+  <nav><a href="./">Try it</a><a href="./live.html" aria-current="page">Vote live</a><a href="./coins.html">Real coins</a><a href="./real.html">Real round</a><a href="../">The duel</a></nav>
+  <h1>Cast a real ballot.</h1>
+  <p>It runs on BNB testnet, and you need no wallet. Before the end nobody can read your choice. After it everybody can count it, and still nobody can tell it was yours.</p>
+  <p id="now" role="status" aria-live="polite">Asking the robot…</p>
+  <section id="pick" hidden><h2>What should happen to the pot?</h2><div id="options"></div></section>
+  <ol id="steps" class="box" hidden></ol>
+  <section id="wait" hidden>
+    <div id="fuse" aria-hidden="true"><div id="rope"><div id="spark"></div></div></div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <p id="leave" hidden>You can close this page now. Your ballot opens without you. Come back with the same browser to see which one was yours.</p>
+    <div class="row"><button id="copy" type="button" hidden>Copy the link to this round</button><button id="peek" type="button" class="quiet">Read the ballots now</button></div>
+    <p id="reply" class="muted" aria-live="polite"></p>
+  </section>
+  <section id="result" class="box" hidden></section>
+  <ul id="ballots" aria-label="Ballots" hidden></ul>
+  <div class="row"><button id="again" type="button" hidden>Vote in another round</button></div>
+  <section id="past" hidden><h2>Rounds so far</h2><ul id="rounds"></ul></section>
+  <details><summary>What is real here, and whom do you trust?</summary>
+    <p style="margin-top:10px"><strong>Real:</strong> the chain is BNB testnet, the vault runs the published code, and the ballots are locked with <a href="https://drand.love">drand</a>. The page reads the seats and the key's time from the chain, checks that no ballot is missing, and opens all of them in your browser.</p>
+    <p><strong>Your seat:</strong> your browser makes a secret and shows the vault only its fingerprint. The robot pays for the seat with test tokens. Your ballot carries a proof, made by <a href="https://semaphore.pse.dev">Semaphore</a>, that it comes from one of the seats. It does not say which. The secret stays in this browser, so the seat can vote again.</p>
+    <p><strong>How well you are hidden:</strong> among the seats, no better. With three seats you are one of three. Some seats are ours, the others belong to visitors.</p>
+    <p><strong>The robot</strong> can be late or refuse you. It cannot read, change or fake a ballot. But you send it both your seat and your ballot, so it could note that they came from the same place. It is written not to. If you do not want to trust that, send the ballot to the vault from any wallet yourself: the vault asks for the proof, not for the sender. To limit use it keeps a scrambled form of your internet address until the day ends (UTC).</p>
+    <p><strong>The count:</strong> the robot claims it with a deposit. For three minutes anyone who finds one wrong ballot in it can have the vault open that ballot, and takes half the deposit.</p>
+    <p><strong>Test money:</strong> the tokens and the pot have no value. We fill the pot.</p></details>
+  <p class="muted"><a href="https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/main/openfour">How it works, the contract and its tests</a></p>
+</main>
+<script type="module" src="./live.js"></script>
+</html>

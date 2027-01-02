@@ -61,4 +61,25 @@ jobs:
         working-directory: openfour
         run: |
           npm run build:demo
-          diff -r demo/dist ../vote
+          for f in demo/dist/*; do cmp $f ../vote/$(basename $f); done
+  hidden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with: { node-version: 22 }
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1
+        with: { version: v1.7.1 }
+      - run: npm ci
+        working-directory: engine
+      - run: npm ci
+        working-directory: openfour/hidden
+      - run: npm test
+        working-directory: openfour/hidden
+      - name: The published page is this code
+        working-directory: openfour/hidden
+        run: |
+          npm run build:demo
+          for f in demo/dist/*; do cmp $f ../../vote/$(basename $f); done

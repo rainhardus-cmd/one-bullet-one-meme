@@ -1,0 +1,22 @@
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+libs = ["../../engine/node_modules"]
+remappings = ["forge-std/=../../engine/node_modules/forge-std/src/"]
+allow_paths = ["../../engine/node_modules"]
+solc = "0.8.30"
+evm_version = "prague"
+optimizer = true
+optimizer_runs = 800
+via_ir = true
+libraries = ["src/semaphore/PoseidonT3.sol:PoseidonT3:0x3333333C0A88F9BE4fd23ed0536F9B6c427e3B93"] # deployed there on BNB Chain
+fs_permissions = [{ access = "read", path = "test" }]
+
+[invariant]
+runs = 64
+depth = 200
+fail_on_revert = false
+
+[lint]
+lint_on_build = false
