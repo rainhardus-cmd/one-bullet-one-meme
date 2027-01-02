@@ -1,6 +1,6 @@
 # Slow Fuse 3: a vote that hides who voted what
 
-Holders of a meme token decide by sealed vote what happens to its royalty. Before drand's key nobody can read a ballot. After it everybody can count all of them, and still nobody can tell whose is whose.
+Holders of a meme token decide by sealed vote what happens to its royalty. Before drand's key nobody can read a ballot. After it everybody can count all of them, and no ballot says whose it is. [Who could still find out](#who-sees-what).
 
 On BNB testnet since 2 January 2027: [cast a ballot](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html), without a wallet. Not audited, not on mainnet. How it attaches to OpenFour, the sealing and the four options are the same as in [version 2](../README.md).
 
@@ -11,10 +11,10 @@ Versions: **Slow Fuse 3**, described here, hides who voted. Slow Fuse 2, of 30 D
 | | Before drand's key | After it |
 | --- | --- | --- |
 | Everybody, on the chain | how many seats, how many ballots | also what each ballot says, and the result |
-| Which seat cast a ballot | nobody can tell | nobody can tell: one of all seats |
+| Which seat cast a ballot | the ballot does not say | the ballot does not say: one of all seats |
 | The voter's own browser | which ballot is its own | the same |
 | The sender of a ballot (our robot on the page) | the sealed ballot, and where it came from | also what it says. Our robot is written not to keep a note. Whoever does not want to trust that sends the ballot from any other wallet |
-| The token's creator, and we | no more than everybody | no more than everybody |
+| The token's creator, and we | no more than everybody | the same, but whoever holds seats can leave them out when guessing. In the live vote the first 34 are ours |
 
 ## What changes
 

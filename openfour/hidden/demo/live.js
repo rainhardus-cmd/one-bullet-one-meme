@@ -1,4 +1,4 @@
-// A real ballot in a real round on BNB testnet, and nobody can tell which seat it came from.
+// A real ballot in a real round on BNB testnet, and it does not say from which seat it came.
 // The seat's secret stays in this browser. The robot pays for the seat and carries the ballot.
 import { read, context, ballotId, roundAt, roundTime, fetchSignature } from '../lib/seal.js';
 import { seat, tree, ballot, nullifierOf } from '../lib/seat.js';
@@ -175,7 +175,7 @@ function show(record, opened = []) {
     const you = b.nullifier === me;
     const li = element('li', undefined, [you && 'you', option !== undefined && 'opened'].filter(Boolean).join(' '));
     li.append(element('b', `Ballot ${i + 1}${you ? ', yours' : ''}`), element('span', option === undefined ? 'sealed' : OPTIONS[option], 'choice'));
-    const small = element('small', `From one of ${record.seats ?? 'the'} seats. ${you ? 'Only this browser knows it is yours. ' : 'Nobody can tell which. '}`);
+    const small = element('small', `From one of ${record.seats ?? 'the'} seats. ${you ? 'Only this browser knows it is yours. ' : 'It does not say which. '}`);
     if (option === undefined) small.append(element('code', `${BigInt(b.u[0]).toString(16).slice(0, 18)}… `));
     small.append(link('On the chain', `tx/${b.tx}`));
     li.append(small);

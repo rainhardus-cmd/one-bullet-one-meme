@@ -6,11 +6,11 @@
 
 Three minutes, no wallet:
 
-1. **[Vote in secret](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/)**, then refuse to open your ballot. It opens anyway, and nobody learns which one was yours.
+1. **[Vote in secret](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/)**, then refuse to open your ballot. It opens anyway, and it does not say that it was yours.
 2. **[Cheat the count](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html)**. Change one of 32 real ballots from BNB testnet, and the contract opens that ballot in front of you.
 3. **[Be the spy](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/hidden.html)**. See how well a crowd hides one voter, and when it does not.
 
-Then [cast a real ballot](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html) on BNB testnet. It opens about five minutes later, and only your browser can tell which one was yours.
+Then [cast a real ballot](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html) on BNB testnet. It opens about five minutes later. No ballot says whose it is, but so far most seats are ours, and the robot that carries your ballot could connect it with your seat. The page says both, and lets you send the ballot yourself.
 
 Entry *One Bullet. One Meme.* for the BNB Privacy Hackathon, Four.meme track "Private Moves, Public Memes". Built by one person with AI coding tools. BNB testnet only, not audited.
 
@@ -23,7 +23,7 @@ Entry *One Bullet. One Meme.* for the BNB Privacy Hackathon, Four.meme track "Pr
 
 A four.meme token earns a royalty on its trades. What to do with that money (keep it, buy back and burn, pay holders, fund the community) is argued in the open. Whoever sees the count can trade ahead of it, copy it, or wait and vote last.
 
-How much money is that? We read every royalty coin of four.meme that reached PancakeSwap V2 and trades against BNB. By 31 December 2026, 827 of them had paid **21,637 BNB** to the address that gets their royalty, and 706 of those 827 pay an ordinary wallet, where one key decides. [Look up a coin](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/coins.html), or see [how it was counted](openfour/README.md#who-gets-the-royalty-today).
+How much money is that? We read every royalty coin of four.meme that reached PancakeSwap V2 and trades against BNB. By 31 December 2026, 827 of them had paid **21,637 BNB** to the address that gets their royalty, and 706 of those 827 pay one ordinary wallet, and whoever holds its key decides. [Look up a coin](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/coins.html), or see [how it was counted](openfour/README.md#who-gets-the-royalty-today).
 
 Sealed votes fix half of that. In the usual design each voter comes back to open their own ballot. A voter who sees they are losing just does not come back. With tokens in two wallets, they seal two opposite ballots and open only the one that suits them.
 
