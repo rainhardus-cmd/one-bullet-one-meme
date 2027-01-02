@@ -5,7 +5,7 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "forge test && node --test test/seal.test.js test/seat.test.js test/judge.test.js test/seats.test.js test/watch.test.js",
+    "test": "forge test && node --test test/seal.test.js test/seat.test.js test/judge.test.js test/seats.test.js test/page.test.js test/watch.test.js",
     "build:demo": "node demo/build.js",
     "watch": "node scripts/watch.js",
     "seats": "node scripts/seats.js",

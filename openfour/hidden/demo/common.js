@@ -54,7 +54,7 @@ export async function getRound(vault, n) {
   return { drandRound: Number(w[0]), freezeAt: Number(w[1]), closeAt: Number(w[2]), openFrom: Number(w[3]), quorum: Number(w[4]), settled: w[5] === 1n, lit: w[6] !== 0n };
 }
 const sel = (text) => `0x${Array.from(keccak_256(new TextEncoder().encode(text)).subarray(0, 4), (v) => v.toString(16).padStart(2, '0')).join('')}`;
-const BALLOTS = sel('ballots(uint256)'), SEATS = sel('commitments()'), VOTED = sel('voted(uint256,uint256)'), COUNT = sel('roundCount()'), FROZEN = sel('frozen()'), ROOT = sel('root()');
+const BALLOTS = sel('ballots(uint256)'), SEATS = sel('commitments()'), VOTE = sel('vote(uint256,uint256[4],uint8,uint256,(uint256[2],uint256[2][2],uint256[2]))'), COUNT = sel('roundCount()'), FROZEN = sel('frozen()'), ROOT = sel('root()');
 /** The fingerprints of all ballots of round n, in order. */
 export const getBallots = async (vault, n) => (await ask(vault, BALLOTS + word(n))).slice(2);
 /** Every seat's commitment, 0 where a place is empty. */
@@ -64,7 +64,9 @@ export const getNewest = async (vault) => { const [[n], [frozen]] = await Promis
 export const getRoot = async (vault) => (await ask(vault, ROOT))[0];
 /** The chain's own clock. */
 export const getTime = async () => Number((await rpc('eth_getBlockByNumber', ['latest', false])).timestamp);
-export const hasVoted = async (vault, n, nullifier) => (await ask(vault, VOTED + word(n) + word(nullifier)))[0] === 1n;
+/** What a wallet has to send to the vault to cast this ballot. */
+export const voteData = (n, { u, c, nullifier, proof }) => VOTE + [n, ...u, c, nullifier, ...proof.a, ...proof.b.flat(), ...proof.c].map(word).join('');
+// Never ask a node whether the vault has one certain ballot: it would learn that the ballot is yours. Take all of them and look here.
 
 /** The vault that the live vote uses. */
 export const LIVE = { chainId: 97, vault: '0x435057315A46d790e7b6485f93B50b4D7A5Ac888' };

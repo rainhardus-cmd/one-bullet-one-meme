@@ -2,7 +2,7 @@
 // The seat's secret stays in this browser. The robot pays for the seat and carries the ballot.
 import { read, context, ballotId, roundAt, roundTime, fetchSignature } from '../lib/seal.js';
 import { seat, tree, ballot, nullifierOf } from '../lib/seat.js';
-import { $, LIVE, OPTIONS, bars, element, getBallots, getNewest, getRoot, getRound, getSeats, getSettled, getTime, hasVoted, link, sleep } from './common.js';
+import { $, LIVE, OPTIONS, bars, element, getBallots, getNewest, getRoot, getRound, getSeats, getSettled, getTime, link, sleep, voteData } from './common.js';
 import { host } from '../../demo/host.js';
 
 const ROBOT = 'https://dudebomb-live-vote.rainhard-us.workers.dev';
@@ -87,7 +87,9 @@ async function vote(option) {
       commitments = await getSeats(vault);
       const seated = commitments.includes(me.commitment);
       if (newest.frozen && seated) {
-        if (await hasVoted(vault, newest.n, myNullifier(newest.n))) { history.replaceState(null, '', `#${newest.n}`); return watch(newest.n); }
+        // all ballots of the round, and the comparison is made here: nobody is asked about mine
+        const sofar = (await robot(`/round?n=${newest.n}`).catch(() => null))?.ballots ?? [];
+        if (sofar.some((b) => b.nullifier === String(myNullifier(newest.n)))) { history.replaceState(null, '', `#${newest.n}`); return watch(newest.n); }
         round = { ...await getRound(vault, newest.n), n: newest.n };
         const ahead15 = now() + 15;
         if (!round.settled && !round.lit && ahead15 < round.closeAt && ahead15 < roundTime(round.drandRound) && tree(commitments).root === await getRoot(vault)) break;
@@ -114,24 +116,55 @@ async function vote(option) {
     option = undefined; // from here on, even this page has to wait for drand
     step(3);
     const { a, b: bb, c } = b.proof;
-    const sent = robot('/vote', { n, u: b.u.map(String), c: b.c, nullifier: String(b.nullifier), proof: [...a, ...bb.flat(), ...c].map(String) })
+    const byRobot = () => robot('/vote', { n, u: b.u.map(String), c: b.c, nullifier: String(b.nullifier), proof: [...a, ...bb.flat(), ...c].map(String) })
       .then(() => null, (error) => error); // no answer is not a no, and a no to a second try neither: the chain decides
-    const refusal = await sent;
-    for (let i = 0; ; i++) {
-      if (await hasVoted(vault, n, b.nullifier).catch(() => false)) break;
-      if (refusal?.told && i > 4) throw refusal;
-      if (i > 60) throw new Error('The ballot did not arrive.');
+    const fingerprint = ballotId(b); // looked for in the whole list: a question about one ballot would tell the node that it is mine
+    let refusal;
+    let waited = 0;
+    const carry = async () => { refusal = undefined; waited = 0; refusal = await byRobot(); };
+    if ($('self').checked) offer(n, b, carry); else await carry();
+    while (live()) {
+      if ((await getBallots(vault, n).catch(() => [])).includes(fingerprint)) break;
+      if (refusal?.told && waited > 4) throw refusal;
+      if ($('send').hidden) { if (++waited > 60) throw new Error('The ballot did not arrive.'); }
+      else if (now() > round.closeAt + 5) throw Object.assign(new Error('Voting closed before your ballot arrived. Your seat is kept for the next round.'), { told: true });
+      else $('send-left').textContent = clock(round.closeAt - now());
       await sleep(1);
     }
     if (!live()) return;
+    $('send').hidden = true;
     step(4);
     history.replaceState(null, '', `#${n}`);
     watch(n);
   } catch (error) {
     if (!live()) return;
-    $('steps').hidden = true;
+    $('steps').hidden = $('send').hidden = true;
     await home(error.told ? error.message : `That did not work. ${error.message} Try again.`);
   }
+}
+
+/** For whoever does not want the robot to see seat and ballot together: the ballot goes out from any wallet. */
+function offer(n, ballot, carry) {
+  const data = voteData(n, ballot), wallet = window.ethereum, note = (text) => { $('send-note').textContent = text; };
+  note('');
+  $('send-wallet').hidden = !wallet;
+  $('send-data').textContent = data;
+  $('send').hidden = false;
+  $('send-wallet').onclick = async () => {
+    try {
+      const [from] = await wallet.request({ method: 'eth_requestAccounts' });
+      await wallet.request({ method: 'wallet_switchEthereumChain', params: [{ chainId: `0x${chainId.toString(16)}` }] });
+      if (Number(await wallet.request({ method: 'eth_chainId' })) !== chainId) throw new Error('The wallet is not on BNB testnet.');
+      note('Look at your wallet.');
+      await wallet.request({ method: 'eth_sendTransaction', params: [{ from, to: vault, data, value: '0x0', gas: '0xaae60' }] });
+      note('Sent. Waiting for the chain.');
+    } catch (error) { note(`Not sent. ${error.message ?? 'The wallet refused.'}`); }
+  };
+  $('send-copy').onclick = async () => {
+    try { await navigator.clipboard.writeText(`cast send ${vault} ${data} --rpc-url https://bsc-testnet-rpc.publicnode.com --legacy --gas-price 100000000 --gas-limit 700000 --interactive`); note('Copied. It asks for your key on your own computer.'); }
+    catch { note('Your browser does not allow copying. The data is below.'); }
+  };
+  $('send-robot').onclick = () => { $('send').hidden = true; carry(); };
 }
 
 function show(record, opened = []) {
@@ -198,7 +231,7 @@ function finish(record, { counts, options }, end) {
 async function watch(n) {
   const id = ++task;
   const live = () => id === task;
-  $('pick').hidden = $('past').hidden = $('result').hidden = true;
+  $('pick').hidden = $('past').hidden = $('result').hidden = $('send').hidden = true;
   $('now').textContent = `Round ${n}`;
   let record;
   let times;
@@ -271,7 +304,7 @@ $('again').onclick = () => { history.replaceState(null, '', location.pathname); 
 /** The first screen. */
 async function home(message) {
   const id = ++task;
-  $('wait').hidden = $('steps').hidden = $('again').hidden = true;
+  $('wait').hidden = $('steps').hidden = $('again').hidden = $('send').hidden = true;
   $('reply').textContent = '';
   $('copy').textContent = 'Copy the link to this round';
   for (let first = true; id === task; first = false) {

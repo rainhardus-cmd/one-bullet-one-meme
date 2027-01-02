@@ -85,6 +85,8 @@ A commitment is Poseidon(Ax, Ay) and a node is Poseidon(left, right), and Semaph
 | A voter | seals two opposite ballots, to open one later | Both need a paid seat, both open, both count |
 | A relayer | changes a ballot, or keeps it for a later round | The proof covers the ballot, the vault and the round. Refused |
 | A relayer | does not send a ballot | The voter sees that it is missing, and can send it from any wallet |
+| A relayer | notes from whom seat and ballot came | Possible. On [the page](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html) tick "I send the ballot myself": the robot then pays for the seat and never gets the ballot |
+| A public node | learns from the page's questions which ballot is yours | The page never asks about one ballot. It takes the whole list and looks in your browser. Until the evening of 2 January 2027 it did ask; we found that ourselves and closed it ([test](test/page.test.js)) |
 | Anyone | copies a ballot | It needs a proof of its own, and under another nullifier it says something random |
 | Anyone | claims a wrong count | One honest watcher opens one wrong ballot in the contract and takes half the bond |
 | Anyone | brings a wrong key | Refused. The contract checks drand's signature |
@@ -95,7 +97,7 @@ A commitment is Poseidon(Ax, Ay) and a node is Poseidon(left, right), and Semaph
 ## What is not hidden, and not solved
 
 - Who takes how many seats, and when. Few seats hide little: you are one of the seats, no more. [How little](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/hidden.html), with [the calculation](../demo/crowd.js) and [its test](../test/crowd.test.js).
-- The sender and the time of a ballot. Use a relayer or a fresh wallet, and not ten ballots in one minute.
+- The sender and the time of a ballot. Use a relayer or a fresh wallet, and not ten ballots in one minute. Nothing here hides your internet address from the node, the robot or the page's host: for that you need Tor or the like.
 - The result, and so the choices themselves, without names. If all ballots say the same, everybody knows what each seat that voted said.
 - A voter can still prove a vote to a buyer by giving away the seat's secret or the ballot's. Vote buying is not solved.
 - Large holders still have more seats.
@@ -119,7 +121,7 @@ npm test
 | `SlowFuse.t.sol`, 45 tests | The table above, seats, claims, bonds, ties, failed payments, buy-backs. Token, pool and proof are stand-ins here |
 | `Seal.t.sol`, 7 tests | The pairing equals noble-curves on 100 inputs, and a real drand key opens real ballots |
 | `Invariant.t.sol`, 2 rules | Random calls in any order: every seat is paid for and can be given back, and money leaves only by a decided option |
-| `seal.test.js`, `seat.test.js`, `judge.test.js` and `seats.test.js`, 15 tests | The browser side, and the page where you [cheat the count](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html): each of the 96 ways to lie about one of its 32 ballots is found |
+| `seal.test.js`, `seat.test.js`, `judge.test.js`, `seats.test.js` and `page.test.js`, 17 tests | The browser side, and the page where you [cheat the count](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html): each of the 96 ways to lie about one of its 32 ballots is found |
 | `watch.test.js`, 5 tests | The watcher, as a program of its own on a local chain, with real ballots and Semaphore's verifier |
 
 An AI reviewer found 18 defects in contract, robot and page before this went on testnet. All are fixed. That is not an audit.
