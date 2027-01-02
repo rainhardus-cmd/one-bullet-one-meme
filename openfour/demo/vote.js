@@ -74,7 +74,7 @@ function finish(ballots, refused) {
 async function vote(option) {
   const id = ++run;
   $('pick').hidden = true; $('wait').hidden = false; $('result').hidden = true; $('again').hidden = true;
-  $('refuse').disabled = false; $('peek').disabled = true; $('reply').textContent = '';
+  $('refuse').disabled = false; $('peek').disabled = true; $('reply').textContent = $('choice').textContent = '';
   $('status').textContent = `Sealing ${SEATS} ballots…`;
   $('rope').style.width = '100%';
   host('Zzz… Wake me when the fuse is gone.', true);
@@ -91,7 +91,8 @@ async function vote(option) {
   }
   if (id !== run) return;
   choices.fill(undefined);
-  option = undefined; // from here on, even this page has to wait for drand
+  $('choice').textContent = `Your choice: ${OPTIONS[option][0]}. Only this page knows it. Below is what everybody can see: one of these is yours.`;
+  option = undefined;
   show(ballots);
   const start = now();
   const end = roundTime(round);

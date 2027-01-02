@@ -23,7 +23,7 @@ Entry *One Bullet. One Meme.* for the BNB Privacy Hackathon, Four.meme track "Pr
 
 A four.meme token earns a royalty on its trades. What to do with that money (keep it, buy back and burn, pay holders, fund the community) is argued in the open. Whoever sees the count can trade ahead of it, copy it, or wait and vote last.
 
-How much money is that? We read every royalty coin of four.meme that reached PancakeSwap V2 and trades against BNB. By 31 December 2026, 827 of them had paid **21,637 BNB** to founder addresses, and 706 of those 827 pay an ordinary wallet, where one key decides. [Look up a coin](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/coins.html), or see [how it was counted](openfour/README.md#who-gets-the-royalty-today).
+How much money is that? We read every royalty coin of four.meme that reached PancakeSwap V2 and trades against BNB. By 31 December 2026, 827 of them had paid **21,637 BNB** to the address that gets their royalty, and 706 of those 827 pay an ordinary wallet, where one key decides. [Look up a coin](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/coins.html), or see [how it was counted](openfour/README.md#who-gets-the-royalty-today).
 
 Sealed votes fix half of that. In the usual design each voter comes back to open their own ballot. A voter who sees they are losing just does not come back. With tokens in two wallets, they seal two opposite ballots and open only the one that suits them.
 
@@ -82,7 +82,7 @@ It plugs into four.meme's OpenFour as a tax vault template (OpenFour calls every
 
 The common time-lock format (drand's tlock) carries a part that a contract cannot check, so a voter can break it on purpose and later decide whether to repair it. Our [first version](https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/882547c/openfour#what-a-cheater-can-still-do) had that hole too.
 
-Here a ballot is only a point on a curve and a number from 0 to 3. Every such pair opens to exactly one choice, so **a ballot that cannot be opened does not exist**. To read it the contract needs the full result of a BN254 pairing, and the chain's precompile only answers yes or no. So the contract can compute the pairing itself, for about 3.9 million gas. It does so only when somebody shows that a count is wrong; counting up to 128 honest ballots costs less than 400,000 gas together.
+Here a ballot is only a point on a curve and a number from 0 to 3. Every such pair opens to exactly one choice, so **a ballot that cannot be opened does not exist**. To read it the contract needs the full result of a BN254 pairing, and the chain's precompile only answers yes or no. So the contract can compute the pairing itself, for about 4.6 million gas together with everything around it (4,637,802 when we tried it). It does so only when somebody shows that a count is wrong; counting up to 128 honest ballots costs less than 400,000 gas together.
 
 ## What stays public, and what you trust
 

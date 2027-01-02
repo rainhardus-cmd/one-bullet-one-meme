@@ -4,6 +4,8 @@ Holders of a meme token decide by sealed vote what happens to its royalty. Befor
 
 On BNB testnet since 2 January 2027: [cast a ballot](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html), without a wallet. Not audited, not on mainnet. How it attaches to OpenFour, the sealing and the four options are the same as in [version 2](../README.md).
 
+Versions: **Slow Fuse 3**, described here, hides who voted. Slow Fuse 2, of 30 December, hid only the choices until the end, and opened every ballot on the chain. Where nothing else is said, "Slow Fuse" means this one.
+
 ## Who sees what
 
 | | Before drand's key | After it |
@@ -48,7 +50,7 @@ Every accepted pair (U, c) still opens to exactly one choice, so a voter still c
 
 1. `light(n, signature)`: drand's key, checked with one pairing check.
 2. `claim(n, options)`: two bits for each ballot, packed, with a bond (a twentieth of the pot, at least 0.05 BNB, without an upper limit). The contract counts the four options from the bits.
-3. For votePeriod / 3, at least 3 minutes: `refute(n, i, ballot, options)`. The contract opens ballot i itself with the full pairing (about 4M gas). If the claim said something else, it is void, half the bond goes to the sender and half into the pot, and anybody can claim again.
+3. For votePeriod / 3, at least 3 minutes: `refute(n, i, ballot, options)`. The contract opens ballot i itself with the full pairing (4.6 M gas in all). If the claim said something else, it is void, half the bond goes to the sender and half into the pot, and anybody can claim again.
 4. `settle()` after that window: most ballots win, exact ties are decided by drand's signature, the bond goes back. Below the quorum (1% of the seats that the supply allows) the pot stays, and no claim is needed.
 5. If no claim stands 30 days after drand's round, or drand never publishes it, the round ends and the pot stays.
 

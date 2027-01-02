@@ -112,7 +112,7 @@
    ],
    "c": 3,
    "tx": "0xd3086780be3941f0b89b418f593e75ea53bc24fbca2df1053c7e1ffd7904dd5e",
-   "note": "Sent Ava’s ballot again as its own"
+   "note": "Sent Ava’s ballot again as its own. It opened to a different choice, so copying a ballot does not copy the vote"
   }
  ],
  "steps": [

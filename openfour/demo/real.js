@@ -8,7 +8,7 @@ function show(results = []) {
     const li = element('li', undefined, r ? 'opened' : '');
     li.append(element('b', `${b.name}, ${millions(BigInt(b.weight))} tokens`), element('span', r ? OPTIONS[r.option] : 'sealed', 'choice'));
     const small = element('small', r ? 'Same fingerprint as on the chain. Opened in your browser. ' : 'The ballot: ');
-    if (!r) small.append(element('code', `${BigInt(b.u[0]).toString(16).slice(0, 18)}… ${b.c} `));
+    if (!r) small.append(element('code', `${BigInt(b.u[0]).toString(16).slice(0, 18)}… `));
     small.append(link('Its vote', `tx/${b.tx}`));
     if (b.note) small.append(` · ${b.note}`);
     li.append(small);

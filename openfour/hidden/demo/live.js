@@ -71,7 +71,7 @@ async function vote(option) {
   const id = ++task;
   const live = () => id === task;
   $('pick').hidden = $('past').hidden = $('result').hidden = $('ballots').hidden = true;
-  $('now').textContent = 'Keep this page open until your ballot is on its way: about a minute, or a few if a round is being counted.';
+  $('now').textContent = `Your choice: ${OPTIONS[option]}. Only this page knows it. ` + 'Keep this page open until your ballot is on its way: about a minute, or a few if a round is being counted.';
   try {
     step(0);
     const me = mine(true);
@@ -113,7 +113,7 @@ async function vote(option) {
     await sleep(0.05);
     const { n } = round;
     const b = await ballot({ mine: me, option, commitments, drandRound: round.drandRound, where: { chainId, vault, n }, files });
-    option = undefined; // from here on, even this page has to wait for drand
+    option = undefined;
     step(3);
     const { a, b: bb, c } = b.proof;
     const byRobot = () => robot('/vote', { n, u: b.u.map(String), c: b.c, nullifier: String(b.nullifier), proof: [...a, ...bb.flat(), ...c].map(String) })
@@ -176,7 +176,7 @@ function show(record, opened = []) {
     const li = element('li', undefined, [you && 'you', option !== undefined && 'opened'].filter(Boolean).join(' '));
     li.append(element('b', `Ballot ${i + 1}${you ? ', yours' : ''}`), element('span', option === undefined ? 'sealed' : OPTIONS[option], 'choice'));
     const small = element('small', `From one of ${record.seats ?? 'the'} seats. ${you ? 'Only this browser knows it is yours. ' : 'Nobody can tell which. '}`);
-    if (option === undefined) small.append(element('code', `${BigInt(b.u[0]).toString(16).slice(0, 18)}… ${b.c} `));
+    if (option === undefined) small.append(element('code', `${BigInt(b.u[0]).toString(16).slice(0, 18)}… `));
     small.append(link('On the chain', `tx/${b.tx}`));
     li.append(small);
     return li;
@@ -208,7 +208,11 @@ function finish(record, { counts, options }, end) {
   const top = Math.max(...counts);
   const voted = record.ballots.length;
   box.replaceChildren(element('h2', me >= 0 ? `Your ballot said: ${OPTIONS[options[me]]}.` : voted ? 'Every ballot opened.' : 'Nobody voted in this round.'));
-  if (me >= 0) box.append(element('p', `It opened by itself, and it counted. Everyone can read what it says. Nobody can read that it was you: it came from one of ${record.seats ?? 'all'} seats.`));
+  if (me >= 0) {
+    const of = record.seats ? `${record.seats} seats` : 'all seats';
+    box.append(element('p', voted < 5 ? `It opened by itself, and it counted. But only ${voted} ballot${voted > 1 ? 's were' : ' was'} cast in this round, and the time it arrived is public. Which of ${of} it came from stays hidden, but the first ${ours} of them are ours. Whoever knows that you were here can guess the rest.`
+      : `It opened by itself, and it counted. Everyone can read what it says. The ballot does not say that it was you: it came from one of ${of}.`));
+  }
   if (voted) box.append(...bars(counts, end ? end.option : counts.indexOf(top)));
   const p = element('p');
   p.style.marginTop = '12px';
@@ -307,7 +311,7 @@ async function home(message) {
   $('wait').hidden = $('steps').hidden = $('again').hidden = $('send').hidden = true;
   $('reply').textContent = '';
   $('copy').textContent = 'Copy the link to this round';
-  for (let first = true; id === task; first = false) {
+  for (let listed = false; id === task;) {
     try {
       await status();
       if (id !== task) return;
@@ -322,7 +326,7 @@ async function home(message) {
       const visitors = Math.max(0, info.seats - ours);
       $('hide').textContent = visitors ? `${ours} of the ${info.seats} seats are ours, ${visitors} ${visitors > 1 ? 'are' : 'is'} not. Whoever wonders which ballot is yours has to guess among all of them. We only have to guess among those that are not ours.`
         : `All ${info.seats} seats so far are ours. Others have to guess which ballot is yours. We would know.`;
-      if (first) recent();
+      if (!listed) { listed = true; recent(); } // after the first answer, also when that one was late
     } catch {
       if (id !== task) return;
       $('pick').hidden = true;
@@ -334,15 +338,22 @@ async function home(message) {
 
 async function recent() {
   const { rounds } = await robot('/recent').catch(() => ({ rounds: [] }));
-  if (!rounds.length || !$('steps').hidden || !$('result').hidden) return;
+  const running = info?.round && !['idle', 'joining'].includes(info.phase) && !rounds.some((r) => r.n === info.round.n) ? info.round.n : 0;
+  if (!(rounds.length || running) || !$('steps').hidden || !$('result').hidden) return;
   $('past').hidden = false;
   $('rounds').replaceChildren(...rounds.map((r) => {
     const li = element('li');
     const a = element('a', `Round ${r.n}`);
     a.href = `#${r.n}`;
-    li.append(a, `, ${new Date(r.openFrom * 1000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}: ${r.ballots.length} ballot${r.ballots.length > 1 ? 's' : ''} from ${r.seats} seats, ${OPTIONS[r.option].toLowerCase()}`);
+    li.append(a, `, ${new Date(r.openFrom * 1000).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}: ${r.ballots.length} ballot${r.ballots.length > 1 ? 's' : ''}${r.seats ? ` from ${r.seats} seats` : ''}, ${OPTIONS[r.option].toLowerCase()}`);
     return li;
   }));
+  if (running) {
+    const li = element('li'), a = element('a', `Round ${running}`);
+    a.href = `#${running}`;
+    li.append(a, info.phase === 'voting' ? ': voting now' : ': being counted');
+    $('rounds').prepend(li);
+  }
 }
 
 $('options').append(...OPTIONS.map((name, i) => {

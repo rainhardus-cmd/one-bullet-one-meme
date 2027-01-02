@@ -72,7 +72,7 @@ async function claim() {
   const mine = [...claimed], counts = tally(mine), won = winner(counts, signature), right = winner(tally(truth), signature);
   $('edit').hidden = true; $('trial').hidden = false; $('result').hidden = $('again').hidden = true;
   $('steps').replaceChildren();
-  step(`You claim: ${counts.map((c, i) => `${c} ${SHORT[i].toLowerCase()}`).join(', ')}. Your 0.05 BNB is in the vault.`);
+  step(`You claim: ${counts.map((c, i) => `${c} ${SHORT[i].toLowerCase()}`).join(', ')}. Your pretend 0.05 BNB is in the vault.`);
   $('trial').scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
   await pause(1.2);
   const lie = firstLie(mine, truth);
@@ -116,7 +116,7 @@ async function claim() {
   host('Caught. I never explode, but your deposit just did.');
   const lies = mine.filter((o, i) => o !== truth[i]).length;
   end('Caught.', [lies > 1 ? `You told ${lies} lies. One was enough.` : 'One ballot of 32, and it was enough.',
-    `Your 0.05 BNB is gone: half went to the watcher, half into the pot. The pot goes to ${say(right)}, as the holders voted.`,
+    `Your pretend deposit of 0.05 BNB is gone: half went to the watcher, half into the pot. The pot goes to ${say(right)}, as the holders voted.`,
     'Nobody had to trust the watcher. It only pointed at a ballot, and the contract read it.'], 'Cheat again');
 }
 $('claim').onclick = claim;

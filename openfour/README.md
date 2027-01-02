@@ -55,7 +55,7 @@ The precompile at `0x08` only says whether pairings multiply to one. [`Pairing.s
 | --- | --- |
 | Royalty coins found | 1,329, of which 969 trade against BNB |
 | Of those, with a founder share | 827 (670 send everything to the founder, 40 are from OpenFour) |
-| Paid to founder addresses | 21,637 BNB: 702 coins paid 1 BNB or more, 354 paid 10 or more, 47 paid 100 or more |
+| Paid to the royalty address (`founder` in the contracts) | 21,637 BNB: 702 coins paid 1 BNB or more, 354 paid 10 or more, 47 paid 100 or more |
 | The receiver is an ordinary wallet | 706 coins, 470 different wallets, 18,847 BNB |
 | Traded in the last 7 days | 201 |
 
@@ -63,8 +63,8 @@ The precompile at `0x08` only says whether pairings multiply to one. [`Pairing.s
 
 - The amounts are the tokens' own counters. For six coins from the older launcher we compared one payout with the BNB or WBNB that really moved, and it was the same. For OpenFour's tokens we rely on their source.
 - Not counted: coins still in their launch phase, coins on other exchanges or pool types, and royalties paid in other tokens.
-- It shows where the money goes, not what it was used for. A founder may spend it on the community.
-- Slow Fuse helps new OpenFour coins only. A coin that already trades keeps its founder address.
+- It shows where the money goes, not what it was used for. The receiver may spend it on the community. Nor does it show who the receiver is.
+- Slow Fuse helps new OpenFour coins only. A coin that already trades keeps its royalty address.
 
 ## Who could cheat, and how
 

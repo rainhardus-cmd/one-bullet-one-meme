@@ -59,7 +59,7 @@ async function look(address) {
     const paid = Number(number(v.quoteFounder) ?? number(v.feeFounder) ?? 0n) / 1e18;
     const box = $('answer');
     box.replaceChildren(element('h2', text(v.symbol) || 'This coin'));
-    if (share === 0n) box.append(element('p', 'Nothing of this royalty goes to a founder address. Holders, burning or the pool get all of it.'));
+    if (share === 0n) box.append(element('p', 'Nothing of this royalty goes to one address. Holders, burning or the pool get all of it.'));
     else {
       box.append(element('p', `${share}% of the royalty goes to one address, ${wallet ? 'an ordinary wallet' : 'a contract'}.`));
       box.append(element('p', inBnb ? `${bnb(paid)} BNB so far.` : 'This coin trades against another token, so the amount is not in BNB.', 'big'));
@@ -76,9 +76,9 @@ async function look(address) {
 }
 
 $('facts').replaceChildren(...[
-  [String(data.toWallet), `of ${data.withFounder} coins pay the founder's share to an ordinary wallet`],
-  [`${bnb(data.paid)} BNB`, 'went to founder addresses so far'],
-  [String(data.over10), 'coins paid their founder 10 BNB or more'],
+  [String(data.toWallet), `of ${data.withFounder} coins send their royalty to one ordinary wallet`],
+  [`${bnb(data.paid)} BNB`, 'went to these royalty addresses so far'],
+  [String(data.over10), 'coins paid out 10 BNB or more'],
 ].map(([n, t]) => { const li = element('li'); li.append(element('b', n), element('span', t)); return li; }));
 $('asof').textContent = `Read from BNB Chain at block ${data.block.toLocaleString('en')}, ${new Date(data.time * 1000).toISOString().slice(0, 10)}.`;
 $('form').addEventListener('submit', (event) => {

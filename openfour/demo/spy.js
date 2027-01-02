@@ -6,9 +6,9 @@ const EVEN = [0.25, 0.25, 0.25, 0.25], LOUD = [0.1, 0.7, 0.1, 0.1];
 const percent = (x) => (x === 0 ? '0%' : x < 0.001 ? 'under 0.1%' : x > 0.999 && x < 1 ? 'over 99.9%' : `${+(x * 100).toFixed(x < 0.1 ? 1 : 0)}%`);
 const seats = $('seats'), spy = $('spy'), loud = $('loud');
 const wish = new URLSearchParams(location.search), number = (name, otherwise) => (/^\d{1,3}$/.test(wish.get(name) ?? '') ? Number(wish.get(name)) : otherwise);
-seats.value = number('seats', 8);
+seats.value = number('seats', 16);
 spy.max = seats.value - 1;
-spy.value = number('spy', 5);
+spy.value = number('spy', 0);
 let round, played = 0, right = 0;
 
 function settings() {
@@ -25,6 +25,7 @@ function show() {
   $('sum').textContent = honest === 1 ? 'Ava holds the only seat that is not yours. Her ballot is the one you did not cast. She is not hidden at all.'
     : `Ava is one of ${honest} honest seats. Your best guess about her is right in ${percent(guess)} of rounds.`;
   $('sum2').textContent = honest === 1 ? '' : `Knowing only what people like, you would be right in ${percent(Math.max(...likes))}. In ${percent(certain)} of rounds all honest ballots say the same, and nothing is left to guess.`;
+  $('low').hidden = n >= 16;
   $('round').hidden = true;
   $('play').textContent = 'Open the ballots';
   round = undefined; played = right = 0;
@@ -42,6 +43,7 @@ function play() {
   $('ask').hidden = $('options').hidden = false;
   $('round').hidden = false;
   $('play').textContent = 'Another round';
+  $('round').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   host('There they are. One of them is hers. Which one? I will not tell.');
 }
 function guess(k) {
