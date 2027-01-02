@@ -142,11 +142,11 @@ async function spoil() {
     first.textContent = raw === 0n ? 'Sent as it is: refused. The contract says that this is not a ballot, so it never gets in.' : 'Sent as it is: the contract accepts it. That is one chance in more than you can count!';
     first.className = 'done';
     await pause(0.8);
-    const second = line('So we help you: we turn your text into a valid ballot. Nobody knows its secret. Asking again…');
+    const second = line('So we help you: we turn your text into a valid ballot, without choosing anything. Asking again…');
     await sleep(0.05);
     const u = point(text), [valid] = await ask(SEAL, USABLE + u.map(word).join(''));
     if (valid !== 1n) throw new Error('not usable');
-    second.textContent = 'So we help you: we turn your text into a valid ballot, and nobody knows its secret. Accepted.';
+    second.textContent = 'So we help you: we turn your text into a valid ballot, without choosing anything. Accepted.';
     second.className = 'done';
     await pause(0.8);
     const third = line('The deadline passes. You say nothing. The contract opens it with drand’s key…');

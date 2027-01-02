@@ -2,7 +2,7 @@
 
 [![Tests](https://github.com/rainhardus-cmd/one-bullet-one-meme/actions/workflows/test.yml/badge.svg)](https://github.com/rainhardus-cmd/one-bullet-one-meme/actions/workflows/test.yml)
 
-**A meme token's holders vote in secret on its royalty. When the fuse burns down every ballot opens, so nobody can hide theirs. No ballot carries a name, and the larger the crowd, the better it hides you.**
+**A meme token's holders vote in secret on its royalty. When the fuse burns down every ballot opens, so nobody can hide theirs. No ballot carries a name, and the more honest voters there are, the better they hide you.**
 
 Three minutes, no wallet:
 
@@ -33,7 +33,7 @@ Sealed votes fix half of that. In the usual design each voter comes back to open
 
 1. **Take a seat.** Holders lock tokens for seats, one vote each. The secret of a seat stays in the browser.
 2. **Seal.** The browser locks the choice to a future moment of [drand](https://drand.love), a public clock run by many organisations (its `evmnet` chain: BN254, every 3 seconds; the contract checks its signature), and proves with [Semaphore](https://semaphore.pse.dev) that the ballot comes from one of all seats, without saying which. Anybody can carry it to the chain.
-3. **Wait.** Nobody can read a choice before that moment: not us, not the token's creator, not the validators.
+3. **Wait.** Nobody can read a choice before that moment: not us, not the token's creator, not the validators. Only enough of drand's members together could make the key early.
 4. **Open.** drand publishes one key. With it, anyone can open any ballot. The voter is not asked.
 5. **Settle.** Somebody claims the count with a deposit. If one ballot is counted wrong, anyone can have the contract open that ballot, and takes half the deposit. Otherwise the money goes where the vote says.
 
@@ -71,19 +71,19 @@ It plugs into four.meme's OpenFour as a tax vault template (OpenFour calls every
 | --- | --- |
 | Hide a losing ballot, or open only one of two | Impossible: every accepted ballot opens without its voter |
 | Vote twice with one seat | Refused: the second ballot has the same nullifier |
-| The relayer changes or delays a ballot | Refused: the proof covers the ballot, the vault and the round. If it drops one, the voter sees that and sends it from any wallet |
+| The relayer changes a ballot, or keeps it for a later round | Refused: the proof covers the ballot, the vault and the round. It can be slow or drop a ballot. The voter sees that it is missing and can send it from any wallet until voting closes |
 | Claim a wrong count | One watcher has the contract open one ballot and takes half the deposit. [Anybody can be one](openfour/hidden/README.md#be-a-watcher), with one command and without us. **If nobody watches for the whole window, a wrong count stands** |
 | Work out who voted what in a small crowd | **Limited, and measured.** Under 16 seats the vault takes no ballot. It counts seats, not people, so what matters is how many are honest. A spy who sees the open result and guesses the most common choice is right about you in 56% of rounds among 3 honest seats, and in 38% among 16, if all four choices are equally popular; without the result it is 25%. If all ballots agree, every voter's choice is known. [Be the spy](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/hidden.html) and try it |
 | Link a ballot by its time or its sender | The chain shows the relayer. **The relayer's server could see where a ballot came from** |
 | Buy many seats, or buy votes | **Not prevented.** One seat costs the same for everybody, so large holders have more votes. A limit per wallet would only make them use more wallets |
-| Trade ahead of the result | Before drand's key nobody can. After it the result is public, and a buy-back could be expected. So it is split into slices of at most 1% of the pool, each with a minimum price from the pool's average. That makes it small, not invisible |
+| Trade ahead of the result | Before drand's key nobody can read the result. They can only guess, as about any vote. After it the result is public, and a buy-back could be expected. So it is split into slices of at most 1% of the pool, each with a minimum price from the pool's average. That makes it small, not invisible |
 | drand stops | No count for 30 days ends the round, and the pot stays for the next one |
 
 [How it works in detail, all attacks and limits](openfour/hidden/README.md)
 
 ## Why nobody can hide a ballot
 
-The common time-lock format (drand's tlock) carries a part that a contract cannot check, so a voter can break it on purpose and later decide whether to repair it. Our [first version](https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/882547c/openfour#what-a-cheater-can-still-do) had that hole too.
+The common time-lock format (drand's tlock) carries a part that a contract cannot check while it is sealed. A voter can damage it on purpose, and that shows only after the deadline. Then a vote has to drop the ballot, or let its voter explain it late, when the result is known. Our [first version](https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/882547c/openfour#what-a-cheater-can-still-do) had that hole too.
 
 Here a ballot is only a point on a curve and a number from 0 to 3. Every such pair opens to exactly one choice, so **a ballot that cannot be opened does not exist**. To read it the contract needs the full result of a BN254 pairing, and the chain's precompile only answers yes or no. So the contract can compute the pairing itself, for about 4.6 million gas together with everything around it (4,637,802 when we tried it). It does so only when somebody shows that a count is wrong; counting up to 128 honest ballots costs less than 400,000 gas together.
 
@@ -91,10 +91,10 @@ Here a ballot is only a point on a curve and a number from 0 to 3. Every such pa
 
 | | Must voters come back? | Can a voter spoil a ballot and decide later? | Who could read ballots early? | Is a single ballot readable in the end? |
 | --- | --- | --- | --- | --- |
-| Commit and reveal | yes | yes, by not coming back | nobody | yes, with the voter's address |
-| Usual time-lock (tlock) | no | yes: the contract cannot see that a ballot is damaged | enough of drand's members together | yes |
+| Commit and reveal | yes | yes, by not coming back | nobody | yes, usually with the voter's address |
+| Usual time-lock (tlock) | no | a damaged ballot shows only after the deadline | enough of drand's members together | yes |
 | A coordinator who counts (as in MACI) | no | no | the coordinator | only by the coordinator |
-| Encrypted sums (FHE) | no | no | enough of the key holders together | no: that is better than here |
+| Encrypted sums (FHE) | no | no | enough of the key holders together | not if the key holders open only the sum: better than here |
 | **Slow Fuse** | no | **no** | enough of drand's members together | yes, without a name |
 
 ## What stays public, and what you trust

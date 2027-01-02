@@ -25,7 +25,7 @@
   </section>
   <section id="break" class="box">
     <h2>Or spoil your own ballot</h2>
-    <p>In the usual time-lock vote you can send garbage, wait for the result, and then decide whether to repair it. Try that here. Type any nonsense: it becomes your ballot, and nobody knows what is in it, not even you.</p>
+    <p>In our first version you could send a broken ballot, wait for the result, and then decide whether to fix it. Try that here. Type any nonsense. Will the contract refuse it, or read a vote in it?</p>
     <label for="nonsense">Your nonsense</label>
     <input id="nonsense" maxlength="80" autocomplete="off" spellcheck="false" placeholder="asdf, or whatever you like">
     <div class="row"><button id="spoil" type="button">Send it to the contract</button></div>
@@ -35,7 +35,7 @@
     <p style="margin-top:10px"><strong>Real:</strong> the ballots, the key and the check. Your browser opens all 32 with <a href="https://drand.love">drand</a>'s public key, and compares them with what the <a id="vault-link">vault</a> has on BNB testnet. When you are caught, the page asks the <a id="seal-link">contract code that the vault uses</a> to open that ballot, live. It is a question, so it costs nothing and changes nothing.</p>
     <p><strong>Played:</strong> your claim, the deposit and the payout. That round is long over, and its real count was right.</p>
     <p><strong>Not played:</strong> on 2 January 2027 we did lie about one ballot of 32 on BNB testnet, with a deposit. <a href="https://github.com/rainhardus-cmd/one-bullet-one-meme/blob/main/openfour/hidden/scripts/watch.js">A small program</a> that anybody can run caught it after four seconds. Both wallets were ours. <a id="real-lie">The lie</a>, <a id="real-catch">the catch</a>.</p>
-    <p><strong>Your nonsense:</strong> the contract code on BNB testnet checks it and opens it, live. In a real vote it would also need a seat's proof, so the vault itself would refuse it.</p></details>
+    <p><strong>Your nonsense:</strong> the contract code on BNB testnet checks and opens your test ballot, live. It casts no vote: a real ballot also needs proof that you have a seat.</p></details>
   <a class="next" href="./live.html">Cast a real ballot of your own</a>
   <p class="muted"><a href="https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/main/openfour/hidden">How it works, the contract and its tests</a></p>
 </main>
