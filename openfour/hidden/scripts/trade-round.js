@@ -1,14 +1,18 @@
 // A round on BNB testnet whose whole pot is royalty from trades: nobody tops it up.
-//   SEATS=<file with the secrets of three seats> KEY_FILE=<key of a test wallet> ROBOT=<url> [RPC=...] [OUT=...] node scripts/trade-round.js
+//   STATE=<file of launch.js> KEY_FILE=<key of a test wallet> ROBOT=<url> [RPC=...] [OUT=...] node scripts/trade-round.js
 // The wallet buys and sells the token on PancakeSwap until the token's own tax has filled the pot (about 0.004 test BNB goes to tax, pool
-// fee and gas). Then it starts a round and three seats vote. The robot counts and settles, and later buys back and burns.
+// fee and gas). Then it starts a round and our 32 seats vote. The robot counts and settles.
+// The round of 2 January 2027 at 03:03 UTC was made with an earlier version: three seats, in the first vault.
+import { randomInt } from 'node:crypto';
 import { readFileSync, writeFileSync } from 'node:fs';
 const { Contract, FeeData, JsonRpcProvider, NonceManager, Wallet, formatEther, parseEther } = await import('ethers');
 import { seat, ballot } from '../lib/seat.js';
 import { fetchSignature } from '../lib/seal.js';
 
-const VAULT = '0x67D241f7BF8Dd8d24a5ca22bA0565323Fc0C2C79', OPTIONS = [1, 2, 1];
-const TOKEN = '0xE81b3cF8D7B06EA15d7B00DeFc44b2329853f7D0', WBNB = '0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd', ROUTER = '0xD99D1c33F9fC3444f8101754aBC46c52416550D1';
+const state = JSON.parse(readFileSync(process.env.STATE, 'utf8')), VAULT = state.vault, TOKEN = state.token;
+// what our seats say, in a random order: 13 community, 9 buy and burn, 6 holders, 4 keep
+const OPTIONS = [13, 9, 6, 4].flatMap((many, i) => Array(many).fill([3, 1, 2, 0][i])).map((option) => [randomInt(2 ** 32), option]).sort(([a], [b]) => a - b).map(([, option]) => option);
+const WBNB = '0xae13d989daC2f0dEbFf460aC112a837C89BAa7cd', ROUTER = '0xD99D1c33F9fC3444f8101754aBC46c52416550D1';
 const provider = new JsonRpcProvider(process.env.RPC ?? 'https://bsc-testnet-rpc.publicnode.com', 97, { staticNetwork: true, cacheTimeout: -1, pollingInterval: 500 });
 provider.getFeeData = async () => new FeeData(100_000_000n, null, null);
 const owner = new Wallet(readFileSync(process.env.KEY_FILE, 'utf8').trim(), provider), signer = new NonceManager(owner);
@@ -33,7 +37,7 @@ const before = await provider.getBalance(owner.address);
 const last = await vault.roundCount();
 if (last !== 0n && !(await vault.getRound(last)).settled) throw new Error('a round is running');
 if (before < parseEther('0.009')) throw new Error(`the wallet has only ${formatEther(before)} tBNB`);
-const mine = JSON.parse(readFileSync(process.env.SEATS, 'utf8')).secrets.slice(0, OPTIONS.length).map((s) => seat(s));
+const mine = state.secrets.slice(0, OPTIONS.length).map((s) => seat(s));
 
 const MIN_POT = await vault.MIN_POT(), SIZE = parseEther('0.004');
 const TRANSFER = '0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef';
@@ -67,11 +71,13 @@ const n = Number(last) + 1;
 while (Number(await vault.roundCount()) < n) await sleep(1); // public nodes do not all know the newest block yet
 const r = await vault.getRound(n);
 while (!(await vault.frozen())) await sleep(1);
-const commitments = [...await vault.commitments()];
+const commitments = [...await vault.commitments()], sent = [];
 for (const [i, option] of OPTIONS.entries()) {
+  if (Number(r.closeAt) - await time() < 8) { console.log(`only ${i} ballots: voting closes`); break; }
   const b = await ballot({ mine: mine[i], option, commitments, drandRound: r.drandRound, where: { chainId: 97, vault: VAULT, n }, files });
-  await step(`Ballot ${i + 1}`, vault.vote(n, b.u, b.c, b.nullifier, [b.proof.a, b.proof.b, b.proof.c]));
+  sent.push(await vault.vote(n, b.u, b.c, b.nullifier, [b.proof.a, b.proof.b, b.proof.c], { gasLimit: 700_000 }));
 }
+for (const [i, tx] of sent.entries()) await step(`Ballot ${i + 1}`, tx);
 while (await time() < Number(r.openFrom)) await sleep(0.3);
 const from = await provider.getBlockNumber() - 20;
 await fetch(`${process.env.ROBOT}/status`); // wakes it, as any visitor of the page does

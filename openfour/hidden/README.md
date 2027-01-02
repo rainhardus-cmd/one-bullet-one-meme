@@ -142,8 +142,12 @@ The vault in use, with the rule of 16 seats. [`scripts/launch.js`](scripts/launc
 | 04:28:39, caught by `scripts/watch.js`: the vault opens that ballot itself | [4,637,802 gas](https://testnet.bscscan.com/tx/0xd2852289c2a777ac08c20347e7bab8709ef066f213dabe1b20ae27b7716d8cc8) |
 | 04:28:53, the right claim, by the same program | [222,166 gas](https://testnet.bscscan.com/tx/0x3202bcceeb3e51a03856cc30b2209a9d26a6acf7f4da0070b1986d7f3ea849c7) |
 | 04:31:57, the result, by the same program | [settled](https://testnet.bscscan.com/tx/0x6ab3e7be875315f701d8a60fc6f3d3fc83579e14ebf665a2c58064e42240576f) |
+| Round 3, 2 January 2027, **paid by trades only**: six times we [buy](https://testnet.bscscan.com/tx/0xd5a543c8c8a7183c061a1f31a90f61f07253a467de2f8ddb85f1e1b32fbf279f) and [sell](https://testnet.bscscan.com/tx/0xfe3a192aab5b5deb2cb831616933f744d6a3d065f4cdf9003e26e98fc2bfa20d) the token on PancakeSwap, and its tax goes [through OpenFour to the vault](https://testnet.bscscan.com/tx/0xfbe3b4d00f7d76152b3fdd0c5beb47737f1e88a8af1d56bc616a8d6645ea770f) | 0.00218 BNB in 12 payments, 04:56 to 04:57 UTC |
+| [Start](https://testnet.bscscan.com/tx/0xa0364e95606400e18bfb9e4949636c54d22d48495ed5db4ea50d47001bdb83b7), and 32 sealed ballots from 32 of 33 seats: [the first](https://testnet.bscscan.com/tx/0x2e7f1c72ab8969cbe486838fb62889099c61e09b5fbd4fb01731f34c9b6ddef6), [the last](https://testnet.bscscan.com/tx/0x0a22177c8bef647b6d96807ebb95a4b20edf4d4d64c8469daff42630963f250e), and [all of them](scripts/verify-testnet.js) | 04:57:17 to 04:58:45 |
+| 05:02:25, the count, by our robot: 4 keep, 9 buy and burn, 6 holders, 13 community | [425,130 gas](https://testnet.bscscan.com/tx/0x3312866d3edf698530f3fd285ef12d89a19945a47785e9639700b0496028d64a) |
+| 05:05:27, the result: the community, with the whole pot | [settled](https://testnet.bscscan.com/tx/0x4d51bdfa0e67de1409c8afc6efe291224c0439dd40e42d1786965d7c60ef0213) |
 
-[`scripts/false-claim.js`](scripts/false-claim.js) voted with our seats and lied, from one wallet. It started `scripts/watch.js` as a separate program with a wallet of its own, a public node and the vault's address, and told it nothing else. Our robot did not know this vault yet. So a round ends, and a lie is caught, without our server. Both wallets were ours: that shows that the program works, not that strangers run it.
+[`scripts/false-claim.js`](scripts/false-claim.js) voted with our seats and lied, from one wallet. It started `scripts/watch.js` as a separate program with a wallet of its own, a public node and the vault's address, and told it nothing else. Our robot did not know this vault yet. So a round ends, and a lie is caught, without our server. Both wallets were ours: that shows that the program works, not that strangers run it. Round 2 was one ballot, ours, cast on the published page as any visitor would.
 
 ### The first vault
 
@@ -172,7 +176,7 @@ Made the same morning, without the rule of 16 seats.
 
 `npm run verify:testnet` checks all of this from public nodes, drand and Sourcify. It opens every ballot itself and compares the count. It sends nothing and needs no key.
 
-In rounds 1 and 2 nearly all of the money was our own top-up, 0.002 BNB each time, and half of the lost bond. Round 3 had no top-up: every payment into the pot came from OpenFour's `ForwardVault`, because of trades. The trades, the voters and the robot were ours ([`scripts/trade-round.js`](scripts/trade-round.js)).
+Here, in rounds 1 and 2, nearly all of the money was our own top-up, 0.002 BNB each time, and half of the lost bond. Round 3 had no top-up, and neither had round 3 of the vault in use: every payment into the pot came from OpenFour's `ForwardVault`, because of trades. The trades, the voters and the robot were ours ([`scripts/trade-round.js`](scripts/trade-round.js)).
 
 In round 2 we lied with [`scripts/false-claim.js`](scripts/false-claim.js), from a wallet of its own, and our published robot did the rest. The script only opened its status page, as any visitor does, and did not tell it about the lie. The liar lost the whole bond.
 
