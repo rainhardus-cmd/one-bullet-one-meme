@@ -2,6 +2,7 @@
 * { box-sizing: border-box }
 body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.5 system-ui, sans-serif; overflow-wrap: anywhere }
 main { width: min(720px, 100% - 32px); margin: auto; padding: 16px 0 60px }
+.brand { margin: 0 0 10px; color: var(--muted); font-size: .95rem } .brand strong { color: var(--hot); font-size: 1.1rem }
 nav { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 24px; padding: 5px; border: 1px solid var(--line); border-radius: 14px; background: var(--card) }
 nav a { flex: 1 1 auto; min-height: 44px; display: grid; place-items: center; padding: 4px 10px; border-radius: 10px; color: var(--text); font-size: .95rem; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none }
 nav a[aria-current] { background: var(--hot); color: #2a1700 }
@@ -27,6 +28,7 @@ button:disabled { opacity: .5; cursor: default } button:focus-visible, a:focus-v
 #ballots { list-style: none; margin: 14px 0; padding: 0; display: grid; gap: 8px }
 #ballots li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px }
 #ballots .you { border-color: var(--hot) } #ballots .opened { border-color: var(--ok) } #ballots .choice { font-weight: 800; text-align: right; color: var(--muted) } #ballots .opened .choice { color: var(--ok) }
+#ballots.many { grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 6px } #ballots.many li { display: block; padding: 8px 10px } #ballots.many .choice { display: block; text-align: left } #ballots.many b { font-weight: 400; font-size: .9rem } #ballots.many .you b { color: var(--hot); font-weight: 800 }
 #ballots small { grid-column: 1 / -1; color: var(--muted); font-size: .86rem } code { font: .82rem/1.4 ui-monospace, monospace }
 .bar { display: grid; grid-template-columns: 8.2em minmax(0, 1fr) 3em; gap: 10px; align-items: center; margin: 6px 0; font-size: .95rem }
 .bar i { display: block; height: 14px; border-radius: 7px; background: #6b543f; min-width: 2px } .bar.win { font-weight: 800 } .bar.win i { background: var(--ok) }

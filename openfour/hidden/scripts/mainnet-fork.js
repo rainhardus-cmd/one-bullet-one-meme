@@ -3,11 +3,12 @@
 // The copy starts about 25 minutes in the past, so drand's keys for its "future" exist already and real ones open the ballots.
 // OpenFour's Registry, Core, Tools, "Royalty" preset, ForwardVault and PancakeSwap are the deployed contracts, found from the one
 // Registry address in OpenFour's documentation. We change one thing in them: a new token needs a signature from four.meme's server,
-// so in the copy, and only there, our own test key takes that server's place.
+// so in the copy, and only there, our own test key takes that server's place. For the one check of our validator we also act as the
+// owner of OpenFour's Registry, to register a preset of our own in the copy.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-const { AbiCoder, Contract, ContractFactory, JsonRpcProvider, NonceManager, Wallet, ZeroAddress, ZeroHash, concat, dataSlice, formatEther, getAddress, getBytes, keccak256, parseEther, solidityPacked, toBeHex, toUtf8Bytes, zeroPadValue } = await import('ethers');
+const { AbiCoder, Contract, ContractFactory, Interface, JsonRpcProvider, NonceManager, Wallet, ZeroAddress, ZeroHash, concat, dataSlice, formatEther, getAddress, getBytes, keccak256, parseEther, solidityPacked, toBeHex, toUtf8Bytes, zeroPadValue } = await import('ethers');
 import { EVMNET, fetchSignature } from '../lib/seal.js';
 import { ballot, seat } from '../lib/seat.js';
 
@@ -100,13 +101,18 @@ const initData = coder.encode(fields.map((f) => f.abiType), fields.map((f) => an
 const form = { founder: me, buyFeeRate: 300, sellFeeRate: 300, rateFounder: 90, rateHolder: 10, rateBurn: 0, rateLiquidity: 0, minShare: parseEther('10000'), taxVaultTypeId: TYPE,
   taxVaultInitParams: coder.encode(['tuple(address,bytes)'], [[made.SlowFuse, initData]]) };
 const schemas = await tools.getPresetEncodeSchemas(ROYALTY);
-const encoded = schemas.map(({ params }) => params.length ? coder.encode([`tuple(${params.map((f) => f.abiType).join(',')})`], [params.map((f) => form[f.name])]) : '0x');
 const RAISE = parseEther('18'); // as on four.meme
-const args = coder.encode(['tuple(uint256,uint256,uint256,uint256,uint256,bool,address,tuple(string,string,string,uint256,uint256,uint256,address,bytes32,bytes,bytes,bytes,bytes,bytes,bytes))'],
-  [[1n, ROYALTY, await now() + 3600, 0n, 0n, false, ZeroAddress, ['Slow Fuse Test', 'FUSE', '', parseEther('1000000000'), parseEther('800000000'), RAISE, WBNB, ZeroHash, ...encoded]]]);
-const signature = await creator.signer.signMessage(getBytes(keccak256(solidityPacked(['string', 'uint256', 'address', 'bytes32'], ['createOpenFourToken', 56, me, keccak256(args)]))));
-const TOKEN = await core.createToken.staticCall(args, signature);
-await mined(core.createToken(args, signature));
+/** The two arguments of createToken: the filled form, and the signature that four.meme's server would give. */
+async function order(form, preset, requestId) {
+  const encoded = schemas.map(({ params }) => params.length ? coder.encode([`tuple(${params.map((f) => f.abiType).join(',')})`], [params.map((f) => form[f.name])]) : '0x');
+  const args = coder.encode(['tuple(uint256,uint256,uint256,uint256,uint256,bool,address,tuple(string,string,string,uint256,uint256,uint256,address,bytes32,bytes,bytes,bytes,bytes,bytes,bytes))'],
+    [[requestId, preset, await now() + 3600, 0n, 0n, false, ZeroAddress, ['Slow Fuse Test', 'FUSE', '', parseEther('1000000000'), parseEther('800000000'), RAISE, WBNB, ZeroHash, ...encoded]]]);
+  const signature = await creator.signer.signMessage(getBytes(keccak256(solidityPacked(['string', 'uint256', 'address', 'bytes32'], ['createOpenFourToken', 56, me, keccak256(args)]))));
+  return [args, signature];
+}
+const first = await order(form, ROYALTY, 1n);
+const TOKEN = await core.createToken.staticCall(...first);
+await mined(core.createToken(...first));
 const token = new Contract(TOKEN, ['function founder() view returns (address)', 'function balanceOf(address) view returns (uint256)', 'function totalSupply() view returns (uint256)', 'function tokenPhase() view returns (uint8)',
   'function canDispatchTax() view returns (bool)', 'function dispatchTax()', 'function approve(address,uint256) returns (bool)', 'function totalManualRewards() view returns (uint256)'], creator);
 const forward = new Contract(await token.founder(), ['function clonedVault() view returns (address)', 'function template() view returns (address)', 'function authorWallet() view returns (address)'], provider);
@@ -117,6 +123,41 @@ const inUse = await implementation(provider, forward.target);
 say(`the preset "Royalty" makes a token, and OpenFour's ForwardVault (code at ${inUse}${inUse === FORWARD_VAULT ? '' : `; the documentation still names ${FORWARD_VAULT}`}) clones and binds our vault`);
 assert.equal(keccak256(await provider.getCode(inUse)), testnetForward, 'testnet and mainnet differ');
 say('that ForwardVault is byte for byte the one that pays the live vote on testnet');
+
+// ---------------------------------------------------------------- a preset of its own, with our validator
+// OpenFour would have to register it. Here, and only in the copy, we act as the owner of its Registry for one call.
+const presetField = 'tuple(uint256 id,string name,string description,string version,bool active,bool createEnabled,address validator,bytes32 tokenModuleId,bytes32 vaultModuleId,bytes32 curveModuleId,bytes32 tradeModuleId,bytes32 migrateModuleId,bytes32 tokenImplId,bytes32 customDataId,address author)';
+const presets = new Contract(REGISTRY, [`function getPreset(uint256) view returns (${presetField})`, `function upsertPreset(${presetField})`, 'function owner() view returns (address)'], provider);
+const royalty = (await presets.getPreset(ROYALTY)).toObject(), owner = await presets.owner(), OURS = 20270102n; // a free number
+assert.equal((await presets.getPreset(OURS)).validator, ZeroAddress);
+const check = artifact('SlowFuseValidator');
+const validator = (await mined((await new ContractFactory(check.abi, check.bytecode.object, creator).deploy(royalty.validator, made.SlowFuse, WBNB)).deploymentTransaction())).contractAddress;
+await provider.send('anvil_impersonateAccount', [owner]);
+await provider.send('anvil_setBalance', [owner, toBeHex(parseEther('1'))]);
+await mined(presets.connect(await provider.getSigner(owner)).upsertPreset({ ...royalty, id: OURS, name: 'Slow Fuse Royalty', validator }));
+// real Safes, from the factory that is deployed on BNB Chain: one that two of three keys open, and one that a single key opens
+const safes = new Contract('0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67', ['function createProxyWithNonce(address,bytes,uint256) returns (address)'], creator), SAFE = '0x41675C099F32341bf84BFc5382aF534df5C7461a';
+const setup = new Interface(['function setup(address[],uint256,address,bytes,address,address,uint256,address)']), keys = Array.from({ length: 3 }, () => Wallet.createRandom().address);
+async function safe(needed) {
+  const start = [SAFE, setup.encodeFunctionData('setup', [keys, needed, ZeroAddress, '0x', ZeroAddress, ZeroAddress, 0, ZeroAddress]), needed];
+  const at = await safes.createProxyWithNonce.staticCall(...start);
+  await mined(safes.createProxyWithNonce(...start));
+  return at;
+}
+const shared = await safe(2), alone = await safe(1);
+const settings = (change = {}, vote = {}) => ({ ...form, ...change, taxVaultInitParams: coder.encode(['tuple(address,bytes)'], [[made.SlowFuse,
+  coder.encode(fields.map((f) => f.abiType), fields.map((f) => ({ community: shared, votePeriod: 86400, seats: 1000, ...vote })[f.name]))]]) });
+const good = await order(settings(), OURS, 2n);
+const second = await core.createToken.staticCall(...good);
+await mined(core.createToken(...good));
+const secondForward = await new Contract(second, ['function founder() view returns (address)'], provider).founder();
+const secondVault = new Contract(await new Contract(secondForward, ['function clonedVault() view returns (address)'], provider).clonedVault(), artifact('SlowFuse').abi, provider);
+assert.deepEqual([await secondVault.community(), await secondVault.votePeriod(), await secondVault.seats()], [shared, 86400n, 1000n]);
+for (const [bad, why] of [[settings({ rateFounder: 100, rateHolder: 0 }), 'holders need a share'], [settings({}, { community }), 'in one hand'], [settings({}, { community: alone }), 'in one hand'], [settings({}, { votePeriod: 3600 }), 'one to seven days']]) {
+  await assert.rejects(core.createToken.staticCall(...await order(bad, OURS, 3n)), (error) => String(error.reason ?? error.message).includes(why), why);
+  await core.createToken.staticCall(...await order(bad, ROYALTY, 3n)); // today's preset lets every one of them through
+}
+say('with our validator in a preset of its own, OpenFour\'s Core makes a token with good settings, and refuses four bad ones that the preset "Royalty" lets through');
 
 const wbnb = new Contract(WBNB, ['function deposit() payable', 'function approve(address,uint256)'], creator);
 await mined(wbnb.deposit({ value: parseEther('60') }));

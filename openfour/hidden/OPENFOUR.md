@@ -13,13 +13,14 @@ This makes a local copy of BNB Chain as it was some minutes ago, and lets a whol
 | Step | On the copy |
 | --- | --- |
 | Create | OpenFour's preset "Royalty" makes the token. Its `ForwardVault` clones our template, binds it and checks it |
+| Refuse | With [our validator](#a-validator-for-a-preset-of-its-own) in a preset of its own, Core refuses four bad settings that it lets through today |
 | Raise | 18 BNB, as on four.meme, and OpenFour moves the token to PancakeSwap |
 | Royalty | Trades with a 3% tax send 1.77 BNB through `ForwardVault` into the vault |
 | Vote | 16 sealed ballots with real Semaphore proofs, opened with drand's real key |
 | Each result | Keep: the pot stays. Buy and burn: a first slice buys on PancakeSwap. Holders: the token shares the pot out. Community: it arrives |
 | A false count | One wrong ballot of 16: caught for 4.6 M gas, and the liar loses the deposit |
 
-**One thing is changed in the copy.** On mainnet a new token needs a signature from four.meme's server. We have no such signature, so in the copy our test key takes the place of that server. Nothing else of OpenFour is touched.
+**What is changed in the copy.** On mainnet a new token needs a signature from four.meme's server. We have no such signature, so in the copy our test key takes the place of that server. And to try the validator we register a preset in the copy, as the owner of the Registry would. Nothing else of OpenFour is touched.
 
 ## What the live vote on testnet runs on
 
@@ -75,6 +76,22 @@ Whether that is worth a royalty to enough creators, we do not know. We have not 
 | 100 BNB | 5 BNB | 2.5 BNB |
 
 A false count cannot send the pot to the liar. It can only choose another of the four results. That is worth something to whoever controls the community address, and to large holders. **The deposit is 5% of the pot, without a limit, but still only 5%.** What makes lying hopeless is that one honest look is enough to lose it, and that there are hours to look. Several watchers should run for a coin with a large pot: [anybody can be one](README.md#be-a-watcher). Whoever counts honestly has to put down the same deposit until the result, and gets all of it back. If nobody can, the round ends after 30 days and the pot stays. So do not let a pot get very large: a round can start as soon as the last one has ended.
+
+## A validator for a preset of its own
+
+OpenFour's Core can ask a validator before it makes a token. "Royalty", the preset of today, knows nothing about votes, so it accepts settings with which a vote could not keep its promise. Nobody can repair them later. [`SlowFuseValidator.sol`](src/SlowFuseValidator.sol) keeps every rule of that preset and adds these:
+
+| Refused | Because |
+| --- | --- |
+| No share of the tax for holders | The token would refuse money for its holders for ever, so a vote for them would do nothing |
+| A community address that is an ordinary wallet, or a Safe that one signature opens | One key would decide again |
+| A vote shorter than a day | Nobody has time to check the count |
+| No tax, or no founder share | There is nothing to vote on |
+| Another template, another kind of vault, or a quote that is not WBNB | It would not be this vote |
+
+It cannot see that several keys are in one hand, or who stands behind a contract that is not a Safe.
+
+**OpenFour would have to register such a preset. It has not, and we have not asked yet.** Until then a creator can still choose badly on four.meme's page. The rules are tested in [`SlowFuseValidator.t.sol`](test/SlowFuseValidator.t.sol), and the command at the top tries them with the Core that runs on BNB Chain.
 
 ## OpenFour's checklist for a template
 

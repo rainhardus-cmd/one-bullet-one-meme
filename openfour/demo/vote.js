@@ -1,4 +1,5 @@
 import { seal, read, context, roundAt, roundTime, fetchSignature, isBeacon } from '../lib/seal.js';
+import { draw } from './crowd.js';
 import { host } from './host.js';
 
 const OPTIONS = [
@@ -7,7 +8,8 @@ const OPTIONS = [
   ['Pay holders', 'share it among all holders'],
   ['Community', 'send it to the community wallet'],
 ];
-const HOLDERS = [['You', 30], ['Ava', 40, 1], ['Ben', 35, 2], ['Cleo', 20, 3], ['Dan', 25, 0]];
+const SEATS = 16; // as few as the contract allows
+const LIKES = [0.2, 0.3, 0.3, 0.2]; // how much the 15 others like each option
 const WAIT = 20; // seconds
 const $ = (id) => document.getElementById(id);
 const now = () => Date.now() / 1000;
@@ -24,41 +26,46 @@ function element(tag, text, className) {
 
 function show(ballots) {
   $('ballots').hidden = false;
-  $('ballots').replaceChildren(...ballots.map((b) => {
-    const li = element('li', undefined, [b.name === 'You' && 'you', b.opened !== undefined && 'opened'].filter(Boolean).join(' '));
-    li.append(element('b', `${b.name}, ${b.weight} votes`), element('span', b.opened === undefined ? 'sealed' : OPTIONS[b.opened][0], 'choice'));
-    const small = element('small', b.note ?? 'What everyone can see: ');
-    if (!b.note) small.append(element('code', `${b.u[0].toString(16).slice(0, 18)}… ${b.c}`));
-    li.append(small);
+  $('ballots').className = 'many';
+  $('ballots').replaceChildren(...ballots.map((b, i) => {
+    const li = element('li', undefined, [b.mine && 'you', b.opened !== undefined && 'opened'].filter(Boolean).join(' '));
+    li.append(element('b', `Ballot ${i + 1}${b.mine ? ', yours' : ''}`), element('span', b.opened === undefined ? 'sealed' : OPTIONS[b.opened][0], 'choice'));
+    li.append(element('code', `${b.u[0].toString(16).slice(0, 9)}…`));
     return li;
   }));
 }
 
-const tally = (ballots) => ballots.reduce((t, b) => (t[b.opened] += b.weight, t), [0, 0, 0, 0]);
+const tally = (ballots) => ballots.reduce((t, b) => (t[b.opened]++, t), [0, 0, 0, 0]);
 const winner = (t) => t.indexOf(Math.max(...t));
+/** What the 15 others want. Drawn again if the vote would end in a tie. */
+function crowd(mine) {
+  for (;;) {
+    const all = [mine, ...Array.from({ length: SEATS - 1 }, () => draw(LIKES))];
+    const counts = all.reduce((t, k) => (t[k]++, t), [0, 0, 0, 0]);
+    if (counts.filter((n) => n === Math.max(...counts)).length === 1) return all;
+  }
+}
 
 function finish(ballots, refused) {
   const counts = tally(ballots);
   const won = winner(counts);
-  const without = winner(tally(ballots.slice(1)));
-  const mine = ballots[0].opened;
+  const mine = ballots.findIndex((b) => b.mine);
   const box = $('result');
   box.replaceChildren(element('h2', refused ? 'It opened without you.' : 'Every ballot opened.'));
   box.append(element('p', refused
-    ? `You refused, and your 30 votes for “${OPTIONS[mine][0]}” still counted. Anyone can open any ballot, so nobody waits for the voter.`
+    ? `You refused, and your vote for “${OPTIONS[ballots[mine].opened][0]}” still counted. Anyone can open any ballot, so nobody waits for the voter.`
     : 'Nobody had to send a key. Anyone can open any ballot once the time has come.'));
+  box.append(element('p', `And you stay hidden. Everybody now reads “${OPTIONS[ballots[mine].opened][0]}” on ballot ${mine + 1}. Only this browser knows that it is yours: to all others it comes from one of ${SEATS} voters.`));
   counts.forEach((n, i) => {
     const bar = element('div', undefined, i === won ? 'bar win' : 'bar');
     const line = element('i');
-    line.style.width = `${n}%`;
+    line.style.width = `${100 * n / SEATS}%`;
     bar.append(element('span', OPTIONS[i][0]), line, element('span', String(n)));
     box.append(bar);
   });
-  box.append(element('p', without === won
-    ? `Result: ${OPTIONS[won][0]}.`
-    : `Result: ${OPTIONS[won][0]}. If you could have kept yours shut after seeing the others, “${OPTIONS[without][0]}” would have won. That is the trick this vote takes away.`));
+  box.append(element('p', `Result: ${OPTIONS[won][0]}.`));
   box.lastChild.style.marginTop = '12px';
-  const next = element('a', 'Your vote cannot be hidden. Could somebody lie about the count? Try it →', 'next');
+  const next = element('a', 'Your vote is secret, and it counted. Could somebody lie about the count? Try it →', 'next');
   next.href = './lie.html';
   box.append(next);
   box.hidden = false;
@@ -68,15 +75,22 @@ async function vote(option) {
   const id = ++run;
   $('pick').hidden = true; $('wait').hidden = false; $('result').hidden = true; $('again').hidden = true;
   $('refuse').disabled = false; $('peek').disabled = true; $('reply').textContent = '';
-  $('status').textContent = 'Sealing five ballots…';
+  $('status').textContent = `Sealing ${SEATS} ballots…`;
   $('rope').style.width = '100%';
   host('Zzz… Wake me when the fuse is gone.', true);
   await sleep(0.05);
   const round = roundAt(now() + WAIT);
-  const ballots = HOLDERS.map(([name, weight, choice], i) => {
+  const place = Math.floor(Math.random() * SEATS); // where my ballot lands among the others
+  const choices = crowd(option);
+  [choices[0], choices[place]] = [choices[place], choices[0]];
+  const ballots = [];
+  for (const [i, choice] of choices.entries()) {
     const ctx = context({ chainId: 97, vault: 0, n: round, voter: i + 1 });
-    return { name, weight, ctx, ...seal(choice ?? option, round, ctx) };
-  });
+    ballots.push({ mine: i === place, ctx, ...seal(choice, round, ctx) });
+    if (i % 4 === 3) await sleep(0); // let the page breathe
+  }
+  if (id !== run) return;
+  choices.fill(undefined);
   option = undefined; // from here on, even this page has to wait for drand
   show(ballots);
   const start = now();
@@ -120,9 +134,8 @@ async function vote(option) {
   host('No boom. Just every ballot, open.');
   $('reply').textContent = '';
   for (const b of ballots) {
-    await sleep(calm ? 0 : 0.35);
+    await sleep(calm ? 0 : 0.12);
     b.opened = read(b, signature, b.ctx);
-    b.note = b.name === 'You' && refused ? 'You refused. It opened anyway.' : 'Opened with drand’s public key for this round.';
     show(ballots);
   }
   $('wait').hidden = true;

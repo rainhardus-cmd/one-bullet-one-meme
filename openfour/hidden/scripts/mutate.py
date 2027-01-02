@@ -25,7 +25,7 @@ SKIP = re.compile(r"^\s*(//|import|pragma|event|error|for \()|constant |internal
 
 
 def mutants():
-    for name in ("SlowFuse.sol", "Seats.sol"):
+    for name in ("SlowFuse.sol", "Seats.sol", "SlowFuseValidator.sol"):
         lines = (HERE / "src" / name).read_text().split("\n")
         for i, line in enumerate(lines):
             code = line.split("//")[0]

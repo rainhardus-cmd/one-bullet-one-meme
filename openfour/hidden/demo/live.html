@@ -6,6 +6,7 @@
 <meta name="description" content="Vote in a real sealed round on BNB testnet. No wallet needed. Everyone can count the ballots, and nobody can tell which one is yours.">
 <link rel="stylesheet" href="./style.css">
 <main>
+  <p class="brand"><strong>Slow Fuse</strong> · from One Bullet. One Meme.</p>
   <nav><a href="./">Try it</a><a href="./lie.html">Cheat the count</a><a href="./live.html" aria-current="page">Vote live</a><a href="./hidden.html">Be the spy</a><a href="./coins.html">Real coins</a><a href="../">The duel</a></nav>
   <h1>Cast a real ballot.</h1>
   <p>It runs on BNB testnet, and you need no wallet. Before the end nobody can read your choice. After it everybody can count it, and still nobody can tell it was yours.</p>
@@ -36,7 +37,7 @@
   <details><summary>What is real here, and whom do you trust?</summary>
     <p style="margin-top:10px"><strong>Real:</strong> the chain is BNB testnet, the vault runs the published code, and the ballots are locked with <a href="https://drand.love">drand</a>. The page reads the seats and the key's time from the chain, checks that no ballot is missing, and opens all of them in your browser.</p>
     <p><strong>Your seat:</strong> your browser makes a secret and shows the vault only its fingerprint. The robot pays for the seat with test tokens. Your ballot carries a proof, made by <a href="https://semaphore.pse.dev">Semaphore</a>, that it comes from one of the seats. It does not say which. The secret stays in this browser, so the seat can vote again.</p>
-    <p><strong>How well you are hidden:</strong> among the seats, no better. The vault refuses to vote with fewer than 16. <a href="./hidden.html">Try how much that is</a>. The first 33 seats are ours, and the later ones belong to visitors, so you are hidden from everybody else better than from us.</p>
+    <p><strong>How well you are hidden:</strong> among the seats, no better. The vault refuses to vote with fewer than 16. <a href="./hidden.html">Try how much that is</a>. The first 34 seats are ours, and the later ones belong to visitors, so you are hidden from everybody else better than from us.</p>
     <p><strong>The robot</strong> can be late or refuse you. It cannot read, change or fake a ballot. But you send it both your seat and your ballot, so it could note that they came from the same place. It is written not to. If you do not want to trust that, tick “I send the ballot myself” before you choose: the vault asks for the proof, not for the sender. This page never asks anybody about one certain ballot. It takes the whole list and looks for yours in your browser. To limit use it keeps a scrambled form of your internet address until the day ends (UTC).</p>
     <p><strong>The count:</strong> the robot claims it with a deposit. For three minutes anyone who finds one wrong ballot in it can have the vault open that ballot, and takes half the deposit. <a href="https://github.com/rainhardus-cmd/one-bullet-one-meme/blob/main/openfour/hidden/README.md#be-a-watcher">Be a watcher</a>: one command, and it does not need us.</p>
     <p><strong>Test money:</strong> the tokens and the pot have no value. We fill the pot.</p></details>
