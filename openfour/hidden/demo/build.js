@@ -10,5 +10,5 @@ await build({
   target: 'es2022', minify: true, legalComments: 'linked', logLevel: 'warning',
 });
 copyFileSync(here('live.html'), here('dist/live.html'));
-copyFileSync(here('../../demo/style.css'), here('dist/style.css'));
+for (const file of ['style.css', 'dudebomb.svg', 'dudebomb-asleep.svg']) copyFileSync(here(`../../demo/${file}`), here(`dist/${file}`));
 for (const end of ['wasm', 'zkey']) copyFileSync(here(`../lib/semaphore/12.${end}`), here(`dist/semaphore-12.${end}`));

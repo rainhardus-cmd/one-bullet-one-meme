@@ -1,4 +1,5 @@
 import { seal, read, context, roundAt, roundTime, fetchSignature, isBeacon } from '../lib/seal.js';
+import { host } from './host.js';
 
 const OPTIONS = [
   ['Keep it', 'save it for the next vote'],
@@ -69,6 +70,7 @@ async function vote(option) {
   $('refuse').disabled = false; $('peek').disabled = true; $('reply').textContent = '';
   $('status').textContent = 'Sealing five ballots…';
   $('rope').style.width = '100%';
+  host('Zzz… Wake me when the fuse is gone.', true);
   await sleep(0.05);
   const round = roundAt(now() + WAIT);
   const ballots = HOLDERS.map(([name, weight, choice], i) => {
@@ -84,6 +86,7 @@ async function vote(option) {
   $('refuse').onclick = () => {
     refused = true;
     $('refuse').disabled = true;
+    host('Refuse all you like. Nobody needs you to open it.', true);
     $('reply').textContent = 'Noted: you will not help to open your ballot. Let’s see.';
   };
   $('peek').onclick = async () => {
@@ -114,6 +117,7 @@ async function vote(option) {
     }
   }
   $('status').textContent = 'The key is public. Opening every ballot.';
+  host('No boom. Just every ballot, open.');
   $('reply').textContent = '';
   for (const b of ballots) {
     await sleep(calm ? 0 : 0.35);
@@ -137,4 +141,5 @@ $('options').append(...OPTIONS.map(([name, hint], i) => {
 $('again').onclick = () => {
   $('result').hidden = $('ballots').hidden = $('again').hidden = true;
   $('pick').hidden = false;
+  host('Again? My fuse is ready.');
 };

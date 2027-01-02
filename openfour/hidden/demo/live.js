@@ -3,6 +3,7 @@
 import { read, context, ballotId, roundAt, roundTime, fetchSignature } from '../lib/seal.js';
 import { seat, tree, ballot, nullifierOf } from '../lib/seat.js';
 import { $, LIVE, OPTIONS, bars, element, getBallots, getNewest, getRoot, getRound, getSeats, getSettled, getTime, hasVoted, link, sleep } from './common.js';
+import { host } from '../../demo/host.js';
 
 const ROBOT = 'https://dudebomb-live-vote.rainhard-us.workers.dev';
 const HINTS = ['save it for the next vote', 'buy the token and destroy it', 'share it among all holders', 'send it to the community wallet'];
@@ -221,6 +222,7 @@ async function watch(n) {
     }
     if (record && now() < record.openFrom) {
       $('wait').hidden = false;
+      host('Zzz… Wake me when the fuse is gone.', true);
       const voted = record.ballots.some((b) => b.nullifier === String(myNullifier(n) ?? ''));
       $('leave').hidden = $('copy').hidden = !voted;
       if (voted) $('steps').hidden = true;
@@ -229,6 +231,7 @@ async function watch(n) {
       document.title = `${clock(record.openFrom - now())} · Slow Fuse`;
     } else if (record) {
       $('wait').hidden = $('steps').hidden = true;
+      host('No boom. Just every ballot, open.');
       document.title = 'Slow Fuse: cast a real ballot';
       const state = `${record.state} ${record.tx.claim} ${record.tx.refute} ${record.tx.settle} ${record.tx.burn}`;
       try {
@@ -263,7 +266,7 @@ $('peek').onclick = async () => {
 $('copy').onclick = async () => {
   try { await navigator.clipboard.writeText(location.href); $('copy').textContent = 'Copied'; } catch { $('copy').textContent = 'Copy it from the address bar'; }
 };
-$('again').onclick = () => { history.replaceState(null, '', location.pathname); $('again').hidden = $('result').hidden = $('ballots').hidden = true; home(); };
+$('again').onclick = () => { history.replaceState(null, '', location.pathname); $('again').hidden = $('result').hidden = $('ballots').hidden = true; host('Again? My fuse is ready.'); home(); };
 
 /** The first screen. */
 async function home(message) {

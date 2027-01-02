@@ -9,9 +9,10 @@
   <nav><a href="./" aria-current="page">Try it</a><a href="./live.html">Vote live</a><a href="./coins.html">Real coins</a><a href="./real.html">Real round</a><a href="../">The duel</a></nav>
   <h1>Seal your vote. Then try to hide it.</h1>
   <p>A meme token has 2.4 BNB of royalty in its pot. Its holders vote in secret on what happens to it. You hold 30 votes.</p>
+  <div class="host"><img id="host" src="./dudebomb.svg" alt="DudeBomb, a cartoon bomb" width="76" height="76"><p id="say">I'm DudeBomb, a dud: I never go off. When my fuse is gone, every ballot opens. Yours too.</p></div>
   <section id="pick"><h2>What should happen to the pot?</h2><div id="options"></div></section>
   <section id="wait" hidden>
-    <div id="fuse" aria-hidden="true"><div id="rope"><div id="spark"></div></div></div>
+    <div id="fuse" aria-hidden="true"><div id="rope"><div id="spark"></div></div><img src="./dudebomb-asleep.svg" alt="" width="58" height="58"></div>
     <p id="status" role="status" aria-live="polite"></p>
     <div class="row"><button id="peek" type="button" class="quiet">Read the others' votes now</button><button id="refuse" type="button">Refuse to open mine</button></div>
     <p id="reply" class="muted" aria-live="polite"></p>
@@ -23,6 +24,7 @@
     <p style="margin-top:10px"><strong>Real:</strong> the sealing, and the timer. Your ballot is locked with <a href="https://drand.love">drand</a>, a public clock run by many organisations. Nobody has the key until drand publishes it, not even this page. The code is the one the contract's tests use.</p>
     <p><strong>Not real:</strong> the pot and the four other holders. They are made up in your browser, and nothing goes to a blockchain. No wallet, no money. <a href="./real.html">Here is a round that did run on BNB testnet.</a></p></details>
   <p class="muted"><a href="https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/main/openfour">How it works, the contract and its tests</a></p>
+  <p class="muted">DudeBomb is the face of <a href="https://dudebomb.pages.dev/">DUDEBOMB</a>, a meme coin on BNB testnet by the same maker. That coin has its own vault, which draws at random. It does not use these votes.</p>
 </main>
 <script type="module" src="./vote.js"></script>
 </html>

@@ -10,4 +10,4 @@ await build({
   entryPoints: [here('vote.js'), here('coin.js'), here('real.js')], outdir: here('dist'), bundle: true, format: 'esm', platform: 'browser',
   target: 'es2022', minify: true, legalComments: 'linked', logLevel: 'warning',
 });
-for (const file of ['index.html', 'coins.html', 'real.html', 'style.css']) copyFileSync(here(file), here(`dist/${file}`));
+for (const file of ['index.html', 'coins.html', 'real.html', 'style.css', 'dudebomb.svg', 'dudebomb-asleep.svg']) copyFileSync(here(file), here(`dist/${file}`));

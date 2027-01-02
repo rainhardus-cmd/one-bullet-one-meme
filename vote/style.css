@@ -16,7 +16,10 @@ button:disabled { opacity: .5; cursor: default } button:focus-visible, a:focus-v
 #options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
 #options button { min-height: 76px; text-align: left; background: var(--card); color: var(--text); border: 1px solid var(--line); padding: 10px 14px }
 #options button:hover { border-color: var(--hot) } #options small { display: block; font-weight: 400; color: var(--muted); font-size: .86rem; line-height: 1.3 }
-#fuse { height: 26px; position: relative; margin: 18px 0 8px }
+.host { display: flex; align-items: center; gap: 18px; margin: 0 0 18px } .host img { flex: none }
+.host p { position: relative; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--text); color: #2a1700; font-weight: 700; line-height: 1.35 }
+.host p::before { content: ""; position: absolute; left: -9px; top: calc(50% - 8px); border: 8px solid transparent; border-left: 0; border-right: 10px solid var(--text) }
+#fuse { height: 26px; position: relative; margin: 26px 62px 24px 0 } #fuse img { position: absolute; right: -62px; top: -16px }
 #fuse::before { content: ""; position: absolute; inset: 11px 0 11px 0; border-radius: 2px; background: #3a2b1f }
 #rope { position: absolute; top: 10px; bottom: 10px; right: 0; width: 100%; border-radius: 3px; background: repeating-linear-gradient(115deg, #b98a4e 0 6px, #7d5a30 6px 11px) }
 #spark { position: absolute; left: -11px; top: -8px; width: 22px; height: 22px; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, var(--hot) 40%, transparent 70%) }

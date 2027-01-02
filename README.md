@@ -8,6 +8,11 @@
 
 Entry *One Bullet. One Meme.* for the BNB Privacy Hackathon, Four.meme track "Private Moves, Public Memes". Built by one person with AI coding tools. BNB testnet only, not audited.
 
+<img src="openfour/demo/dudebomb.svg" alt="DudeBomb, a cartoon bomb" width="84" align="left">
+
+**Hosted by DudeBomb**, a dud that never goes off. When the fuse is gone, every ballot opens. DudeBomb is the face of [DUDEBOMB](https://dudebomb.pages.dev/), a meme coin on BNB testnet by the same maker. That coin has its own vault, which draws at random and does not use these votes.
+<br clear="left">
+
 ## The problem
 
 A four.meme token earns a royalty on its trades. What to do with that money (keep it, buy back and burn, pay holders, fund the community) is argued in the open. Whoever sees the count can trade ahead of it, copy it, or wait and vote last.
