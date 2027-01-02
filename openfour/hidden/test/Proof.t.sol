@@ -50,11 +50,11 @@ contract ProofTest is Base {
         uint256[] memory roots = vm.parseJsonUintArray(json, ".roots");
         assertEq(vault.root(), roots[0]);
         uint256 k;
-        for (uint256 i; i < 5; ++i) {
+        for (uint256 i; i < 16; ++i) {
             uint256[] memory oneOf = new uint256[](1);
             oneOf[0] = c[i];
             join(makeAddr("holder"), oneOf);
-            if (i != 3) assertEq(vault.root(), roots[++k]); // the page builds the same tree
+            if (i < 3 || i == 4 || i == 15) assertEq(vault.root(), roots[++k]); // the page builds the same tree
         }
     }
 
@@ -132,11 +132,11 @@ contract ProofTest is Base {
     function test_gas() public {
         uint256[] memory c = vm.parseJsonUintArray(json, ".commitments");
         uint256 price = 1000 ether;
-        deal_(address(this), 6 * price);
-        token.approve(address(vault), 6 * price);
+        deal_(address(this), 17 * price);
+        token.approve(address(vault), 17 * price);
         uint256 g = gasleft();
         vault.join(c);
-        emit log_named_uint("five seats", g - gasleft());
+        emit log_named_uint("sixteen seats", g - gasleft());
         start();
         Real memory r = real(0);
         g = gasleft();

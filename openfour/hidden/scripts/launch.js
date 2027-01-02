@@ -5,7 +5,7 @@
 import { spawn, execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-const { AbiCoder, Contract, ContractFactory, FeeData, JsonRpcProvider, NonceManager, Wallet, formatEther, parseEther } = await import('../../../engine/node_modules/ethers/lib.esm/index.js');
+const { AbiCoder, Contract, ContractFactory, FeeData, JsonRpcProvider, NonceManager, Wallet, formatEther, parseEther } = await import('ethers');
 import { EVMNET } from '../lib/seal.js';
 import { seat } from '../lib/seat.js';
 
@@ -15,7 +15,8 @@ const ROUTER = '0xD99D1c33F9fC3444f8101754aBC46c52416550D1';
 const COMMUNITY = '0x5526f1A67efCe1ec07d2495377f45ECc2230adCb';
 const [VOTE, SEATS] = [180, 199]; // three minutes; a seat costs about half a percent, and one ballot is a quorum
 const work = resolve(process.env.WORK), kit = join(work, 'kit/fork-deploy');
-const stateFile = join(work, live ? 'launch3.json' : 'launch3-fork.json');
+const OURS = Number(process.env.OURS ?? 32); // the vault asks for 16 seats, and the first visitor should find a crowd. The page says that they are ours
+const stateFile = join(work, live ? 'launch.json' : 'launch-fork.json');
 const state = live && existsSync(stateFile) ? JSON.parse(readFileSync(stateFile, 'utf8')) : {};
 const save = () => writeFileSync(stateFile, JSON.stringify(state, null, 1));
 const key = readFileSync(process.env.KEY_FILE, 'utf8').trim();
@@ -69,15 +70,15 @@ const vault = new Contract(state.vault, artifact('SlowFuse').abi, signer);
 if ((await forward.template()) !== template || (await vault.taxVaultToken()) !== state.token) throw new Error('OpenFour did not bind our vault');
 if (Number(await token.tokenPhase()) !== 3) throw new Error('the token did not reach the pool');
 if (await token.canDispatchTax()) await (await token.dispatchTax()).wait();
-// The robot of the live vote pays for visitors' seats. Five seats are ours, so the first visitor is not alone; the page says so.
+// The robot of the live vote pays for visitors' seats. 
 const ROBOT = '0x4c0899be6BA4C3b30964B71a665b23c540727f7c';
 if (!state.robotPaid) { await (await token.transfer(ROBOT, parseEther('6000000000'))).wait(); state.robotPaid = true; save(); }
 if (!state.ours) {
-  state.secrets ??= Array.from({ length: 5 }, () => String(seat().secret)); save(); // kept next to the key, never published
+  state.secrets ??= Array.from({ length: OURS }, () => String(seat().secret)); save(); // kept next to the key, never published
   const price = (await token.totalSupply() + 198n) / 199n;
-  await (await token.approve(vault.target, price * 5n)).wait();
-  await (await vault.join(state.secrets.map((x) => seat(x).commitment))).wait();
-  state.ours = 5; save();
+  await (await token.approve(vault.target, price * BigInt(OURS))).wait();
+  for (let i = 0; i < OURS; i += 16) await (await vault.join(state.secrets.slice(i, i + 16).map((x) => seat(x).commitment))).wait();
+  state.ours = OURS; save();
 }
 state.pot = formatEther(await vault.pot()); state.seats = Number(await vault.seats()); state.votePeriod = Number(await vault.votePeriod());
 state.held = formatEther(await token.balanceOf(owner.address)); state.supply = formatEther(await token.totalSupply());

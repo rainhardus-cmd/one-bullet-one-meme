@@ -1,12 +1,13 @@
 {
   "name": "slow-fuse-hidden",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "forge test && node --test test/seal.test.js test/seat.test.js",
+    "test": "forge test && node --test test/seal.test.js test/seat.test.js test/watch.test.js",
     "build:demo": "node demo/build.js",
+    "watch": "node scripts/watch.js",
     "verify:testnet": "node scripts/verify-testnet.js",
     "vectors": "node scripts/vectors.js"
   },
@@ -14,6 +15,7 @@
     "@noble/curves": "1.9.7",
     "@noble/hashes": "1.8.0",
     "@semaphore-protocol/identity": "4.14.5",
+    "ethers": "6.18.0",
     "poseidon-lite": "0.3.0",
     "snarkjs": "0.7.5"
   }

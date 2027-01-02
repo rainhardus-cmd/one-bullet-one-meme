@@ -86,8 +86,15 @@ abstract contract Base is Test {
         assertTrue(ok);
     }
 
+    /// Silent holders take seats until there are enough for a vote.
+    function fill() internal {
+        uint256 have = vault.seatsInUse();
+        if (have < vault.MIN_SEATS()) join(makeAddr("crowd"), 1e9 + vault.seatCount(), vault.MIN_SEATS() - have);
+    }
+
     /// Starts a round and waits for the voting.
     function start() internal returns (uint256 n) {
+        fill();
         n = vault.startRound();
         vm.warp(vault.getRound(n).freezeAt);
     }

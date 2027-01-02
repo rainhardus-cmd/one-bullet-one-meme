@@ -1,7 +1,7 @@
 // Checks what we say about the two rounds on BNB testnet, with public nodes and drand only. It sends nothing and needs no key.
-//   npm ci && npm ci --prefix ../../engine && npm run verify:testnet
+//   npm ci && npm run verify:testnet
 // It does not ask our robot or our page. It opens every ballot itself with the key that it gets from drand.
-import { Contract, FetchRequest, Interface, JsonRpcProvider, formatEther } from '../../../engine/node_modules/ethers/lib.esm/index.js';
+import { Contract, FetchRequest, Interface, JsonRpcProvider, formatEther } from 'ethers';
 import { context, fetchSignature, isBeacon, read } from '../lib/seal.js';
 
 const TEMPLATE = '0xB7490a2736ec68407c93069B8c255104179e86AD', TOKEN = '0xE81b3cF8D7B06EA15d7B00DeFc44b2329853f7D0';

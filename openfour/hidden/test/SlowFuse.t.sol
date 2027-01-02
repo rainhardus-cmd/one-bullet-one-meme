@@ -84,9 +84,12 @@ contract SlowFuseTest is Base {
         vm.expectRevert("pot too small");
         vault.startRound();
         fundPot(1);
-        vm.expectRevert("no seats");
+        vm.expectRevert("too few seats");
         vault.startRound();
-        join(alice, 1, 1);
+        join(alice, 1, 15);
+        vm.expectRevert("too few seats");
+        vault.startRound();
+        join(bob, 16, 1);
         vault.startRound();
         vm.expectRevert("round running");
         vault.startRound();
@@ -225,9 +228,40 @@ contract SlowFuseTest is Base {
         for (uint256 i; i < 5; ++i) assertEq(c[i], 0);
     }
 
+    /// A holder who stays behind when the others leave is not lured into an open vote.
+    function test_noBallotInASmallCrowd() public {
+        join(alice, 1, 15);
+        join(bob, 16, 1);
+        fundPot(1 ether);
+        uint256 n = vault.startRound();
+        uint256[] memory l = new uint256[](1);
+        l[0] = 15;
+        vm.prank(bob);
+        vault.leave(l);
+        assertEq(vault.seatsInUse(), 15);
+        vm.warp(vault.getRound(n).freezeAt);
+        Ballot memory b = seal(5, 3);
+        SlowFuse.Proof memory p = proofOf(n, b, vault.root());
+        vm.expectRevert("too few seats");
+        vault.vote(n, b.u, b.c, 5, p);
+        toOpening(n);
+        vault.settle(); // nobody has to count nothing
+        assertEq(vault.pot(), 1 ether);
+
+        // the free place counts again, once somebody takes it
+        vm.expectRevert("too few seats");
+        vault.startRound();
+        join(bob, 17, 1);
+        n = vault.startRound();
+        vm.warp(vault.getRound(n).freezeAt);
+        cast_(seal(6, 3));
+        assertEq(vault.ballots(n).length, 1);
+    }
+
     /// From the end of the joining time until the last ballot nobody comes or goes.
     function test_seatsAreFrozenWhileVoting() public {
         join(alice, 1, 2);
+        fill();
         fundPot(1 ether);
         uint256 begin = vm.getBlockTimestamp();
         uint256 n = vault.startRound();
@@ -319,7 +353,7 @@ contract SlowFuseTest is Base {
 
     function test_votingClosesBeforeTheRoundIsPublic() public {
         fundPot(1 ether);
-        join(alice, 1, 1);
+        join(alice, 1, 16);
         for (uint256 i; i < 7; ++i) {
             SlowFuse.Round memory r = vault.getRound(vault.startRound());
             assertGe(r.openFrom, r.closeAt + 1 minutes);

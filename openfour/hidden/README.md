@@ -31,6 +31,7 @@ One vote = one seat. A seat costs a fixed number of tokens: supply / `seats` (a 
 - `join(fresh[])` locks the tokens and puts each Semaphore identity commitment into a Merkle tree kept by the vault: fixed depth 12, Poseidon (the library deployed at 0x3333333C… on BNB Chain), empty leaves 0. Duplicate, zero and out-of-field commitments are refused, and so is a token that arrives with a fee taken off.
 - `leave(indices[])`, seat owner only: clears the leaves, returns the tokens at once, the places are used again.
 - Joining and leaving work at any time except while a round is voting. So all ballots of a round prove against one and the same list: a ballot does not show when its seat was taken or when its proof was made.
+- A round needs 16 seats, when it starts and again at each ballot (`MIN_SEATS`). If too many leave in between, no ballot is taken and the pot stays, rather than that somebody votes in the open. It counts seats, not people: the vault cannot know whether 15 of them are one holder's. (New in the source on 2 January 2027. The vault on testnet below was made that morning, without this rule.)
 - `startRound()` leaves votePeriod / 3 for taking seats before the voting starts, so nobody can take a few, start a round and be alone in it.
 
 ## Ballot
@@ -52,6 +53,14 @@ Every accepted pair (U, c) still opens to exactly one choice, so a voter still c
 5. If no claim stands 30 days after drand's round, or drand never publishes it, the round ends and the pot stays.
 
 Everybody can compute the right claim: after drand's key all ballots are readable by everyone. One honest watcher is enough, and that is a new assumption: version 2 needed none.
+
+## Be a watcher
+
+```
+npm ci && npm run watch -- 0x67D241f7BF8Dd8d24a5ca22bA0565323Fc0C2C79
+```
+
+[`scripts/watch.js`](scripts/watch.js) needs nothing from us: it takes a node's word for nothing that the vault can confirm, opens every ballot on your computer and compares. Without a key it only tells you. With `KEY_FILE` it has a wrong ballot opened and earns half the bond. With `COUNT=1` it also brings drand's key, claims the count and settles, so a round ends even if our robot is gone. [Its test](test/watch.test.js) starts it as a separate program against a false count in which one ballot of five is wrong.
 
 Times: joining votePeriod / 3, voting 3 minutes to 7 days, drand's round 1 minute after voting closes, window votePeriod / 3.
 
@@ -80,7 +89,7 @@ A commitment is Poseidon(Ax, Ay) and a node is Poseidon(left, right), and Semaph
 - The result, and so the choices themselves, without names. If all ballots say the same, everybody knows what each seat that voted said.
 - A voter can still prove a vote to a buyer by giving away the seat's secret or the ballot's. Vote buying is not solved.
 - Large holders still have more seats.
-- If nobody honest watches during the window, a wrong claim stands. Our robot watches the testnet vault; a real token needs several watchers.
+- If nobody honest watches during the window, a wrong claim stands. Our robot watches the testnet vault. A real token needs several watchers, and [anybody can be one](#be-a-watcher).
 - drand, the security margin of BN254 and the buy-back are as in [version 2](../README.md#who-could-cheat-and-how). The proof adds Semaphore's circuit and its setup ceremony, used unchanged.
 
 ## Tests
@@ -88,17 +97,18 @@ A commitment is Poseidon(Ax, Ay) and a node is Poseidon(left, right), and Semaph
 Needs Foundry and Node.
 
 ```
-npm ci && npm ci --prefix ../../engine
+npm ci
 npm test
 ```
 
 | Run | What it shows |
 | --- | --- |
 | `Proof.t.sol`, 4 tests | Real Semaphore proofs through the real verifier, from the seal to the result. A changed ballot and a proof for another round are refused |
-| `SlowFuse.t.sol`, 44 tests | The table above, seats, claims, bonds, ties, failed payments, buy-backs. Token, pool and proof are stand-ins here |
+| `SlowFuse.t.sol`, 45 tests | The table above, seats, claims, bonds, ties, failed payments, buy-backs. Token, pool and proof are stand-ins here |
 | `Seal.t.sol`, 7 tests | The pairing equals noble-curves on 100 inputs, and a real drand key opens real ballots |
 | `Invariant.t.sol`, 2 rules | Random calls in any order: every seat is paid for and can be given back, and money leaves only by a decided option |
 | `seal.test.js` and `seat.test.js`, 10 tests | The browser side |
+| `watch.test.js`, 5 tests | The watcher, as a program of its own on a local chain, with real ballots and Semaphore's verifier |
 
 An AI reviewer found 18 defects in contract, robot and page before this went on testnet. All are fixed. That is not an audit.
 

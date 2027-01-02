@@ -63,6 +63,7 @@ contract SlowFuse {
     bytes32 public constant kind = "slow-fuse.v3";
     uint256 public constant MIN_POT = 0.002 ether; // far more than a round costs in gas
     uint256 public constant QUORUM = 100; // one in so many of all possible seats must vote
+    uint256 public constant MIN_SEATS = 16; // a ballot is hidden among the seats, so below this nobody can vote
     uint256 public constant GAP = 1 minutes; // from the end of voting to the drand round
     uint256 public constant MIN_BOND = 0.05 ether; // half of it pays for proving a claim wrong up to 5 gwei
     uint256 public constant MAX_BOND = 0.5 ether;
@@ -224,6 +225,10 @@ contract SlowFuse {
         require(IToken(taxVaultToken).transfer(msg.sender, indices.length * seatPrice), "transfer");
     }
 
+    function seatsInUse() public view returns (uint256) {
+        return seatCount - _free.length;
+    }
+
     function root() external view returns (uint256) {
         return _tree.root();
     }
@@ -268,12 +273,13 @@ contract SlowFuse {
     }
 
     /// @notice Anyone may start a round. It costs only gas. Seats can still be taken for a third of the voting
-    ///         time, so nobody can take a few, start a round and be alone in it.
+    ///         time, so nobody can take a few, start a round and be alone in it. If too many leave in that time, no ballot is
+    ///         taken and the pot stays.
     function startRound() external guarded returns (uint256 n) {
         n = roundCount;
         require(n == 0 || _rounds[n].settled, "round running");
         require(pot() >= MIN_POT, "pot too small");
-        require(seatPrice != 0, "no seats");
+        require(seatsInUse() >= MIN_SEATS, "too few seats");
         roundCount = ++n;
         Round storage r = _rounds[n];
         r.freezeAt = uint40(block.timestamp + votePeriod / 3);
@@ -289,6 +295,7 @@ contract SlowFuse {
     ///         sender can neither read nor change it. One ballot for each seat and round.
     function vote(uint256 n, uint256[4] calldata u, uint8 c, uint256 nullifier, Proof calldata proof) external {
         require(n == roundCount && frozen(), "not voting");
+        require(seatsInUse() >= MIN_SEATS, "too few seats"); // some may have left since the start. Now nobody can
         require(!voted[n][nullifier], "voted");
         require(c < 4 && Seal.isPoint(u), "bad ballot");
         uint256[4] memory signals =

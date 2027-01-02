@@ -3,7 +3,7 @@
 // The wallet buys and sells the token on PancakeSwap until the token's own tax has filled the pot (about 0.004 test BNB goes to tax, pool
 // fee and gas). Then it starts a round and three seats vote. The robot counts and settles, and later buys back and burns.
 import { readFileSync, writeFileSync } from 'node:fs';
-const { Contract, FeeData, JsonRpcProvider, NonceManager, Wallet, formatEther, parseEther } = await import(process.env.ETHERS ?? '../../../engine/node_modules/ethers/lib.esm/index.js');
+const { Contract, FeeData, JsonRpcProvider, NonceManager, Wallet, formatEther, parseEther } = await import('ethers');
 import { seat, ballot } from '../lib/seat.js';
 import { fetchSignature } from '../lib/seal.js';
 
