@@ -6,7 +6,7 @@
 
 Three minutes, no wallet:
 
-1. **[Try to hide your vote](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/)**. A real public timer opens it, whether you like it or not.
+1. **[Vote in secret](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/)**, then refuse to open your ballot. It opens anyway, and nobody learns which one was yours.
 2. **[Cheat the count](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html)**. Change one of 32 real ballots from BNB testnet, and the contract opens that ballot in front of you.
 3. **[Be the spy](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/hidden.html)**. See how well a crowd hides one voter, and when it does not.
 
