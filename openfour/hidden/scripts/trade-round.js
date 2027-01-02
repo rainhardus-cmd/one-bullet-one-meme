@@ -101,4 +101,4 @@ for (const end = Date.now() + 8 * 60e3; !seen.has('Settled');) {
 const spent = before - await provider.getBalance(owner.address);
 console.log(`round ${n}, count ${(await vault.getClaim(n)).count.map(Number).join(' ')}, the wallet paid ${formatEther(spent)} tBNB in all`);
 if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify({ round: n, royalty: formatEther(royalty), payments: paid.length, potBefore: formatEther(potBefore), spent: formatEther(spent), steps }, null, 1));
-provider.destroy(); // otherwise it keeps asking for new blocks, and the script never ends
+process.exit(0); // otherwise the node's watcher and the prover's threads keep it running
