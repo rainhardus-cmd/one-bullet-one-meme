@@ -1,5 +1,7 @@
 # Slow Fuse
 
+[![Tests](https://github.com/rainhardus-cmd/one-bullet-one-meme/actions/workflows/test.yml/badge.svg)](https://github.com/rainhardus-cmd/one-bullet-one-meme/actions/workflows/test.yml)
+
 **A meme token's holders vote in secret on its royalty. When the fuse burns down every ballot opens, so nobody can hide theirs. And the chain never shows who cast which.**
 
 **[Try to hide your vote](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/)**: one minute, no wallet, a real public timer. [Cast a real ballot](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html) on BNB testnet: it opens about five minutes later, and only your browser can tell which one was yours. Or [check a real round](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/real.html) that ran on BNB testnet.
@@ -22,7 +24,7 @@ Sealed votes fix half of that. In the usual design each voter comes back to open
 4. **Open.** drand publishes one key. With it, anyone can open any ballot. The voter is not asked.
 5. **Settle.** Somebody claims the count with a deposit. If one ballot is counted wrong, anyone can have the contract open that ballot, and takes half the deposit. Otherwise the money goes where the vote says.
 
-It plugs into four.meme's OpenFour as a tax vault template ("Unverified Royalty"): a new token names it, and its royalty flows in. No owner, no upgrade, and no way to the pot except the vote. The template on testnet has [verified source](https://repo.sourcify.dev/97/0xB7490a2736ec68407c93069B8c255104179e86AD), and every vault is a small clone that runs that code.
+It plugs into four.meme's OpenFour as a tax vault template (OpenFour calls every outside template "Unverified Royalty"): a new token names it, and its royalty flows in. No owner, no upgrade, and no way to the pot except the vote. The template on testnet has [verified source](https://repo.sourcify.dev/97/0xB7490a2736ec68407c93069B8c255104179e86AD), and every vault is a small clone that runs that code.
 
 ## Why nobody can hide a ballot
 
@@ -46,6 +48,7 @@ Here a ballot is only a point on a curve and a number from 0 to 3. Every such pa
 | --- | --- |
 | The sealing is real | [The one-minute page](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/) seals five ballots to a drand round about 20 seconds ahead and opens them with drand's live key |
 | The contract reads what was sealed | 56 contract tests and 10 for the browser side, with real proofs and a real drand key, [in `openfour/hidden/test/`](openfour/hidden/README.md#tests) |
+| This version ran a whole round on testnet | 2 January 2027: [three sealed ballots](https://testnet.bscscan.com/tx/0xcadd25a54b37ae79c5318d2d21912192e4ab4122e00c6553e4230e0048b273b1) from eight seats, [all counted](https://testnet.bscscan.com/tx/0x287063da1fc4b56e56c9e25b27fdbbade6083d1ab90ad96794a982512d808906) three seconds after drand's key, [settled](https://testnet.bscscan.com/tx/0xd7f0224e073851e1ffd2cec326e3f978624ef2b6dfafc0ba7514df7c8fdf5602) three minutes later. The voters were ours. [Every step](openfour/hidden/README.md#on-bnb-testnet) |
 | It works with OpenFour | The live token was made with OpenFour's own code, and its `ForwardVault` made and bound our vault: [`scripts/launch.js`](openfour/hidden/scripts/launch.js) |
 | Strangers can take part | [Vote live](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html): the browser makes the seat, the seal and the proof, and a small robot pays with test tokens. The page checks seats, clock and count on the chain itself, so the robot cannot read a ballot early or fake a result |
 | The version before it ran a whole round too | It hid the choices but not the voters. [Check that round](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/real.html) of 30 December 2026 in your browser, or [read about it](openfour/README.md): eight wallets, all ours, from the seal to the buy-back |
