@@ -14,6 +14,8 @@ Then [cast a real ballot](https://rainhardus-cmd.github.io/one-bullet-one-meme/v
 
 Entry *One Bullet. One Meme.* for the BNB Privacy Hackathon, Four.meme track "Private Moves, Public Memes". Built by one person with AI coding tools. BNB testnet only, not audited.
 
+Tested with 66 contract tests and 22 for the browser and the watcher. We also broke the contracts in 229 small ways: the tests catch 224, and the other 5 change nothing. On testnet [a false count was caught after four seconds](https://testnet.bscscan.com/tx/0xd2852289c2a777ac08c20347e7bab8709ef066f213dabe1b20ae27b7716d8cc8). [All the evidence](#what-you-can-check).
+
 <img src="openfour/demo/dudebomb.svg" alt="DudeBomb, a cartoon bomb" width="84" align="left">
 
 **Hosted by DudeBomb**, a dud that never goes off. When the fuse is gone, every ballot opens. DudeBomb is the face of [DUDEBOMB](https://dudebomb.pages.dev/), a meme coin on BNB testnet by the same maker. That coin has its own vault, which draws at random and does not use these votes.
@@ -59,7 +61,7 @@ It plugs into four.meme's OpenFour as a tax vault template (OpenFour calls every
 | | Before drand's key | After it |
 | --- | --- | --- |
 | The choices | nobody | everybody, without names |
-| Which seat cast which ballot | nobody | nobody. Only the voter's own browser knows its own |
+| Which seat cast which ballot | the voter's own browser | the same. The ballot says only that it comes from one of the seats. Whoever carries it, or holds most of the seats, can know or guess more: [the details](openfour/hidden/README.md#who-sees-what) |
 | Who took a seat, and how many ballots there are | everybody | everybody |
 
 ## Who could attack it
