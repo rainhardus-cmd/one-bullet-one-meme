@@ -18,5 +18,9 @@
     "ethers": "6.18.0",
     "poseidon-lite": "0.3.0",
     "snarkjs": "0.7.5"
+  },
+  "overrides": {
+    "ws": "8.23.4",
+    "underscore": "1.13.9"
   }
 }

@@ -112,6 +112,8 @@ async function main() {
   const wallet = process.env.KEY_FILE && new Wallet(readFileSync(process.env.KEY_FILE, 'utf8').trim(), provider);
   const vault = new Contract(getAddress(address), ABI, wallet || provider), busy = wallet && process.env.COUNT === '1';
   console.log(`watching ${vault.target}${wallet ? `, and refuting from ${wallet.address}` : ', only looking'}${busy ? '. Counting and settling too' : ''}`);
+  // a wallet that runs code can refuse BNB, and a bond or a reward that is refused stays in the vault
+  if (wallet && await provider.getCode(wallet.address) !== '0x') console.warn('careful: this wallet runs code (EIP-7702). If that refuses BNB, its bond and its reward are lost. Use a fresh one');
   for (let last = '', seen; ; await new Promise((done) => setTimeout(done, 3_000))) {
     try {
       const n = Number(await vault.roundCount());
