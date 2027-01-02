@@ -71,3 +71,4 @@ const spent = before - await provider.getBalance(owner.address);
 console.log(`round ${n}, count ${(await vault.getClaim(n)).count.map(Number).join(' ')}, the liar lost ${formatEther(spent)} tBNB in all`);
 if (!seen.has('Refuted')) throw new Error('nobody caught it');
 if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify({ round: n, bond: formatEther(bond), spent: formatEther(spent), steps }, null, 1));
+provider.destroy(); // otherwise it keeps asking for new blocks, and the script never ends
