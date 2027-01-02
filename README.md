@@ -4,7 +4,7 @@
 
 **A meme token's holders vote in secret on its royalty. When the fuse burns down every ballot opens, so nobody can hide theirs. And the chain never shows who cast which.**
 
-**[Try to hide your vote](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/)**: one minute, no wallet, a real public timer. [Cast a real ballot](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html) on BNB testnet: it opens about five minutes later, and only your browser can tell which one was yours. Or [check a real round](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/real.html) that ran on BNB testnet.
+**[Try to hide your vote](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/)**: one minute, no wallet, a real public timer. [Cast a real ballot](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html) on BNB testnet: it opens about five minutes later, and only your browser can tell which one was yours. [Be the spy](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/hidden.html) and see how well a crowd hides one voter. Or [check a real round](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/real.html) that ran on BNB testnet.
 
 Entry *One Bullet. One Meme.* for the BNB Privacy Hackathon, Four.meme track "Private Moves, Public Memes". Built by one person with AI coding tools. BNB testnet only, not audited.
 
@@ -24,7 +24,7 @@ Sealed votes fix half of that. In the usual design each voter comes back to open
 ## What Slow Fuse does
 
 1. **Take a seat.** Holders lock tokens for seats, one vote each. The secret of a seat stays in the browser.
-2. **Seal.** The browser locks the choice to a future moment of [drand](https://drand.love), a public clock run by many organisations, and proves with [Semaphore](https://semaphore.pse.dev) that the ballot comes from one of all seats, without saying which. Anybody can carry it to the chain.
+2. **Seal.** The browser locks the choice to a future moment of [drand](https://drand.love), a public clock run by many organisations (its `evmnet` chain: BN254, every 3 seconds; the contract checks its signature), and proves with [Semaphore](https://semaphore.pse.dev) that the ballot comes from one of all seats, without saying which. Anybody can carry it to the chain.
 3. **Wait.** Nobody can read a choice before that moment: not us, not the token's creator, not the validators.
 4. **Open.** drand publishes one key. With it, anyone can open any ballot. The voter is not asked.
 5. **Settle.** Somebody claims the count with a deposit. If one ballot is counted wrong, anyone can have the contract open that ballot, and takes half the deposit. Otherwise the money goes where the vote says.
@@ -62,9 +62,10 @@ It plugs into four.meme's OpenFour as a tax vault template (OpenFour calls every
 | Vote twice with one seat | Refused: the second ballot has the same nullifier |
 | The relayer changes or delays a ballot | Refused: the proof covers the ballot, the vault and the round. If it drops one, the voter sees that and sends it from any wallet |
 | Claim a wrong count | One watcher has the contract open one ballot and takes half the deposit. **If nobody watches for the whole window, a wrong count stands** |
-| Work out who voted what in a small crowd | **Not prevented.** You are one of the seats. With 8 seats that is a small crowd, and if all ballots agree, every voter's choice is known |
+| Work out who voted what in a small crowd | **Not prevented, but measured.** Among 3 honest seats a spy's best guess about you is right in 56% of rounds, among 16 in 38%; blind guessing gives 25%. If all ballots agree, every voter's choice is known. [Be the spy](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/hidden.html) and try it |
 | Link a ballot by its time or its sender | The chain shows the relayer. **The relayer's server could see where a ballot came from** |
 | Buy many seats, or buy votes | **Not prevented.** One seat costs the same for everybody, so large holders have more votes. A limit per wallet would only make them use more wallets |
+| Trade ahead of the result | Before drand's key nobody can. After it the result is public, and a buy-back could be expected. So it is split into slices of at most 1% of the pool, each with a minimum price from the pool's average. That makes it small, not invisible |
 | drand stops | No count for 30 days ends the round, and the pot stays for the next one |
 
 [How it works in detail, all attacks and limits](openfour/hidden/README.md)

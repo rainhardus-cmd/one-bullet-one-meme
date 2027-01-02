@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slow Fuse: how hidden is a vote?</title>
+<meta name="description" content="Be the spy. Every ballot is open, but none has a name. Can you tell what Ava voted? A test of how well Slow Fuse hides a voter, and where it does not.">
+<link rel="stylesheet" href="./style.css">
+<main>
+  <nav><a href="./">Try it</a><a href="./live.html">Vote live</a><a href="./hidden.html" aria-current="page">Be the spy</a><a href="./coins.html">Real coins</a><a href="./real.html">Real round</a><a href="../">The duel</a></nav>
+  <h1>Be the spy.</h1>
+  <p>In the end every ballot is open, but none has a name. Ava voted. You hold some of the seats yourself. Can you tell which ballot is hers?</p>
+  <div class="host"><img id="host" src="./dudebomb.svg" alt="DudeBomb, a cartoon bomb" width="76" height="76"><p id="say">I open every ballot. I never say whose it was. In a small crowd you may guess it anyway.</p></div>
+  <section class="box">
+    <label class="slide" for="seats"><span>Seats in the vote</span><output id="seats-out"></output></label>
+    <input id="seats" type="range" min="2" max="100">
+    <label class="slide" for="spy"><span>Seats that you, the spy, hold</span><output id="spy-out"></output></label>
+    <input id="spy" type="range" min="0">
+    <label class="check"><input id="loud" type="checkbox"> Seven in ten want the same thing</label>
+  </section>
+  <section class="box" aria-live="polite">
+    <p id="sum"></p>
+    <p class="muted" id="sum2"></p>
+  </section>
+  <div class="row"><button id="play" type="button">Open the ballots</button></div>
+  <section id="round" hidden>
+    <ul id="chips" aria-label="Ballots"></ul>
+    <h2 id="ask">What did Ava vote?</h2>
+    <div id="options"></div>
+    <p id="status" role="status" aria-live="polite"></p>
+    <div id="bars"></div>
+    <p id="score" class="muted"></p>
+  </section>
+  <section>
+    <h2>The same in figures</h2>
+    <div class="scroll"><table><thead><tr><th>Honest seats</th><th>Spy's best guess is right</th><th>Nothing left to guess</th></tr></thead><tbody id="table"></tbody></table></div>
+    <p class="muted">Exact, when everybody votes and the four options are liked equally. A blind guess is right in 25%. Seats of a spy, or seats whose owners tell, do not count as honest. If votes carry names, as in most votes today, the spy is right in 100%.</p>
+  </section>
+  <details open><summary>What can still give you away</summary>
+    <p style="margin-top:10px"><strong>Few honest seats.</strong> The contract asks for no minimum. On 2 January our test vault had eight seats, all ours. A visitor there is hidden from you, but not from us.</p>
+    <p><strong>Everybody says the same.</strong> Then the result itself tells what each voter said. No sealed vote with a public count can hide that.</p>
+    <p><strong>What the spy knows already.</strong> If Ava tells two friends that she wants a burn, the figures above are too kind.</p>
+    <p><strong>Time and sender.</strong> Whoever sees you open this page and a ballot arrive a moment later can add it up. Our robot sends the ballots, and it is written to note nothing. You can send yours later or from another wallet.</p>
+    <p><strong>You.</strong> Whoever gets your seat's secret can find your ballot. So votes can be bought.</p></details>
+  <a class="next" href="./live.html">Cast a real ballot</a>
+  <p class="muted"><a href="https://github.com/rainhardus-cmd/one-bullet-one-meme/blob/main/openfour/demo/crowd.js">The calculation</a> and <a href="https://github.com/rainhardus-cmd/one-bullet-one-meme/blob/main/openfour/test/crowd.test.js">its test</a> against 80,000 played rounds. This page is a model: it sends nothing.</p>
+</main>
+<script type="module" src="./spy.js"></script>
+</html>
