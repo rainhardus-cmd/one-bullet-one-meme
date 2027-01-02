@@ -40,8 +40,8 @@ button:disabled { opacity: .5; cursor: default } button:focus-visible, a:focus-v
 input { width: 100%; min-height: 50px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); font: 1rem ui-monospace, monospace } input:focus-visible { outline: 3px solid #fff; outline-offset: 2px }
 .big { font-size: 1.5rem; font-weight: 800 }
 #now { font-weight: 700 }
-#steps:not([hidden]) { list-style: none; display: grid; gap: 8px } #steps li { color: var(--muted); padding-left: 28px; position: relative } #steps small { display: block }
-#steps li::before { content: "○"; position: absolute; left: 2px } #steps .now { color: var(--text); font-weight: 700 } #steps .now::before { content: "●"; color: var(--hot) } #steps .done::before { content: "✓"; color: var(--ok) }
+#steps:not([hidden]), #spoiled { list-style: none; display: grid; gap: 8px } #spoiled { margin: 12px 0 0; padding: 0 } :is(#steps, #spoiled) li { color: var(--muted); padding-left: 28px; position: relative } :is(#steps, #spoiled) small { display: block }
+:is(#steps, #spoiled) li::before { content: "○"; position: absolute; left: 2px } :is(#steps, #spoiled) .now { color: var(--text); font-weight: 700 } :is(#steps, #spoiled) .now::before { content: "●"; color: var(--hot) } :is(#steps, #spoiled) .done::before { content: "✓"; color: var(--ok) }
 #rounds { margin: 0; padding-left: 20px }
 #chips { list-style: none; margin: 14px 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px } #chips li { padding: 4px 10px; border: 1px solid var(--ok); border-radius: 999px; font-size: .88rem; font-weight: 650 } #chips .own { border: 1px dashed var(--line); color: var(--muted); font-weight: 400 }
 .slide { display: flex; justify-content: space-between; gap: 12px; font-weight: 650 } .slide output { color: var(--hot); font-weight: 800 } input[type=range] { min-height: 44px; padding: 0; border: 0; background: none; accent-color: var(--hot) }

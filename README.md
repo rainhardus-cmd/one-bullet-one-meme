@@ -7,14 +7,14 @@
 Three minutes, no wallet:
 
 1. **[Vote in secret](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/)**, then refuse to open your ballot. It opens anyway, and it does not say that it was yours.
-2. **[Cheat the count](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html)**. Change one of 32 real ballots from BNB testnet, and the contract opens that ballot in front of you.
+2. **[Cheat the count](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html)**. Change one of 32 real ballots from BNB testnet, and the contract opens that ballot in front of you. Then type any nonsense as your ballot: it is refused, or it opens anyway.
 3. **[Be the spy](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/hidden.html)**. See how well a crowd hides one voter, and when it does not.
 
 Then [cast a real ballot](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html) on BNB testnet. It opens about five minutes later. No ballot says whose it is, but so far most seats are ours, and the robot that carries your ballot could connect it with your seat. The page says both, and lets you send the ballot yourself.
 
 Entry *One Bullet. One Meme.* for the BNB Privacy Hackathon, Four.meme track "Private Moves, Public Memes". Built by one person with AI coding tools. BNB testnet only, not audited.
 
-Tested with 66 contract tests and 22 for the browser and the watcher. We also broke the contracts in 229 small ways: the tests catch 224, and the other 5 change nothing. On testnet [a false count was caught after four seconds](https://testnet.bscscan.com/tx/0xd2852289c2a777ac08c20347e7bab8709ef066f213dabe1b20ae27b7716d8cc8). [All the evidence](#what-you-can-check).
+Tested with 66 contract tests and 24 for the browser and the watcher. We also broke the contracts in 229 small ways: the tests catch 224, and the other 5 change nothing. On testnet [a false count was caught after four seconds](https://testnet.bscscan.com/tx/0xd2852289c2a777ac08c20347e7bab8709ef066f213dabe1b20ae27b7716d8cc8). [All the evidence](#what-you-can-check).
 
 <img src="openfour/demo/dudebomb.svg" alt="DudeBomb, a cartoon bomb" width="84" align="left">
 
@@ -50,8 +50,9 @@ It plugs into four.meme's OpenFour as a tax vault template (OpenFour calls every
 | The live vote uses OpenFour's code too | The token on testnet was made with [OpenFour's kit](openfour/hidden/OPENFOUR.md#what-the-live-vote-on-testnet-runs-on). Its `ForwardVault`, byte for byte the one in use on mainnet, made our vault, bound it and [paid it the first royalty](https://testnet.bscscan.com/tx/0xf27fc764a40836c6e8332945d2e31df7cb19c5ae40fb83a4d694367788a222d5) |
 | All of this is on the chain | `cd openfour/hidden && npm ci && npm run verify:testnet` reads the rounds from public nodes, gets the keys from drand, opens every ballot itself and compares. Read only, a few seconds |
 | The crowd has a minimum | Fewer than 16 seats, and the vault neither starts a round nor takes a ballot: [the rule](openfour/hidden/src/SlowFuse.sol) and [its tests](openfour/hidden/test/SlowFuse.t.sol). The [vault in use](https://testnet.bscscan.com/address/0x435057315A46d790e7b6485f93B50b4D7A5Ac888) has it, and so had [the one before](https://testnet.bscscan.com/address/0x3b012029d0fa27A29e4aAAd3581E6DfE0c8D4051), where both rounds above ran |
+| A ballot cannot be damaged | [Type any nonsense](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html#break). The deployed contract code refuses it, or opens it to one of the four choices, live. [Bad points are refused](openfour/hidden/test/Seal.t.sol), [points made of 40 texts all open](openfour/hidden/test/scribble.test.js) |
 | The sealing is real | [The one-minute page](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/) seals 16 ballots to a drand round about 20 seconds ahead and opens them with drand's live key |
-| The contract reads what was sealed | 66 contract tests, 17 for the browser side and 5 for the watcher, with real proofs and a real drand key, [in `openfour/hidden/test/`](openfour/hidden/README.md#tests) |
+| The contract reads what was sealed | 66 contract tests, 19 for the browser side and 5 for the watcher, with real proofs and a real drand key, [in `openfour/hidden/test/`](openfour/hidden/README.md#tests) |
 | The tests would notice a mistake | [`scripts/mutate.py`](openfour/hidden/scripts/mutate.py) breaks the contracts in 229 small ways, one at a time. The tests catch 224. The other 5 change nothing that matters, and the script says why for each |
 | Strangers can take part | [Vote live](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/live.html): the browser makes the seat, the seal and the proof, and a small robot pays with test tokens. The page checks seats, clock and count on the chain itself, so the robot cannot read a ballot early or fake a result |
 | The version before it ran a whole round too | It hid the choices but not the voters. [Check that round](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/real.html) of 30 December 2026 in your browser, or [read about it](openfour/README.md): eight wallets, all ours, from the seal to the buy-back |
@@ -85,6 +86,16 @@ It plugs into four.meme's OpenFour as a tax vault template (OpenFour calls every
 The common time-lock format (drand's tlock) carries a part that a contract cannot check, so a voter can break it on purpose and later decide whether to repair it. Our [first version](https://github.com/rainhardus-cmd/one-bullet-one-meme/tree/882547c/openfour#what-a-cheater-can-still-do) had that hole too.
 
 Here a ballot is only a point on a curve and a number from 0 to 3. Every such pair opens to exactly one choice, so **a ballot that cannot be opened does not exist**. To read it the contract needs the full result of a BN254 pairing, and the chain's precompile only answers yes or no. So the contract can compute the pairing itself, for about 4.6 million gas together with everything around it (4,637,802 when we tried it). It does so only when somebody shows that a count is wrong; counting up to 128 honest ballots costs less than 400,000 gas together.
+
+### Compared with other ways to vote
+
+| | Must voters come back? | Can a voter spoil a ballot and decide later? | Who could read ballots early? | Is a single ballot readable in the end? |
+| --- | --- | --- | --- | --- |
+| Commit and reveal | yes | yes, by not coming back | nobody | yes, with the voter's address |
+| Usual time-lock (tlock) | no | yes: the contract cannot see that a ballot is damaged | enough of drand's members together | yes |
+| A coordinator who counts (as in MACI) | no | no | the coordinator | only by the coordinator |
+| Encrypted sums (FHE) | no | no | enough of the key holders together | no: that is better than here |
+| **Slow Fuse** | no | **no** | enough of drand's members together | yes, without a name |
 
 ## What stays public, and what you trust
 

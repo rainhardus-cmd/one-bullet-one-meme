@@ -3,9 +3,11 @@ import { read, context, ballotId, fetchSignature } from '../lib/seal.js';
 import { $, element, link, word, sleep, ask, getBallots, bars, OPTIONS } from './common.js';
 import { firstLie, tally, winner, steal } from './judge.js';
 import { host } from '../../demo/host.js';
+import { noise, point, rest } from './scribble.js';
 import round from './round-3.json';
 
 const SEAL = '0x1Fc4C25C2e20330F863f44d007208205db27Cc40', OPEN = '0x8a5ac3be'; // open(uint256[2],uint256[4],uint256,bytes32)
+const USABLE = '0xb860584e'; // isPoint(uint256[4])
 const SHORT = ['Keep', 'Burn', 'Holders', 'Community'], POT = '0.0022 BNB';
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, pause = (s) => sleep(calm ? 0 : s);
 const ballots = round.ballots.map((b) => ({ u: b.slice(0, 4).map(BigInt), c: b[4], nullifier: BigInt(b[5]), ctx: context({ chainId: 97, vault: round.vault, n: round.n, nullifier: b[5] }) }));
@@ -126,4 +128,39 @@ $('again').onclick = () => {
   host('Back again? Change one. Nobody is looking.');
   show();
 };
+
+// Spoil a ballot: first the visitor's text as raw numbers, then as a real point of the curve whose secret nobody has.
+const tried = new Set();
+async function spoil() {
+  const text = $('nonsense').value, list = $('spoiled'), { c, nullifier } = rest(text);
+  const line = (words) => { const li = element('li', words, 'now'); list.append(li); return li; };
+  $('spoil').disabled = true;
+  list.replaceChildren();
+  const first = line('Sent as it is: four numbers made of your text. Asking the contract…');
+  try {
+    const [raw] = await ask(SEAL, USABLE + noise(text).map(word).join(''));
+    first.textContent = raw === 0n ? 'Sent as it is: refused. The contract says that this is not a ballot, so it never gets in.' : 'Sent as it is: the contract accepts it. That is one chance in more than you can count!';
+    first.className = 'done';
+    await pause(0.8);
+    const second = line('So we help you: we turn your text into a valid ballot. Nobody knows its secret. Asking again…');
+    await sleep(0.05);
+    const u = point(text), [valid] = await ask(SEAL, USABLE + u.map(word).join(''));
+    if (valid !== 1n) throw new Error('not usable');
+    second.textContent = 'So we help you: we turn your text into a valid ballot, and nobody knows its secret. Accepted.';
+    second.className = 'done';
+    await pause(0.8);
+    const third = line('The deadline passes. You say nothing. The contract opens it with drand’s key…');
+    const ctx = context({ chainId: 97, vault: round.vault, n: round.n, nullifier }), [answer] = await ask(SEAL, OPEN + [...signature, ...u, c, ctx].map(word).join(''));
+    third.textContent = `The deadline passes. You say nothing. The contract opens it anyway: ${say(Number(answer))}.`;
+    third.className = 'done';
+    tried.add(text);
+    line(tried.size > 1 ? `${tried.size} texts so far, and every one would count as a vote. No ballot stays shut.` : 'It would count as a vote like any other. Try another text: every one opens to one of the four.').className = 'done';
+  } catch {
+    list.lastChild.textContent = 'BNB testnet did not answer just now. Please try again.';
+  }
+  $('spoil').disabled = false;
+  $('spoil').textContent = 'Try another text';
+}
+$('spoil').onclick = spoil;
+$('nonsense').onkeydown = (event) => { if (event.key === 'Enter' && !$('spoil').disabled) spoil(); };
 start();
