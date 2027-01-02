@@ -134,10 +134,14 @@ Version 2 needed 3.9 M gas for every ballot that it opened.
 | 02:13:12, caught: the vault opens one ballot itself, and the claim is void | [4,643,684 gas](https://testnet.bscscan.com/tx/0xa76f1ec8d1f5cdbc6faea2cc9be116190e520e1553da008504f67eca3f55c56d) |
 | 02:13:13, the right claim | [180,112 gas](https://testnet.bscscan.com/tx/0x5eae9fffebde8e716a74670d740daa2a9bc5a4f4622a52b9f6efd16c781d010d) |
 | 02:16:17, the result: buy and burn | [settled](https://testnet.bscscan.com/tx/0xa19a0ca10c900bf4bf2ae935b24d6a6b5f5650e2a667613a58682ba826a952df) |
+| Round 3, 2 January 2027, **paid by trades only**: six times we [buy](https://testnet.bscscan.com/tx/0x73b8553f6b588d8102e020d642b110f000f6f4cafb68384b599ff744a94fa96f) and [sell](https://testnet.bscscan.com/tx/0xba9aab81b7aec8d4dae53be11becf12dec8fcbb0e4ec3e19842adcf412275ec2) the token on PancakeSwap, and its tax goes [through OpenFour to the vault](https://testnet.bscscan.com/tx/0x7ae1ca5cf66a3f8c6e3f45893689a5ae42e08d1356fe792f5174ba72920f63d6) | 0.00218 BNB in 12 payments, 03:02 to 03:03 UTC |
+| [Start](https://testnet.bscscan.com/tx/0x50208f8aa214a80f2ab39bc01c1f91e53929ec4dfb81a0ea0899e1ec29d5db57), and three sealed ballots: [one](https://testnet.bscscan.com/tx/0x8a036ffcde5b69c4aaa3b6fce53b1f1fd609c428071d4f03f72c77ffd889b60d), [two](https://testnet.bscscan.com/tx/0x7b7e8d793c30174a031ba2018694f9626e28e8fe71ad259b7f9e8ec577dc81f4), [three](https://testnet.bscscan.com/tx/0xab9ea807a540a19f56e24020690d1020592d6fe71b55be03f082387e73512ffa) | 03:03:53 to 03:05:00 |
+| 03:08:58, the count, by the robot | [375,316 gas](https://testnet.bscscan.com/tx/0x9e8c2bace93e7bfab3c3a96f5a5232437719419b392a3418c5edda3939d6be62) |
+| 03:11:59, the result: buy and burn, with the whole pot | [settled](https://testnet.bscscan.com/tx/0x3561f5afd6516d42b232e8fdbadb6bf07381c07c05c625cb35f62aa41a85dc73) |
 
 `npm run verify:testnet` checks all of this from public nodes, drand and Sourcify. It opens every ballot itself and compares the count. It sends nothing and needs no key.
 
-Nearly all of the money in both pots was our own top-up, 0.002 BNB each time. Royalty was the 0.0002 BNB above. Half of the lost bond went into the second pot.
+In rounds 1 and 2 nearly all of the money was our own top-up, 0.002 BNB each time, and half of the lost bond. Round 3 had no top-up: every payment into the pot came from OpenFour's `ForwardVault`, because of trades. The trades, the voters and the robot were ours ([`scripts/trade-round.js`](scripts/trade-round.js)).
 
 In round 2 we lied with [`scripts/false-claim.js`](scripts/false-claim.js), from a wallet of its own, and our published robot did the rest. The script only opened its status page, as any visitor does, and did not tell it about the lie. The liar lost the whole bond.
 

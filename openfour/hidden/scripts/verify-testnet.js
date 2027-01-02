@@ -18,6 +18,11 @@ const ROUNDS = [
     wrong: '0x35d1aa4e776cab7632a5c7092f0e450038edb2e2339a1abd73cb7a7d45518965', refute: '0xa76f1ec8d1f5cdbc6faea2cc9be116190e520e1553da008504f67eca3f55c56d',
     claim: '0x5eae9fffebde8e716a74670d740daa2a9bc5a4f4622a52b9f6efd16c781d010d', settle: '0xa19a0ca10c900bf4bf2ae935b24d6a6b5f5650e2a667613a58682ba826a952df',
     burn: '0xd630be74412a1ede713f732e57cb72d9868b56f225fb9aa21a40b463b9a4fe81' },
+  { n: 3, start: '0x50208f8aa214a80f2ab39bc01c1f91e53929ec4dfb81a0ea0899e1ec29d5db57',
+    // every sale and every payout of the tax: two payments into the vault for each round trip
+    royalty: ['0xba9aab81b7aec8d4dae53be11becf12dec8fcbb0e4ec3e19842adcf412275ec2', '0x7ae1ca5cf66a3f8c6e3f45893689a5ae42e08d1356fe792f5174ba72920f63d6', '0x6f32615e40564b74fed6ff79ff69e323e96bb3d12aae608efce0009b8d23789e', '0x9ecd18bab3ce4d448847695d9e6a45748f2c8c11278c15467061935661e86fdd', '0x637b02c1a7f9106c80c355361b2c74339e780e1d6b04c6e3de3b87ada8f07576', '0xbf357f0d2e670148d00ff2c3d5331592372a3bc6eda749bc975080f76e08feb3', '0xe4b78840ed674ca5e6f038f24cbbd5059ffe7b3523f0db0b017dd46b203db022', '0x9ac7774c3b409f856dc186598b8f6f3e51c310960504c634d2fa21fced1601ba', '0x259db2afe091759fea766ab435cca0c9a395a70d4c15f761e676df3a83712453', '0x41448a2a67c9e13d1d6a60eb2e36a7abb275662359c39d74a10aede755e9c149', '0x08c8d92f96a0a764eea7c3e11d5b692d2b6701f41ecd9f80def309c0fe6c736e', '0x19330f2c8d1b99442042ae63d49c90237c36e1f5e54b2fea2ff66b95c0f6138c'],
+    votes: ['0x8a036ffcde5b69c4aaa3b6fce53b1f1fd609c428071d4f03f72c77ffd889b60d', '0x7b7e8d793c30174a031ba2018694f9626e28e8fe71ad259b7f9e8ec577dc81f4', '0xab9ea807a540a19f56e24020690d1020592d6fe71b55be03f082387e73512ffa'],
+    claim: '0x9e8c2bace93e7bfab3c3a96f5a5232437719419b392a3418c5edda3939d6be62', settle: '0x3561f5afd6516d42b232e8fdbadb6bf07381c07c05c625cb35f62aa41a85dc73' },
 ];
 const events = new Interface([
   'event Received(address indexed sender, uint256 amount)',
@@ -69,7 +74,7 @@ for (const round of ROUNDS) {
     const ctx = context({ chainId: 97, vault: VAULT, n: round.n, nullifier: event.nullifier });
     choices[Number(event.index)] = read({ u: [...event.u], c: Number(event.c) }, signature, ctx);
   }
-  check(`${choices.length} ballots were on the chain before voting closed, all sent by one relayer, not by the voters`, early && senders.size === 1 && choices.length === round.votes.length);
+  check(`${choices.length} ballots were on the chain before voting closed, all sent from one address, so the sender says nothing about the seat`, early && senders.size === 1 && choices.length === round.votes.length);
   const count = [0, 1, 2, 3].map((o) => choices.filter((x) => x === o).length), text = (c) => c.map((x, i) => `${x} ${NAMES[i]}`).join(', ');
   if (round.wrong) {
     const wrong = await found(round.wrong, 'Claimed'), { event: refuted, receipt } = await found(round.refute, 'Refuted');
@@ -78,11 +83,18 @@ for (const round of ROUNDS) {
   }
   const claim = await found(round.claim, 'Claimed');
   check(`we open the ballots ourselves and count the same as the chain: ${text(count)}`, String(claim.event.count) === String(count));
+  if (round.royalty) {
+    let sum = 0n, clean = true;
+    for (const hash of round.royalty) for (const e of (await found(hash, 'Received')).all) { sum += e.args.amount; clean &&= same(e.args.sender, founder); }
+    const { event: paid } = await found(round.settle, 'Settled');
+    check(`the whole pot, ${formatEther(sum)} BNB, was tax from trades on PancakeSwap, sent by ForwardVault; nobody added anything`, clean && sum === paid.amount);
+  }
   const settled = await found(round.settle, 'Settled');
   check(`the option with the most ballots won: ${NAMES[Number(settled.event.option)]}, ${formatEther(settled.event.amount)} BNB`, count[Number(settled.event.option)] === Math.max(...count) && count.filter((x) => x === Math.max(...count)).length === 1);
+  if (!round.burn) continue;
   const burn = await found(round.burn, 'Burned'), gone = (await found(round.burn, 'Transfer', TOKEN)).all.filter((e) => same(e.args.to, DEAD)).reduce((sum, e) => sum + e.args.value, 0n);
   check(`a first slice of ${formatEther(burn.event?.spent ?? 0)} BNB bought ${Math.round(Number(formatEther(gone))).toLocaleString('en')} tokens, and they are burned`, gone > 0n);
 }
 provider.destroy();
-console.log(bad ? `${bad} checks FAILED` : 'Everything is as we say. The voters in both rounds were ours.');
+console.log(bad ? `${bad} checks FAILED` : 'Everything is as we say. The voters in these rounds were ours.');
 process.exitCode = bad ? 1 : 0;
