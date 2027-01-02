@@ -1,0 +1,103 @@
+Bundled license information:
+
+ieee754/index.js:
+  /*! ieee754. BSD-3-Clause License. Feross Aboukhadijeh <https://feross.org/opensource> */
+
+buffer/index.js:
+  /*!
+   * The buffer module from node.js, for the browser.
+   *
+   * @author   Feross Aboukhadijeh <https://feross.org>
+   * @license  MIT
+   */
+
+@noble/hashes/esm/utils.js:
+@noble/hashes/esm/utils.js:
+  /*! noble-hashes - MIT License (c) 2022 Paul Miller (paulmillr.com) */
+
+@noble/curves/esm/abstract/utils.js:
+@noble/curves/esm/abstract/modular.js:
+@noble/curves/esm/abstract/curve.js:
+@noble/curves/esm/abstract/weierstrass.js:
+@noble/curves/esm/_shortw_utils.js:
+@noble/curves/esm/secp256k1.js:
+@noble/curves/esm/utils.js:
+@noble/curves/esm/abstract/modular.js:
+@noble/curves/esm/abstract/curve.js:
+@noble/curves/esm/abstract/weierstrass.js:
+@noble/curves/esm/abstract/bls.js:
+@noble/curves/esm/abstract/tower.js:
+@noble/curves/esm/bn254.js:
+  /*! noble-curves - MIT License (c) 2022 Paul Miller (paulmillr.com) */
+
+@zk-kit/utils/dist/lib.esm/type-checks.js:
+@zk-kit/utils/dist/lib.esm/error-handlers.js:
+@zk-kit/utils/dist/lib.esm/conversions.js:
+@zk-kit/utils/dist/lib.esm/scalar.js:
+@zk-kit/utils/dist/lib.esm/f1-field.js:
+@zk-kit/utils/dist/index.browser.js:
+@zk-kit/utils/dist/lib.esm/type-checks.js:
+@zk-kit/utils/dist/lib.esm/error-handlers.js:
+@zk-kit/utils/dist/lib.esm/conversions.js:
+@zk-kit/utils/dist/lib.esm/scalar.js:
+@zk-kit/utils/dist/lib.esm/f1-field.js:
+  /**
+   * @module @zk-kit/utils
+   * @version 1.2.1
+   * @file Essential zero-knowledge utility library for JavaScript developers.
+   * @copyright Ethereum Foundation 2024
+   * @license MIT
+   * @see [Github]{@link https://github.com/privacy-scaling-explorations/zk-kit/tree/main/packages/utils}
+  */
+
+@zk-kit/baby-jubjub/dist/index.js:
+  /**
+   * @module @zk-kit/baby-jubjub
+   * @version 1.0.3
+   * @file A JavaScript library for adding points to the curve.
+   * @copyright Ethereum Foundation 2024
+   * @license MIT
+   * @see [Github]{@link https://github.com/privacy-scaling-explorations/zk-kit/tree/main/packages/baby-jubjub}
+  */
+
+@zk-kit/eddsa-poseidon/dist/index.js:
+  /**
+   * @module @zk-kit/eddsa-poseidon
+   * @version 1.0.4
+   * @file A JavaScript EdDSA library for secure signing and verification using Poseidon the Baby Jubjub elliptic curve.
+   * @copyright Ethereum Foundation 2024
+   * @license MIT
+   * @see [Github]{@link https://github.com/privacy-scaling-explorations/zk-kit/tree/main/packages/eddsa-poseidon}
+  */
+
+@zk-kit/utils/dist/lib.esm/type-checks.js:
+@zk-kit/utils/dist/lib.esm/error-handlers.js:
+@zk-kit/utils/dist/lib.esm/conversions.js:
+  /**
+   * @module @zk-kit/utils
+   * @version 1.3.0
+   * @file Essential zero-knowledge utility library for JavaScript developers.
+   * @copyright Ethereum Foundation 2025
+   * @license MIT
+   * @see [Github]{@link https://github.com/privacy-scaling-explorations/zk-kit/tree/main/packages/utils}
+  */
+
+@semaphore-protocol/identity/dist/index.js:
+  /**
+   * @module @semaphore-protocol/identity
+   * @version 4.14.5
+   * @file A library to create Semaphore identities.
+   * @copyright Ethereum Foundation 2026
+   * @license MIT
+   * @see [Github]{@link https://github.com/semaphore-protocol/semaphore/tree/main/packages/identity}
+  */
+
+snarkjs/build/browser.esm.js:
+  /**
+   * [js-sha3]{@link https://github.com/emn178/js-sha3}
+   *
+   * @version 0.8.0
+   * @author Chen, Yi-Cyuan [emn178@gmail.com]
+   * @copyright Chen, Yi-Cyuan 2015-2018
+   * @license MIT
+   */

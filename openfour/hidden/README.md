@@ -140,7 +140,7 @@ npm test
 | `SlowFuse.t.sol`, 45 tests | The table above, seats, claims, bonds, ties, failed payments, buy-backs. Token, pool and proof are stand-ins here |
 | `Seal.t.sol`, 7 tests | The pairing equals noble-curves on 100 inputs, and a real drand key opens real ballots |
 | `Invariant.t.sol`, 2 rules | Random calls in any order: every seat is paid for and can be given back, and money leaves only by a decided option |
-| `seal.test.js`, `seat.test.js`, `judge.test.js`, `seats.test.js`, `page.test.js` and `scribble.test.js`, 20 tests | The browser side, and the page where you [cheat the count](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html): each of the 96 ways to lie about one of its 32 ballots is found. Ballots made of 40 nonsense texts are all valid, and all open |
+| `seal.test.js`, `seat.test.js`, `judge.test.js`, `seats.test.js`, `page.test.js`, `scribble.test.js` and `today.test.js`, 22 tests | The browser side, and the page where you [cheat the count](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/lie.html): each of the 96 ways to lie about one of its 32 ballots is found. Ballots made of 40 nonsense texts are all valid, and all open |
 | `watch.test.js`, 5 tests | The watcher, as a program of its own on a local chain, with real ballots and Semaphore's verifier |
 
 An AI reviewer found 18 defects in contract, robot and page before this went on testnet. All are fixed. That is not an audit.

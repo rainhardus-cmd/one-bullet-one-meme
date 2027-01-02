@@ -23,5 +23,7 @@ jobs:
         working-directory: engine
       - run: npm ci
         working-directory: openfour/hidden
+      - run: npm run verify:today
+        working-directory: openfour/hidden
       - run: npm run verify:mainnet-fork
         working-directory: openfour/hidden

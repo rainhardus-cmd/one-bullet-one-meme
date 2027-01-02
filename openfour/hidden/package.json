@@ -5,12 +5,14 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "test": "forge test && node --test test/seal.test.js test/seat.test.js test/judge.test.js test/seats.test.js test/page.test.js test/watch.test.js test/scribble.test.js",
+    "test": "forge test && node --test test/seal.test.js test/seat.test.js test/judge.test.js test/seats.test.js test/page.test.js test/watch.test.js test/scribble.test.js test/today.test.js",
     "build:demo": "node demo/build.js",
     "watch": "node scripts/watch.js",
     "seats": "node scripts/seats.js",
     "verify:testnet": "node scripts/verify-testnet.js",
     "verify:mainnet-fork": "forge build --skip test && node scripts/mainnet-fork.js",
+    "verify:today": "node scripts/today.js",
+    "template": "forge build --skip test && node scripts/template.js",
     "vectors": "node scripts/vectors.js"
   },
   "dependencies": {

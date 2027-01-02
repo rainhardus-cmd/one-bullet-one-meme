@@ -4,8 +4,16 @@ Slow Fuse is a tax vault template for the path that OpenFour calls [Unverified R
 
 ## It works inside the OpenFour that runs on BNB Chain today
 
+The quickest look is [in your browser](https://rainhardus-cmd.github.io/one-bullet-one-meme/vote/today.html), about 20 seconds, no wallet. Or, for all four results in half a minute and without Foundry:
+
 ```
-npm ci && npm run verify:mainnet-fork
+npm ci && npm run verify:today
+```
+
+A public BNB Chain node plays the whole life of a token with `eth_simulateV1`, on the chain's own state of some minutes ago, and throws it away. [`lib/today.js`](lib/today.js) shows what is ours in it: play money, this template's code, and the key that signs new tokens. It needs no permission from anybody, and it does not show what our validator refuses. For that, and for a longer look:
+
+```
+npm run verify:mainnet-fork
 ```
 
 This makes a local copy of BNB Chain as it was some minutes ago, and lets a whole life of a token happen there, in about a minute and a half. It needs Foundry, no key and no account, and sends nothing to a public network. Everything from OpenFour and PancakeSwap is the deployed contract, found from the [Registry address in OpenFour's documentation](https://github.com/four-meme-community/openfour-docs/blob/079a45e/docs/integration-guide.md).
