@@ -127,7 +127,7 @@ test('with COUNT=1 a stranger ends a round alone: key, count, result', async () 
     assert.deepEqual((await vault.getClaim(1)).count.map(Number), [1, 1, 1, 2]);
     await provider.send('evm_increaseTime', [Number(await vault.window())]);
     await provider.send('anvil_mine', ['0x1']);
-    await until(async () => (await vault.getRound(1)).settled);
-    assert.match(out, /settled: 0x/);
+    await until(() => /settled: 0x/.test(out)); // it says so after the chain does
+    assert.equal((await vault.getRound(1)).settled, true);
   } finally { child.kill(); rmSync(keyFile); }
 });
